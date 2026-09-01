@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, CheckCircle, Lock, Zap, RotateCcw, BookOpen, FlipHorizontal, Volume2, VolumeX, Lightbulb, Check, X, PartyPopper, Dumbbell } from 'lucide-react'
+import { PageHero } from '@/components/ui/PageHero'
 import { LESSONS } from '@/lib/lessons-data'
 import type { Lesson } from '@/lib/lessons-data'
 import { MODULES } from '@/lib/modules-data'
@@ -676,20 +677,16 @@ export default function LessonsPage() {
             exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
 
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h1 className="text-2xl font-black text-white"><span className="gradient-text">Уроки</span></h1>
-                <p className="text-muted-foreground text-sm mt-0.5">
-                  {activeModule
-                    ? `${currentModuleMeta?.title ?? ''} · ${moduleLessons.filter(l => progress.completedLessons[l.id]).length}/${moduleLessons.length} уроков`
-                    : `${totalCompleted}/${totalInLevel} на уровне ${activeLevel}`}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2">
-                <Zap className="w-4 h-4 text-[#f59e0b]" />
-                <span className="text-white font-bold text-sm">{progress.totalXP} XP</span>
-              </div>
-            </div>
+            <PageHero title="Уроки" icon={BookOpen} accent="#6366f1" motif="orbit"
+              subtitle={activeModule
+                ? `${currentModuleMeta?.title ?? ''} · ${moduleLessons.filter(l => progress.completedLessons[l.id]).length}/${moduleLessons.length} уроков`
+                : `${totalCompleted}/${totalInLevel} на уровне ${activeLevel}`}
+              action={
+                <div className="flex items-center gap-2 bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2">
+                  <Zap className="w-4 h-4 text-[#f59e0b]" />
+                  <span className="text-white font-bold text-sm">{progress.totalXP} XP</span>
+                </div>
+              } />
 
             {/* Module tabs */}
             <div className="flex gap-2 flex-wrap mb-5 overflow-x-auto pb-1">

@@ -355,8 +355,8 @@ nav.mobile-nav {
 
 .q-display { font-family: var(--font-display), "Space Grotesk", var(--font-sans), sans-serif; }
 .q-eyebrow {
-  font-size: 10px; font-weight: 700; letter-spacing: .14em;
-  text-transform: uppercase; color: #9497bd;
+  font-size: 11px; font-weight: 600; letter-spacing: .01em;
+  color: #9497bd;
 }
 
 /* Панель / карточка */

@@ -101,7 +101,7 @@ export default function DashboardPage() {
 
   const now = new Date();
   const todayIdx = (now.getDay() + 6) % 7;
-  const dateLabel = `${WEEK_LABELS[todayIdx]} · ${now.getDate()} ${MONTHS[now.getMonth()]}`.toUpperCase();
+  const dateLabel = `${WEEK_LABELS[todayIdx]} · ${now.getDate()} ${MONTHS[now.getMonth()]}`;
 
   const goalMinutes = profile?.daily_goal_minutes || 20;
   const ringPct = Math.min(100, Math.round((todayMinutes / goalMinutes) * 100));
@@ -160,7 +160,7 @@ export default function DashboardPage() {
           </article>
 
           <article className="q-card q-daily">
-            <span className="q-eyebrow">ТВОЯ ЦЕЛЬ НА СЕГОДНЯ</span>
+            <span className="q-eyebrow">Твоя цель на сегодня</span>
             <h3 className="q-display">{todayMinutes} <small>/ {goalMinutes} минут</small></h3>
             <p className="q-muted text-sm">
               {ringPct >= 100 ? "Цель на сегодня выполнена!" : `Осталось ${minutesLeft} мин`}
@@ -182,7 +182,7 @@ export default function DashboardPage() {
         {/* ── Продолжить путь ── */}
         <div className="q-section-head anim-up delay-1">
           <div>
-            <span className="q-eyebrow">ТВОЯ ТРАЕКТОРИЯ</span>
+            <span className="q-eyebrow">Твоя траектория</span>
             <h2 className="q-display">Продолжить путь</h2>
           </div>
           <Link href="/my-plan" className="q-link">Весь план <ArrowRight className="w-3.5 h-3.5" /></Link>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
             <div className="q-path-icon"><Layers className="w-6 h-6" strokeWidth={1.75} /></div>
             <div className="q-path-info">
               <span className="q-eyebrow">
-                УРОВЕНЬ {levelInfo?.level ?? 0} · {profile?.current_level ?? "A1"}
+                Уровень {levelInfo?.level ?? 0} · {profile?.current_level ?? "A1"}
               </span>
               <h3 className="q-display">{levelInfo?.name ?? "Начало пути"}</h3>
               <p className="q-muted text-[13px]">
@@ -209,7 +209,7 @@ export default function DashboardPage() {
         {/* ── Быстрая практика ── */}
         <div className="q-section-head anim-up delay-2">
           <div>
-            <span className="q-eyebrow">БЫСТРАЯ ПРАКТИКА</span>
+            <span className="q-eyebrow">Быстрая практика</span>
             <h2 className="q-display">Прокачай навык</h2>
           </div>
           <Link href="/vocabulary" className="q-link">Все навыки <ArrowRight className="w-3.5 h-3.5" /></Link>
@@ -217,7 +217,7 @@ export default function DashboardPage() {
         <section className="q-skill-grid anim-up delay-2">
           <Link href="/pronunciation" className="q-card q-skill q-hoverable mint">
             <span className="q-skill-icon"><Mic className="w-5 h-5" strokeWidth={1.75} /></span>
-            <span className="q-eyebrow">ПРОИЗНОШЕНИЕ</span>
+            <span className="q-eyebrow">Произношение</span>
             <h3 className="q-display">Скажи правильно</h3>
             <p>Короткие фразы с мгновенной обратной связью</p>
             <span className="q-skill-cta">Попробовать <ArrowRight className="w-3.5 h-3.5" /></span>
@@ -225,7 +225,7 @@ export default function DashboardPage() {
 
           <Link href="/vocabulary" className="q-card q-skill q-hoverable lilac">
             <span className="q-skill-icon"><Layers className="w-5 h-5" strokeWidth={1.75} /></span>
-            <span className="q-eyebrow">СЛОВАРЬ · SRS</span>
+            <span className="q-eyebrow">Словарь · SRS</span>
             <h3 className="q-display">{vocabDue > 0 ? `${vocabDue} слов ждут тебя` : "Словарь на повторение"}</h3>
             <p>Закрепи слова интервальным повторением</p>
             <span className="q-skill-cta">Повторить <ArrowRight className="w-3.5 h-3.5" /></span>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
           <article className="q-card q-skill" style={{ minHeight: 200 }}>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <span className="q-eyebrow">ТВОЙ ПРОГРЕСС</span>
+                <span className="q-eyebrow">Твой прогресс</span>
                 <h3 className="q-display" style={{ marginTop: 4 }}>Коллекция</h3>
               </div>
               <Link href="/achievements" className="q-link" aria-label="Все достижения">
@@ -257,7 +257,7 @@ export default function DashboardPage() {
         {/* ── Слово дня ── */}
         <div className="q-section-head anim-up delay-3">
           <div>
-            <span className="q-eyebrow">НОВОЕ СЛОВО</span>
+            <span className="q-eyebrow">Новое слово</span>
             <h2 className="q-display">Слово дня</h2>
           </div>
         </div>

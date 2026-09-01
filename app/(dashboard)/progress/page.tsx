@@ -225,7 +225,7 @@ export default function ProgressPage() {
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
                   <s.icon style={{ color: s.color, width: 18, height: 18 }} />
                 </div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{s.unit}</span>
+                <span className="text-[11px] font-medium text-muted-foreground">{s.unit}</span>
               </div>
               <div className="text-3xl font-black text-white leading-none mb-1"><CountUp value={s.value} /></div>
               <div className="text-xs text-muted-foreground">{s.label}</div>
