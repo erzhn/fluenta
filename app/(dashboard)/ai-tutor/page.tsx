@@ -40,11 +40,12 @@ function randomStarter(mode: string): Message {
 
 const WELCOME: Message = randomStarter('tutor')
 
-const QUICK_STARTS: { icon: LucideIcon; text: string }[] = [
-  { icon: MessageCircle, text: "Let's have a conversation" },
-  { icon: PenLine, text: 'Check my grammar' },
-  { icon: BookOpen, text: 'Teach me new vocabulary' },
-  { icon: Mic, text: 'Pronunciation tips' },
+// label — что видит пользователь (рус.), text — что отправляется Zhan (англ., практика)
+const QUICK_STARTS: { icon: LucideIcon; label: string; text: string }[] = [
+  { icon: MessageCircle, label: 'Свободный разговор',     text: "Let's have a conversation" },
+  { icon: PenLine,       label: 'Проверь грамматику',     text: 'Check my grammar' },
+  { icon: BookOpen,      label: 'Учи новые слова',        text: 'Teach me new vocabulary' },
+  { icon: Mic,           label: 'Советы по произношению', text: 'Pronunciation tips' },
 ]
 
 export default function AITutorPage() {
@@ -329,7 +330,7 @@ export default function AITutorPage() {
               transition={{ delay: 0.25 }}
               className="grid grid-cols-2 gap-2 max-w-sm"
             >
-              {QUICK_STARTS.map(({ icon: Icon, text }) => (
+              {QUICK_STARTS.map(({ icon: Icon, label, text }) => (
                 <button
                   key={text}
                   onClick={() => sendMessage(text)}
@@ -337,7 +338,7 @@ export default function AITutorPage() {
                 >
                   <Icon className="w-4 h-4 mb-1 text-indigo-300" strokeWidth={1.75} />
                   <span className="text-muted-foreground text-xs group-hover:text-white transition-colors leading-snug">
-                    {text}
+                    {label}
                   </span>
                 </button>
               ))}

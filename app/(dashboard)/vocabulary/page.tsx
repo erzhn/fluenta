@@ -376,10 +376,9 @@ export default function VocabularyPage() {
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2">
-        <PageHero className="flex-1" title="Словарь" icon={Layers} accent="#10b981" motif="letters"
-          subtitle={<>{VOCABULARY.length} слов • Метод Leitner</>} />
-        <div className="flex flex-wrap items-center gap-2 justify-end">
+      <PageHero title="Словарь" icon={Layers} accent="#10b981" motif="letters"
+        subtitle={<>{VOCABULARY.length} слов • Метод Leitner</>} />
+      <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setMode('study')}
             className={`px-3 py-1.5 rounded-xl text-sm border transition-all ${mode === 'study' ? 'border-primary bg-primary/20 text-white' : 'border-white/10 text-muted-foreground'}`}>
             Учить
@@ -404,7 +403,6 @@ export default function VocabularyPage() {
             className="px-3 py-1.5 rounded-xl text-sm border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-all">
             + Слово
           </button>
-        </div>
       </div>
 
       {/* ── STATS ── */}
