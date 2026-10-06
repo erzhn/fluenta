@@ -597,14 +597,54 @@ export default function LessonsPage() {
   const [isGuest, setIsGuest] = useState(false)
   const [showDemoModal, setShowDemoModal] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
+  // Канонический XP из Supabase (profiles.xp) — чтобы счётчик совпадал с дашбордом/прогрессом/сайдбаром.
+  const [serverXP, setServerXP] = useState<number | null>(null)
 
   useEffect(() => { setProgress(loadProgress()) }, [])
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       const guest = !session?.user
       setIsGuest(guest)
-      if (session?.user) setUserId(session.user.id)
+      if (session?.user) {
+        const uid = session.user.id
+        setUserId(uid)
+        // Канонические данные из Supabase (единый источник истины для счётчиков)
+        const [{ data: prof }, { data: rows }] = await Promise.all([
+          supabase.from('profiles').select('xp').eq('id', uid).single(),
+          supabase.from('lessons_progress').select('lesson_id, score, completed_at')
+            .eq('user_id', uid).eq('completed', true),
+        ])
+        setServerXP((prof?.xp as number) ?? 0)
+        const serverMap: Record<string, LessonResult> = {}
+        for (const r of rows ?? []) {
+          serverMap[r.lesson_id as string] = {
+            score: (r.score as number) ?? 0,
+            completedAt: (r.completed_at as string) ?? new Date().toISOString(),
+          }
+        }
+        setProgress(prev => {
+          // Бэкфилл: локальные завершения, которых ещё нет на сервере, досылаем —
+          // чтобы дашборд/прогресс/уроки показывали одинаковые цифры.
+          const localOnly = Object.keys(prev.completedLessons).filter(id => !serverMap[id])
+          if (localOnly.length) {
+            supabase.from('lessons_progress').upsert(
+              localOnly.map(id => ({
+                user_id: uid, lesson_id: id, completed: true,
+                score: prev.completedLessons[id].score,
+                completed_at: prev.completedLessons[id].completedAt,
+              })),
+              { onConflict: 'user_id,lesson_id' },
+            ).then(() => {})
+          }
+          const next: Progress = {
+            completedLessons: { ...prev.completedLessons, ...serverMap },
+            totalXP: prev.totalXP,
+          }
+          saveProgress(next)
+          return next
+        })
+      }
       // Auto-open lesson from ?open= query param (e.g. from dashboard "continue" card)
       if (openLessonId && !guest) {
         const lesson = LESSONS.find(l => l.id === openLessonId)
@@ -637,8 +677,8 @@ export default function LessonsPage() {
     // Also persist to Supabase — this is what updates XP and streak counters
     if (userId) {
       const xp = xpForLesson(lesson)
-      // Award XP + update streak in profiles table
-      awardXP(xp).catch(() => {})
+      // Award XP + update streak in profiles table; sync the canonical counter from the result
+      awardXP(xp).then(newTotal => { if (newTotal) setServerXP(newTotal) }).catch(() => {})
       // Record lesson completion in lessons_progress table
       supabase.from('lessons_progress').upsert(
         { user_id: userId, lesson_id: lesson.id, completed: true, score, completed_at: new Date().toISOString() },
@@ -684,7 +724,7 @@ export default function LessonsPage() {
               action={
                 <div className="flex items-center gap-2 bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2">
                   <Zap className="w-4 h-4 text-[#f59e0b]" />
-                  <span className="text-white font-bold text-sm">{progress.totalXP} XP</span>
+                  <span className="text-white font-bold text-sm">{(userId && serverXP !== null) ? serverXP : progress.totalXP} XP</span>
                 </div>
               } />
 

@@ -789,7 +789,7 @@ function ProgressPanel() {
         </div>
         <div className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.06]">
           <p className="text-2xl font-black text-orange-400 inline-flex items-center gap-1">{data.streak}<Flame className="w-5 h-5" strokeWidth={2} /></p>
-          <p className="text-muted-foreground text-xs">дней подряд</p>
+          <p className="text-muted-foreground text-xs">дней практики</p>
         </div>
       </div>
       {weakSounds.length > 0 && (
