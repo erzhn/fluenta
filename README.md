@@ -1,6 +1,6 @@
 # Fluenta — AI English Academy
 
-AI-powered English learning platform for Russian and Kazakh speakers. Built with Next.js 16, Supabase, Google Gemini, Tailwind CSS v4, and Framer Motion.
+AI-powered English learning platform for Russian and Kazakh speakers. Built with Next.js 16, Supabase, Groq (Llama 3.1) + Google Gemini, Tailwind CSS v4, and Framer Motion.
 
 ## Features
 
@@ -27,18 +27,27 @@ npm install
 ```bash
 cp .env.local.example .env.local
 ```
-Fill in the three required keys (see below).
+Fill in the required keys (see [Environment Variables](#environment-variables)).
 
 ### 3. Set up Supabase
 1. Create a project at [supabase.com](https://supabase.com)
 2. Go to **SQL Editor** → paste and run `scripts/setup-supabase.sql`
-3. Go to **Authentication → Providers → Google** → enable Google OAuth
+3. Go to **Authentication → Providers → Email** → make sure Email is enabled (login is passwordless: a one-time code is sent by email)
 4. Copy your **Project URL** and **anon key** into `.env.local`
 
-### 4. Get a Gemini API key
-1. Go to [aistudio.google.com](https://aistudio.google.com)
-2. Click **Get API key** → create a free key
-3. Paste into `.env.local` as `GEMINI_API_KEY`
+### 4. Get the AI keys
+The app uses two AI providers — **both keys are needed** for all features to work:
+
+- **Groq** (`GROQ_API_KEY`) — powers every `/api/ai/*` route: lesson/reading/listening/grammar generation, writing & IELTS feedback, daily tip, study plan, chat.
+  1. Go to [console.groq.com/keys](https://console.groq.com/keys)
+  2. Create a free key (`gsk_...`)
+  3. Paste into `.env.local` as `GROQ_API_KEY`
+- **Google Gemini** (`GEMINI_API_KEY`) — powers `/api/ai-tutor` (AI tutor Zhan), `/api/check-translation`, `/api/enrich-word`.
+  1. Go to [aistudio.google.com](https://aistudio.google.com)
+  2. Click **Get API key** → create a free key
+  3. Paste into `.env.local` as `GEMINI_API_KEY`
+
+If `GROQ_API_KEY` is missing, `/api/ai/*` routes respond with `503` and the UI shows an error toast instead of generated content.
 
 ### 5. Run locally
 ```bash
@@ -60,7 +69,8 @@ npm run dev
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (`https://xxxx.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key (`eyJ...`) |
-| `GEMINI_API_KEY` | Google Gemini API key (`AIza...`) |
+| `GROQ_API_KEY` | Groq API key (`gsk_...`) — all `/api/ai/*` routes |
+| `GEMINI_API_KEY` | Google Gemini API key (`AIza...`) — AI tutor, translation check, word enrichment |
 | `NEXT_PUBLIC_APP_URL` | Production URL (e.g. `https://fluenta.vercel.app`) |
 
 ---
@@ -73,7 +83,7 @@ npm run dev
 | Styling | Tailwind CSS v4 |
 | Animations | Framer Motion v12 |
 | Auth + Database | Supabase |
-| AI | Google Gemini 1.5 Flash |
+| AI | Groq (Llama 3.1 8B Instant) + Google Gemini 1.5 Flash |
 | Charts | Chart.js + react-chartjs-2 |
 | Icons | Lucide React |
 | Deployment | Vercel |
@@ -93,9 +103,9 @@ fluenta/
 │   │   ├── pronunciation/   # Pronunciation exercises
 │   │   ├── progress/        # Progress & achievements
 │   │   └── profile/         # User settings
-│   ├── api/                 # API routes (Gemini streaming)
-│   ├── auth/                # Login / Register pages
-│   ├── landing/             # Public landing page
+│   ├── page.tsx             # Public landing page
+│   ├── api/                 # API routes (Groq + Gemini)
+│   ├── auth/                # Passwordless login (email OTP), callback, confirm
 │   └── offline/             # PWA offline fallback
 ├── components/
 │   ├── layout/              # Sidebar, TopBar, MobileNav
@@ -114,11 +124,10 @@ fluenta/
 
 ---
 
-## Supabase Auth Setup (Google OAuth)
+## Supabase Auth Setup
 
-1. In Supabase dashboard → **Authentication → Providers → Google**
-2. Enable Google provider
-3. Copy the **Callback URL** shown
-4. Go to [console.cloud.google.com](https://console.cloud.google.com) → create OAuth 2.0 credentials
-5. Add the Supabase callback URL to **Authorized redirect URIs**
-6. Paste Client ID + Client Secret back into Supabase
+Login is passwordless: the user enters an email, Supabase sends a one-time code, and the app verifies it (`signInWithOtp` / `verifyOtp` in `app/auth/login/page.tsx`).
+
+1. In Supabase dashboard → **Authentication → Providers → Email** — keep it enabled
+2. **Authentication → URL Configuration** → set **Site URL** to your `NEXT_PUBLIC_APP_URL` and add `<your-url>/auth/callback` to **Redirect URLs**
+3. (Optional) **Authentication → Email Templates** — include `{{ .Token }}` in the template so users receive the code

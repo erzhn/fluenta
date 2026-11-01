@@ -63,11 +63,21 @@ export function GrammarExercise({ topic, level, exercise, onNext, onCorrect, onW
     onNext?.()
   }
 
-  const exerciseDisplay = exercise.exercise.replace(
-    /___+/g,
-    `<span class="inline-block min-w-[80px] border-b-2 border-primary text-center px-2 text-primary">${
-      result ? exercise.correctAnswer : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
-    }</span>`
+  // Exercise text comes from the AI, so render it as React text (auto-escaped)
+  // instead of injecting HTML.
+  const exerciseParts = exercise.exercise.split(/___+/)
+  const exerciseDisplay = exerciseParts.flatMap((part, i) =>
+    i === exerciseParts.length - 1
+      ? [part]
+      : [
+          part,
+          <span
+            key={i}
+            className="inline-block min-w-[80px] border-b-2 border-primary text-center px-2 text-primary"
+          >
+            {result ? exercise.correctAnswer : ' '.repeat(6)}
+          </span>,
+        ]
   )
 
   // level is used in the UI for context
@@ -78,8 +88,7 @@ export function GrammarExercise({ topic, level, exercise, onNext, onCorrect, onW
       <p className="text-muted-foreground text-sm mb-4">{exercise.instruction}</p>
 
       <div className="bg-white/[0.03] rounded-xl p-4 mb-5">
-        <p className="text-white text-lg leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: exerciseDisplay }} />
+        <p className="text-white text-lg leading-relaxed">{exerciseDisplay}</p>
       </div>
 
       {exercise.explanation && !result && (

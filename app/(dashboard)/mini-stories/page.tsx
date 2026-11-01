@@ -46,8 +46,13 @@ export default function MiniStoriesPage() {
 
   const filtered = MINI_STORIES.filter(s => s.level === level)
 
+  // Split on **bold** markers and render as React nodes (auto-escaped, no innerHTML).
   function renderText(text: string) {
-    return text.replace(/\*\*(.+?)\*\*/g, '<strong class="text-[#a5b4fc] font-semibold">$1</strong>')
+    return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+      i % 2 === 1
+        ? <strong key={i} className="text-[#a5b4fc] font-semibold">{part}</strong>
+        : part
+    )
   }
 
   function handleAddWords() {
@@ -85,8 +90,7 @@ export default function MiniStoriesPage() {
             <Volume2 className="w-4 h-4" strokeWidth={1.75} /> Прослушать
           </button>
         </div>
-        <p className="text-[#e2e8f0] text-lg leading-8"
-          dangerouslySetInnerHTML={{ __html: renderText(selected.text) }} />
+        <p className="text-[#e2e8f0] text-lg leading-8">{renderText(selected.text)}</p>
       </div>
 
       {/* Словарь */}
