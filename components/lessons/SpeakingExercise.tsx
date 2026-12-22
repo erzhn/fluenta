@@ -29,14 +29,14 @@ export default function SpeakingExercise({ prompt, sampleAnswer, onComplete }: P
   const wordCount = transcript.trim().split(/\s+/).filter(Boolean).length
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-      <div className="bg-primary/10 border border-primary/30 rounded-xl p-4">
+    <div className="bg-card rounded-3xl p-6 space-y-4">
+      <div className="bg-tint-blue rounded-xl p-4">
         <p className="text-foreground text-sm font-medium mb-1 flex items-center gap-1.5"><MessageSquare className="w-4 h-4" strokeWidth={1.75} /> Говори на тему:</p>
         <p className="text-primary text-base">{prompt}</p>
       </div>
 
       {transcript && (
-        <div className="bg-muted rounded-xl p-4 min-h-[80px]">
+        <div className="bg-background rounded-xl p-4 min-h-[80px]">
           <p className="text-foreground text-sm">{transcript}</p>
         </div>
       )}
@@ -51,7 +51,7 @@ export default function SpeakingExercise({ prompt, sampleAnswer, onComplete }: P
 
         {phase === 'listening' && (
           <button onClick={speech.stop}
-            className="flex items-center gap-2 px-5 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-semibold transition-all animate-pulse">
+            className="flex items-center gap-2 px-5 py-3 bg-tint-coral text-on-coral rounded-xl font-semibold transition-all animate-pulse">
             <MicOff className="w-4 h-4" /> Остановить
           </button>
         )}
@@ -70,7 +70,7 @@ export default function SpeakingExercise({ prompt, sampleAnswer, onComplete }: P
             )}
             {wordCount >= 5 && (
               <button onClick={onComplete}
-                className="flex items-center gap-2 px-4 py-2.5 bg-green-500/20 border border-green-500/40 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm transition-all">
+                className="flex items-center gap-2 px-4 py-2.5 bg-tint-green text-success rounded-xl text-sm transition-all">
                 <CheckCircle className="w-4 h-4" /> Засчитать ({count(wordCount, WORDS)})
               </button>
             )}
@@ -79,7 +79,7 @@ export default function SpeakingExercise({ prompt, sampleAnswer, onComplete }: P
       </div>
 
       {phase === 'done' && wordCount > 0 && (
-        <div className="text-muted-foreground text-xs">
+        <div className="text-muted-foreground text-sm">
           Произнесено слов: {wordCount} {wordCount < 10 ? '— попробуй сказать больше!' : '— отлично!'}
         </div>
       )}

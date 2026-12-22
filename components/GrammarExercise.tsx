@@ -70,10 +70,10 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
   )
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6">
+    <div className="bg-card rounded-3xl p-6">
       <p className="text-muted-foreground text-sm mb-4">{exercise.instruction}</p>
 
-      <div className="bg-muted rounded-xl p-4 mb-5">
+      <div className="bg-background rounded-xl p-4 mb-5">
         <p className="text-foreground text-lg leading-relaxed">{exerciseDisplay}</p>
       </div>
 
@@ -86,19 +86,19 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
             autoFocus autoCapitalize="none" autoComplete="off" spellCheck={false}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void handleCheck() } }}
             aria-label="Твой ответ" placeholder="Твой ответ..."
-            className="w-full bg-secondary border border-border rounded-xl px-4 py-3
+            className="w-full bg-background rounded-xl px-4 py-3
               text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors mb-3"
           />
 
           {exercise.hint && (
             <button onClick={() => setShowHint(!showHint)}
-              className="text-muted-foreground text-xs hover:text-muted-foreground transition-colors mb-3 inline-flex items-center gap-1">
+              className="text-muted-foreground text-sm hover:text-muted-foreground transition-colors mb-3 inline-flex items-center gap-1">
               {showHint ? <><ChevronDown className="w-3.5 h-3.5" /> Скрыть подсказку</> : <><ChevronRight className="w-3.5 h-3.5" /> Показать подсказку</>}
             </button>
           )}
           {showHint && exercise.hint && (
-            <p className="text-muted-foreground text-sm bg-muted rounded-lg px-3 py-2 mb-3 flex items-start gap-1.5">
-              <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" strokeWidth={1.75} /> {exercise.hint}
+            <p className="text-muted-foreground text-sm bg-background rounded-lg px-3 py-2 mb-3 flex items-start gap-1.5">
+              <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-warning" strokeWidth={1.75} /> {exercise.hint}
             </p>
           )}
 
@@ -113,10 +113,10 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
       )}
 
       {result && (
-        <div className={`rounded-xl p-4 mb-4 border ${
-          result.isCorrect ? 'bg-green-500/10 border-green-500/20' : 'bg-red-500/10 border-red-500/20'
+        <div className={`rounded-xl p-4 mb-4 ${
+          result.isCorrect ? 'bg-tint-green' : 'bg-tint-coral'
         }`}>
-          <p className={`font-semibold mb-1 inline-flex items-center gap-1.5 ${result.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+          <p className={`font-semibold mb-1 inline-flex items-center gap-1.5 ${result.isCorrect ? 'text-success' : 'text-destructive'}`}>
             {result.isCorrect ? <><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</> : <><X className="w-4 h-4" strokeWidth={2.5} /> Неправильно</>}
           </p>
           <p className="text-muted-foreground text-sm">{result.feedback}</p>
@@ -133,7 +133,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
 
       {result && (
         <button onClick={onNext} autoFocus
-          className="w-full py-3 bg-secondary hover:bg-secondary/70 text-foreground font-medium rounded-xl transition-colors border border-border">
+          className="w-full py-3 bg-secondary hover:bg-secondary/70 text-foreground font-medium rounded-xl transition-colors">
           Следующее упражнение
         </button>
       )}

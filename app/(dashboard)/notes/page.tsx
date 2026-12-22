@@ -66,14 +66,14 @@ function Notes() {
       ) : (
         <div className="space-y-3">
           {notes.map(note => (
-            <div key={note.lessonId} className="bg-card border border-border rounded-2xl p-5">
+            <div key={note.lessonId} className="bg-card rounded-3xl p-5">
               <div className="flex items-start justify-between mb-2">
                 <Link href={`/lessons?open=${note.lessonId}`}
                   className="text-foreground font-semibold text-sm hover:text-primary transition-colors">
                   {note.title}
                 </Link>
                 <button onClick={() => deleteNote(note.lessonId)} aria-label="Удалить заметку"
-                  className="text-muted-foreground hover:text-red-400 transition-colors ml-2 shrink-0">
+                  className="text-muted-foreground hover:text-destructive transition-colors ml-2 shrink-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -83,16 +83,16 @@ function Notes() {
               <div className="mt-3 pt-3 border-t border-border">
                 {aiSummaries[note.lessonId] ? (
                   <div>
-                    <p className="text-xs text-foreground/80 mb-1">{aiSummaries[note.lessonId].summary}</p>
+                    <p className="text-sm text-foreground mb-1">{aiSummaries[note.lessonId].summary}</p>
                     <div className="flex flex-wrap gap-1">
                       {aiSummaries[note.lessonId].takeaways.map((t,i)=>(
-                        <span key={i} className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full"><Lightbulb className="w-3 h-3" strokeWidth={2} /> {t}</span>
+                        <span key={i} className="inline-flex items-center gap-1 text-sm bg-tint-blue text-primary px-2 py-0.5 rounded-full"><Lightbulb className="w-3 h-3" strokeWidth={2} /> {t}</span>
                       ))}
                     </div>
                   </div>
                 ) : (
                   <button onClick={()=>summarize(note.lessonId, note.content)} disabled={loadingId===note.lessonId}
-                    className="flex items-center gap-1.5 text-xs text-primary hover:text-foreground disabled:opacity-50 transition-colors min-h-[36px]">
+                    className="flex items-center gap-1.5 text-sm text-primary hover:text-foreground disabled:opacity-50 transition-colors min-h-[36px]">
                     {loadingId===note.lessonId?<><Loader2 className="w-3 h-3 animate-spin"/>Анализирую...</>:<><Sparkles className="w-3 h-3"/>AI резюме</>}
                   </button>
                 )}

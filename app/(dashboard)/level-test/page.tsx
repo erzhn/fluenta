@@ -7,14 +7,17 @@ import { useProfile } from '@/components/ProfileProvider'
 import { toast } from '@/components/ui/Toast'
 import { LEVELS, type Level } from '@/lib/levels'
 import { pickQuestions, QUESTIONS_PER_LEVEL, resultLevel, type TestQuestion } from '@/lib/level-test'
-import { ChevronRight, CheckCircle, XCircle, Trophy, RotateCcw, BarChart3, Check, X } from 'lucide-react'
+import { Check, RotateCcw, X } from 'lucide-react'
+import { AnswerOption } from '@/components/ui/Answer'
+import { Progress } from '@/components/ui/Progress'
+import { Zhan } from '@/components/Zhan'
 
-const LEVEL_DESCRIPTIONS: Record<Level, { label: string; desc: string; color: string }> = {
-  A1: { label: 'A1 Начинающий', desc: 'Ты знаешь базовые слова и фразы. Самое время начать систематическое обучение!', color: '#10b981' },
-  A2: { label: 'A2 Элементарный', desc: 'Ты понимаешь простые предложения и умеешь общаться на знакомые темы.', color: '#3b82f6' },
-  B1: { label: 'B1 Средний', desc: 'Ты можешь справляться с большинством ситуаций во время путешествий и понимать тексты на знакомые темы.', color: '#8b5cf6' },
-  B2: { label: 'B2 Выше среднего', desc: 'Ты понимаешь сложные тексты и можешь бегло общаться с носителями языка.', color: '#f59e0b' },
-  C1: { label: 'C1 Продвинутый', desc: 'Ты владеешь языком на высоком уровне и можешь использовать его эффективно в учёбе и работе.', color: '#ef4444' },
+const LEVEL_DESCRIPTIONS: Record<Level, { label: string; desc: string }> = {
+  A1: { label: 'A1 Начинающий', desc: 'Ты знаешь базовые слова и фразы. Самое время начать систематическое обучение!' },
+  A2: { label: 'A2 Элементарный', desc: 'Ты понимаешь простые предложения и умеешь общаться на знакомые темы.' },
+  B1: { label: 'B1 Средний', desc: 'Ты можешь справляться с большинством ситуаций во время путешествий и понимать тексты на знакомые темы.' },
+  B2: { label: 'B2 Выше среднего', desc: 'Ты понимаешь сложные тексты и можешь бегло общаться с носителями языка.' },
+  C1: { label: 'C1 Продвинутый', desc: 'Ты владеешь языком на высоком уровне и можешь использовать его эффективно в учёбе и работе.' },
 }
 
 type Screen = 'intro' | 'test' | 'result'
@@ -75,25 +78,11 @@ export default function LevelTestPage() {
         {screen === 'intro' && (
           <motion.div key="intro"
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className="max-w-md w-full text-center">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-center mx-auto mb-6 text-white shadow-2xl shadow-[#6366f1]/30">
-              <BarChart3 className="w-9 h-9" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-3xl font-bold text-foreground mb-3">Определи свой уровень</h1>
-            <p className="text-muted-foreground mb-2">20 вопросов, около 5 минут</p>
-            <p className="text-muted-foreground text-sm mb-8">Каждый раз выбираются случайные вопросы от A1 до C1. Не угадывай — выбирай то, что знаешь.</p>
-            <div className="grid grid-cols-5 gap-2 mb-8">
-              {LEVELS.map((l) => (
-                <div key={l} className="bg-card border border-border rounded-xl p-3 text-center">
-                  <div className="text-xs font-bold text-foreground">{l}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{QUESTIONS_PER_LEVEL} вопроса</div>
-                </div>
-              ))}
-            </div>
-            <button onClick={startTest}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white font-bold text-lg hover:opacity-90 transition-opacity shadow-lg shadow-[#6366f1]/30">
-              Начать тест →
-            </button>
+            className="max-w-md w-full bg-tint-blue text-on-blue rounded-[32px] p-6 sm:p-8 text-center">
+            <Zhan className="w-16 mx-auto mb-5" />
+            <h1 className="text-[32px] leading-tight text-foreground mb-2">Определи свой уровень</h1>
+            <p>{QUESTIONS_PER_LEVEL * LEVELS.length} вопросов от A1 до C1, около 5 минут. Не угадывай, выбирай то, что знаешь.</p>
+            <button onClick={startTest} className="btn-violet w-full mt-7">Начать тест</button>
           </motion.div>
         )}
 
@@ -102,47 +91,15 @@ export default function LevelTestPage() {
           <motion.div key={`q-${current}`}
             initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}
             className="max-w-lg w-full">
-            {/* Progress */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-muted-foreground text-sm">Вопрос {current + 1} из {questions.length}</span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-lg"
-                  style={{ backgroundColor: `${LEVEL_DESCRIPTIONS[question.lvl].color}20`, color: LEVEL_DESCRIPTIONS[question.lvl].color }}>
-                  {question.lvl}
-                </span>
-              </div>
-              <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                <motion.div className="h-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] rounded-full"
-                  initial={{ width: `${(current / questions.length) * 100}%` }}
-                  animate={{ width: `${((current + 1) / questions.length) * 100}%` }}
-                  transition={{ duration: 0.4 }} />
-              </div>
-            </div>
-
-            {/* Question */}
-            <div className="bg-card border border-border rounded-2xl p-6 mb-4">
-              <p className="text-foreground text-xl font-semibold leading-relaxed">{question.q}</p>
-            </div>
-
-            {/* Options */}
+            <Progress value={(current + 1) / questions.length} label="Прогресс теста" track="bg-card" />
+            <p className="flex justify-between text-sm text-muted-foreground mt-2.5 mb-6">
+              <span>Вопрос {current + 1} из {questions.length}</span><span>{question.lvl}</span>
+            </p>
+            <p className="text-2xl sm:text-[26px] font-bold leading-snug mb-6">{question.q}</p>
             <div className="space-y-3">
-              {question.o.map((opt) => {
-                let cls = 'border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/5'
-                if (selected !== null) {
-                  if (opt === question.a) cls = 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
-                  else if (opt === selected) cls = 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
-                  else cls = 'border-border bg-muted text-muted-foreground'
-                }
-                return (
-                  <motion.button key={opt} whileTap={selected === null ? { scale: 0.98 } : {}}
-                    onClick={() => handleSelect(opt)}
-                    className={`w-full text-left px-5 py-3.5 rounded-xl border-2 font-medium transition-all flex items-center justify-between ${cls}`}>
-                    <span>{opt}</span>
-                    {selected !== null && opt === question.a && <CheckCircle className="w-4 h-4" />}
-                    {selected !== null && opt === selected && opt !== question.a && <XCircle className="w-4 h-4" />}
-                  </motion.button>
-                )
-              })}
+              {question.o.map((opt) => (
+                <AnswerOption key={opt} option={opt} answer={question.a} picked={selected ?? undefined} onPick={handleSelect} />
+              ))}
             </div>
           </motion.div>
         )}
@@ -152,26 +109,18 @@ export default function LevelTestPage() {
           <motion.div key="result"
             initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
             className="max-w-md w-full text-center">
-            <Trophy className="w-12 h-12 mx-auto mb-4" style={{ color: levelInfo.color }} />
-            <h1 className="text-2xl font-bold text-foreground mb-2">Твой уровень</h1>
-            <div className="inline-block px-8 py-4 rounded-2xl text-3xl font-extrabold mb-4 shadow-2xl"
-              style={{ backgroundColor: `${levelInfo.color}20`, color: levelInfo.color, border: `2px solid ${levelInfo.color}40` }}>
-              {level}
-            </div>
-            <p className="text-foreground font-semibold text-lg mb-1">{levelInfo.label}</p>
-            <p className="text-muted-foreground text-sm mb-4">{levelInfo.desc}</p>
-            <div className="bg-card border border-border rounded-2xl px-6 py-4 mb-6">
-              <p className="text-muted-foreground text-sm mb-1">Правильных ответов</p>
-              <p className="text-foreground text-2xl font-bold">{finalScore} <span className="text-muted-foreground text-lg font-normal">из {questions.length}</span></p>
-              <div className="h-2 bg-secondary rounded-full mt-3 overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-1000"
-                  style={{ width: `${(finalScore / questions.length) * 100}%`, backgroundColor: levelInfo.color }} />
-              </div>
+            <div className="bg-tint-green text-on-green rounded-[32px] p-6 sm:p-8 mb-5">
+              <h1 className="text-xl">Твой уровень</h1>
+              <p className="text-[64px] leading-none font-bold text-foreground my-3">{level}</p>
+              <p className="text-foreground text-xl font-semibold">{levelInfo.label.slice(3)}</p>
+              <p className="mt-1.5">{levelInfo.desc}</p>
+              <Progress value={finalScore / questions.length} label="Правильных ответов" className="mt-5" />
+              <p className="mt-2">{finalScore} из {questions.length} верно</p>
             </div>
             {/* Answer breakdown */}
             <div className="flex justify-center gap-1.5 mb-6 flex-wrap">
               {answers.map((correct, i) => (
-                <div key={i} className={`w-6 h-6 rounded-full flex items-center justify-center ${correct ? 'bg-[#10b981]/20 text-emerald-600 dark:text-emerald-400' : 'bg-[#ef4444]/20 text-red-600 dark:text-red-400'}`}>
+                <div key={i} className={`w-6 h-6 rounded-full flex items-center justify-center ${correct ? 'bg-tint-green text-success' : 'bg-tint-coral text-destructive'}`}>
                   {correct ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <X className="w-3.5 h-3.5" strokeWidth={2.5} />}
                 </div>
               ))}
@@ -180,18 +129,16 @@ export default function LevelTestPage() {
               <p className="text-sm text-muted-foreground mb-3">Этот уровень указан в твоём профиле.</p>
             ) : (
               <button onClick={saveLevel} disabled={saving}
-                className="w-full mb-3 py-3.5 rounded-2xl border border-primary/50 bg-primary/10 text-primary font-semibold disabled:opacity-60">
+                className="w-full mb-3 py-3.5 rounded-2xl bg-tint-blue text-primary font-semibold disabled:opacity-60">
                 {saving ? 'Сохраняем...' : `Сменить уровень в профиле: ${profile.cefr_level} → ${level}`}
               </button>
             ))}
             <div className="flex gap-3">
               <button onClick={startTest}
-                className="flex-1 py-3.5 rounded-2xl border border-border bg-card text-muted-foreground hover:text-foreground font-semibold flex items-center justify-center gap-2 transition-colors">
+                className="flex-1 px-3 py-3.5 whitespace-nowrap rounded-xl bg-card hover:bg-secondary font-semibold flex items-center justify-center gap-2 transition-colors">
                 <RotateCcw className="w-4 h-4" /> Пройти снова
               </button>
-              <Link href="/lessons" className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white font-bold hover:opacity-90 transition-opacity shadow-lg shadow-[#6366f1]/30 flex items-center justify-center gap-2">
-                  Учиться <ChevronRight className="w-5 h-5" />
-                </Link>
+              <Link href="/lessons" className="btn-violet flex-1">Учиться</Link>
             </div>
           </motion.div>
         )}
