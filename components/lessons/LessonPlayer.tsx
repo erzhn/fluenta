@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -8,6 +8,7 @@ import {
   PartyPopper, RotateCcw, Volume2, VolumeX, X, Zap,
 } from 'lucide-react'
 import { textTone } from '@/lib/utils'
+import { NEXT_AFTER_CORRECT, sameAnswer } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
 import { LEVEL_COLORS } from '@/lib/levels'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
@@ -19,6 +20,16 @@ import SpeakingExercise from './SpeakingExercise'
 function shuffledWords(exercise: ExerciseItem): string[] {
   if (exercise.type !== 'build_sentence' || !exercise.words) return []
   return [...exercise.words].sort(() => Math.random() - 0.5)
+}
+
+/** Таймер, который сам сбрасывается при уходе с шага. */
+function useDelay() {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return {
+    run: (action: () => void) => { timer.current = setTimeout(action, NEXT_AFTER_CORRECT) },
+    cancel: () => clearTimeout(timer.current),
+  }
 }
 
 // ─── Шаг 1: теория ──────────────────────────────────────────
@@ -174,8 +185,11 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
   const [avail, setAvail] = useState<string[]>(() => shuffledWords(lesson.exercises[0]))
   const c = LEVEL_COLORS[lesson.level]
   const ex = lesson.exercises[cur]
+  const isLast = cur >= lesson.exercises.length - 1
+  const delay = useDelay()
 
   function next() {
+    delay.cancel()
     if (cur >= lesson.exercises.length - 1) { onNext(); return }
     setAnswered(false); setCorrect(false)
     setInput(''); setSelected(null); setBuilt([])
@@ -183,18 +197,30 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
     setCur(cur + 1)
   }
 
-  function check() {
-    let ok = false
-    if (ex.type === 'fill_blank') ok = input.trim().toLowerCase() === ex.answer.toLowerCase()
-    else if (ex.type === 'multiple_choice') ok = selected === ex.answer
-    else if (ex.type === 'build_sentence') ok = built.join(' ') === ex.answer
+  function grade(ok: boolean) {
     setCorrect(ok); setAnswered(true)
   }
 
+  function checkInput() {
+    if (!answered && input.trim()) grade(sameAnswer(input, ex.answer))
+  }
+
+  function pickOption(option: string) {
+    const ok = option === ex.answer
+    setSelected(option)
+    grade(ok)
+    if (ok && !isLast) delay.run(next)
+  }
+
+  function addWord(word: string, index: number) {
+    const sentence = [...built, word]
+    setBuilt(sentence)
+    setAvail(avail.filter((_, j) => j !== index))
+    // Последнее слово на месте: предложение собрано, проверяем сразу.
+    if (avail.length === 1) grade(sentence.join(' ') === ex.answer)
+  }
+
   const parts = ex.type === 'fill_blank' ? ex.question.split('___') : []
-  const canCheck = ex.type === 'fill_blank' ? !!input.trim()
-    : ex.type === 'multiple_choice' ? !!selected
-    : ex.type === 'build_sentence' ? built.length > 0 : false
 
   if (mod === 'speaking' && !speakingDone) {
     const sampleAnswer = lesson.theory?.examples?.[0]?.english ?? undefined
@@ -225,7 +251,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto px-1 -mx-1 py-1">
         <AnimatePresence mode="wait">
           <motion.div key={cur} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
 
@@ -237,7 +263,8 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
                       <span>{part}</span>
                       {i < parts.length - 1 && (
                         <input type="text" value={input} onChange={e => !answered && setInput(e.target.value)}
-                          onKeyDown={e => e.key === 'Enter' && !answered && canCheck && check()}
+                          autoFocus autoCapitalize="none" autoComplete="off" spellCheck={false}
+                          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); checkInput() } }}
                           disabled={answered} placeholder="______" aria-label="Пропущенное слово"
                           className={`w-28 border-b-2 bg-transparent text-center font-bold outline-none px-1 transition-colors ${
                             answered ? (correct ? 'border-[#10b981] text-emerald-600 dark:text-emerald-400' : 'border-[#ef4444] text-red-600 dark:text-red-400') : 'border-primary text-primary'
@@ -254,14 +281,13 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
               <div className="space-y-2.5">
                 <p className="text-foreground font-medium text-sm mb-4">{ex.question}</p>
                 {ex.options?.map(opt => (
-                  <button key={opt} onClick={() => !answered && setSelected(opt)} disabled={answered}
+                  <button key={opt} onClick={() => pickOption(opt)} disabled={answered}
                     className={`w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
                       answered
                         ? opt === ex.answer ? 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
                           : opt === selected ? 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
                           : 'border-border text-muted-foreground'
-                        : opt === selected ? 'border-primary bg-primary/10 text-foreground'
-                          : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                        : 'border-border text-foreground hover:border-primary/40'
                     }`}>
                     {opt}
                   </button>
@@ -286,7 +312,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {avail.map((w, i) => (
-                    <button key={`a${i}`} onClick={() => { if (answered) return; setBuilt(b => [...b, w]); setAvail(a => a.filter((_, j) => j !== i)) }} disabled={answered}
+                    <button key={`a${i}`} onClick={() => addWord(w, i)} disabled={answered}
                       className="px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary border border-border text-foreground hover:bg-secondary/70 transition-all">
                       {w}
                     </button>
@@ -300,7 +326,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
       </div>
 
       {answered && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+        <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           className={`mt-3 px-4 py-3 rounded-xl text-sm font-medium ${
             correct ? 'bg-[#10b981]/10 border border-[#10b981]/30 text-emerald-600 dark:text-emerald-400' : 'bg-[#ef4444]/10 border border-[#ef4444]/30 text-red-600 dark:text-red-400'
           }`}>
@@ -309,17 +335,18 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
       )}
 
       <div className="mt-3">
-        {!answered ? (
-          <button onClick={check} disabled={!canCheck}
-            className="w-full py-3 rounded-2xl text-white font-bold text-sm disabled:opacity-40 transition-all hover:opacity-90"
+        {!answered && ex.type === 'fill_blank' && (
+          <button onClick={checkInput} disabled={!input.trim()}
+            className="w-full py-3.5 rounded-2xl text-white font-bold text-sm disabled:opacity-40 transition-all hover:opacity-90"
             style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
             Проверить
           </button>
-        ) : (
-          <button onClick={next}
+        )}
+        {answered && (
+          <button onClick={next} autoFocus
             className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
             style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
-            {cur < lesson.exercises.length - 1 ? 'Следующее упражнение →' : 'К тесту →'}
+            {!isLast ? 'Следующее упражнение →' : 'К тесту →'}
           </button>
         )}
       </div>
@@ -338,19 +365,24 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
   const [repeat] = useState(alreadyCompleted)
   const [cur, setCur] = useState(0)
   const [chosen, setChosen] = useState<string[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
   const [finalScore, setFinalScore] = useState<number | null>(null)
   const c = LEVEL_COLORS[lesson.level]
   const q = lesson.quiz[cur]
+  const picked = chosen.at(cur)
+  const isLast = cur >= lesson.quiz.length - 1
+  const delay = useDelay()
+
+  function pick(option: string) {
+    setChosen([...chosen, option])
+    if (option === q.answer && !isLast) delay.run(next)
+  }
 
   function next() {
-    const newChosen = [...chosen, selected ?? '']
-    setChosen(newChosen)
-    setSelected(null)
-    if (cur < lesson.quiz.length - 1) {
-      setCur(n => n + 1)
+    delay.cancel()
+    if (!isLast) {
+      setCur(cur + 1)
     } else {
-      const score = newChosen.filter((a, i) => a === lesson.quiz[i].answer).length
+      const score = chosen.filter((a, i) => a === lesson.quiz[i].answer).length
       setFinalScore(score)
       if (score / lesson.quiz.length >= PASS_THRESHOLD) {
         triggerConfetti()
@@ -380,7 +412,7 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
           </button>
         )}
         {!pass && (
-          <button onClick={() => { setCur(0); setChosen([]); setSelected(null); setFinalScore(null) }}
+          <button onClick={() => { setCur(0); setChosen([]); setFinalScore(null) }}
             className="flex items-center gap-2 mt-4 px-6 py-3 rounded-2xl border border-border text-foreground text-sm font-bold hover:border-primary/40 transition-all">
             <RotateCcw className="w-4 h-4" />Пройти тест снова
           </button>
@@ -401,23 +433,31 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         </div>
       </div>
 
-      <div className="flex-1 space-y-2.5 overflow-y-auto">
+      <div className="flex-1 space-y-2.5 overflow-y-auto px-1 -mx-1 py-1">
         <p className="text-foreground font-medium text-sm mb-4">{q.question}</p>
         {q.options.map(opt => (
-          <button key={opt} onClick={() => setSelected(opt)}
+          <button key={`${cur}-${opt}`} onClick={() => pick(opt)} disabled={picked !== undefined}
             className={`w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
-              selected === opt ? 'border-primary bg-primary/10 text-foreground' : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
+              picked === undefined ? 'border-border text-foreground hover:border-primary/40'
+                : opt === q.answer ? 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
+                : opt === picked ? 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
+                : 'border-border text-muted-foreground'
             }`}>
             {opt}
           </button>
         ))}
       </div>
 
-      <button onClick={next} disabled={!selected}
-        className="mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm disabled:opacity-40 transition-all hover:opacity-90"
-        style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
-        {cur < lesson.quiz.length - 1 ? 'Следующий вопрос →' : 'Завершить тест'}
-      </button>
+      {picked !== undefined && (
+        <>
+          <p role="status" className="sr-only">{picked === q.answer ? 'Правильно' : `Неправильно. Правильный ответ: ${q.answer}`}</p>
+          <button onClick={next} autoFocus
+            className="mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
+            style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
+            {isLast ? 'Посмотреть результат' : 'Следующий вопрос →'}
+          </button>
+        </>
+      )}
     </div>
   )
 }
@@ -475,7 +515,7 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
       </div>
 
       {/* Step content */}
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden p-1 -m-1">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }} className="h-full">

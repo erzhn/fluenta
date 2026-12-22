@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef } from 'react'
 import { Sparkles, Loader2, PartyPopper, ThumbsUp, Dumbbell, Volume2, Check, X, Turtle } from 'lucide-react'
+import { sameAnswer } from '@/lib/answers'
 import { textTone } from '@/lib/utils'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
@@ -102,7 +103,7 @@ export default function DictationPage() {
   function handlePlaySlow() { speak(current.word, true) }
 
   function handleCheck() {
-    const correct = userInput.trim().toLowerCase() === current.word.toLowerCase()
+    const correct = sameAnswer(userInput, current.word)
     setResults(r => [...r, { word: current.word, userAnswer: userInput.trim(), correct }])
     setShowAnswer(true)
   }
@@ -224,10 +225,10 @@ export default function DictationPage() {
         <div className="bg-card border border-border rounded-2xl p-6 mb-6">
           <h3 className="text-foreground font-semibold mb-3">Как это работает</h3>
           <div className="space-y-2 text-muted-foreground text-sm">
-            <p className="flex items-center gap-2"><Volume2 className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Нажми &quot;Воспроизвести&quot; — AI произнесёт слово</p>
+            <p className="flex items-center gap-2"><Volume2 className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Слово прозвучит само, повторить можно кнопкой</p>
             <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Напиши что услышал в поле ввода</p>
-            <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Нажми &quot;Проверить&quot; для проверки</p>
-            <p className="flex items-center gap-2"><Turtle className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Можно прослушать медленно если не расслышал</p>
+            <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Нажми Enter: проверить, ещё раз Enter: дальше</p>
+            <p className="flex items-center gap-2"><Turtle className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Не расслышал? Прослушай медленно</p>
           </div>
         </div>
 
@@ -301,7 +302,8 @@ export default function DictationPage() {
           type="text"
           value={userInput}
           onChange={e => !showAnswer && setUserInput(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && !showAnswer && userInput && handleCheck()}
+          aria-label="Услышанное слово" autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false}
+          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (!showAnswer && userInput.trim()) handleCheck() } }}
           disabled={showAnswer}
           placeholder="Напиши слово здесь..."
           className={`w-full text-center text-xl font-medium bg-secondary border rounded-xl px-4 py-4
@@ -334,7 +336,7 @@ export default function DictationPage() {
           Проверить
         </button>
       ) : (
-        <button onClick={handleNext}
+        <button key="next" onClick={handleNext} autoFocus
           className="w-full py-4 bg-secondary hover:bg-secondary/70 text-foreground font-semibold rounded-2xl transition-colors">
           {currentIndex + 1 >= sessionWords.length ? 'Посмотреть результаты' : 'Следующее слово →'}
         </button>

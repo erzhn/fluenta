@@ -130,9 +130,10 @@ export default function MiniStoriesPage() {
                     className="w-full bg-secondary border border-border rounded-xl px-3 py-2
                       text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50" />
                 ) : (
-                  <p className="text-primary text-sm bg-primary/5 rounded-xl px-3 py-2 border border-primary/20">
-                    {q.a}
-                  </p>
+                  <div className="text-sm bg-primary/5 rounded-xl px-3 py-2 border border-primary/20 space-y-1">
+                    {answers[i]?.trim() && <p className="text-muted-foreground">Твой ответ: <span className="text-foreground">{answers[i]}</span></p>}
+                    <p className="text-muted-foreground">Пример ответа: <span className="text-primary font-medium">{q.a}</span></p>
+                  </div>
                 )}
               </div>
             ))}

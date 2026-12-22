@@ -71,7 +71,7 @@ export function OnboardingWizard() {
   const [saving, setSaving] = useState(false)
   const [dir, setDir] = useState(1)
 
-  const goNext = () => { setDir(1); setStep(s => s + 1) }
+  const goTo = (next: number) => { setDir(1); setStep(next) }
   const goBack = () => { setDir(-1); setStep(s => s - 1) }
 
   const complete = async () => {
@@ -125,7 +125,7 @@ export function OnboardingWizard() {
                 {GOALS.map(g => (
                   <button
                     key={g.id}
-                    onClick={() => setGoal(g.id)}
+                    onClick={() => { setGoal(g.id); goTo(1) }}
                     className={`p-4 rounded-2xl border-2 text-left transition-all ${
                       goal === g.id
                         ? 'border-primary bg-primary/10'
@@ -140,13 +140,6 @@ export function OnboardingWizard() {
                   </button>
                 ))}
               </div>
-              <button
-                onClick={goNext}
-                disabled={!goal}
-                className="w-full py-3 rounded-2xl bg-primary text-white font-semibold disabled:opacity-40 transition-all hover:bg-primary/90"
-              >
-                Далее →
-              </button>
             </motion.div>
           )}
 
@@ -169,7 +162,7 @@ export function OnboardingWizard() {
                 {LEVELS.map(l => (
                   <button
                     key={l.id}
-                    onClick={() => setLevel(l.id)}
+                    onClick={() => { setLevel(l.id); goTo(2) }}
                     className={`w-full p-4 rounded-2xl border-2 text-left flex items-center gap-4 transition-all ${
                       level === l.id
                         ? 'border-primary bg-primary/10'
@@ -191,13 +184,6 @@ export function OnboardingWizard() {
               <div className="flex gap-3">
                 <button onClick={goBack} className="flex-1 py-3 rounded-2xl border border-border text-foreground font-semibold hover:bg-card transition-all">
                   ← Назад
-                </button>
-                <button
-                  onClick={goNext}
-                  disabled={!level}
-                  className="flex-1 py-3 rounded-2xl bg-primary text-white font-semibold disabled:opacity-40 transition-all hover:bg-primary/90"
-                >
-                  Далее →
                 </button>
               </div>
             </motion.div>

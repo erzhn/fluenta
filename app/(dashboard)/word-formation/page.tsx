@@ -2,12 +2,12 @@
 import { useState } from 'react'
 import { Check, X, Layers } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
+import { sameAnswer } from '@/lib/answers'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { AFFIXES } from '@/lib/word-formation-data'
 
 export default function WordFormationPage() {
   const [selected, setSelected] = useState(AFFIXES[0])
-  const [quizMode, setQuizMode] = useState(false)
   const [quizIdx, setQuizIdx] = useState(0)
   const [answer, setAnswer] = useState('')
   const [result, setResult] = useState<boolean | null>(null)
@@ -20,7 +20,7 @@ export default function WordFormationPage() {
   const quizItem = quizItems[quizIdx % quizItems.length]
 
   function checkAnswer() {
-    const correct = answer.trim().toLowerCase() === quizItem.formed.toLowerCase()
+    const correct = sameAnswer(answer, quizItem.formed)
     setResult(correct)
     setScore(s => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
     if (correct) awardXP(XP_REWARDS.EXERCISE_CORRECT, 1).catch(() => {})
@@ -41,10 +41,10 @@ export default function WordFormationPage() {
         {/* Левая панель — список аффиксов */}
         <div className="lg:col-span-1">
           <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">Префиксы</p>
-          <div className="space-y-1 mb-4">
+          <div className="flex flex-wrap gap-2 lg:block lg:space-y-1 mb-4">
             {prefixes.map(a => (
-              <button key={a.id} onClick={() => { setSelected(a); setQuizMode(false); setQuizIdx(0); setAnswer(''); setResult(null) }}
-                className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center justify-between ${
+              <button key={a.id} onClick={() => { setSelected(a); setQuizIdx(0); setAnswer(''); setResult(null) }}
+                className={`lg:w-full text-left px-3 lg:px-4 py-2.5 rounded-xl transition-all flex items-center justify-between gap-2 ${
                   selected.id === a.id ? 'bg-primary/20 text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'
                 }`}>
                 <span className="font-mono font-bold">{a.affix}</span>
@@ -53,10 +53,10 @@ export default function WordFormationPage() {
             ))}
           </div>
           <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">Суффиксы</p>
-          <div className="space-y-1">
+          <div className="flex flex-wrap gap-2 lg:block lg:space-y-1">
             {suffixes.map(a => (
-              <button key={a.id} onClick={() => { setSelected(a); setQuizMode(false); setQuizIdx(0); setAnswer(''); setResult(null) }}
-                className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center justify-between ${
+              <button key={a.id} onClick={() => { setSelected(a); setQuizIdx(0); setAnswer(''); setResult(null) }}
+                className={`lg:w-full text-left px-3 lg:px-4 py-2.5 rounded-xl transition-all flex items-center justify-between gap-2 ${
                   selected.id === a.id ? 'bg-primary/20 text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'
                 }`}>
                 <span className="font-mono font-bold">{a.affix}</span>
@@ -96,12 +96,6 @@ export default function WordFormationPage() {
               <span className="text-muted-foreground text-xs">{score.correct}/{score.total}</span>
             </div>
 
-            {!quizMode ? (
-              <button onClick={() => setQuizMode(true)}
-                className="w-full py-3 bg-primary hover:opacity-90 text-white font-medium rounded-xl transition-colors">
-                Начать упражнение
-              </button>
-            ) : (
               <>
                 <p className="text-muted-foreground text-sm mb-3">
                   Добавь <span className="text-primary font-bold">{selected.affix}</span> к слову:
@@ -112,11 +106,12 @@ export default function WordFormationPage() {
                 {result === null ? (
                   <>
                     <input type="text" value={answer} onChange={e => setAnswer(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && answer && checkAnswer()}
-                      placeholder="Напиши получившееся слово"
+                      autoFocus={score.total > 0} autoCapitalize="none" autoComplete="off" spellCheck={false}
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (answer.trim()) checkAnswer() } }}
+                      aria-label="Получившееся слово" placeholder="Напиши получившееся слово"
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3
                         text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 mb-3" />
-                    <button onClick={checkAnswer} disabled={!answer}
+                    <button onClick={checkAnswer} disabled={!answer.trim()}
                       className="w-full py-3 bg-primary hover:opacity-90 disabled:opacity-40 text-white font-medium rounded-xl transition-colors">
                       Проверить
                     </button>
@@ -129,14 +124,13 @@ export default function WordFormationPage() {
                       </p>
                       <p className="text-muted-foreground text-sm mt-1">{quizItem.translation}</p>
                     </div>
-                    <button onClick={nextQuiz}
+                    <button key="next" onClick={nextQuiz} autoFocus
                       className="w-full py-3 bg-secondary hover:bg-secondary/70 text-foreground font-medium rounded-xl transition-colors">
                       Следующее →
                     </button>
                   </>
                 )}
               </>
-            )}
           </div>
         </div>
       </div>

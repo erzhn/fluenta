@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Square, Eye, EyeOff, Volume2, RefreshCw, Sparkles, Headphones } from 'lucide-react'
+import { TextQuestions } from '@/components/TextQuestions'
 import { textTone } from '@/lib/utils'
 import { LEVEL_COLORS, toLevel } from '@/lib/levels'
 import { PageHero } from '@/components/ui/PageHero'
@@ -26,7 +27,6 @@ export default function ListeningPage() {
   const [showText, setShowText] = useState(false)
   const [showQuestions, setShowQuestions] = useState(false)
   const [answers, setAnswers] = useState<Record<number, string>>({})
-  const [checked, setChecked] = useState(false)
   const [generatingAI, setGeneratingAI] = useState(false)
 
   const color = LEVEL_COLORS[toLevel(activeLevel)]
@@ -40,7 +40,6 @@ export default function ListeningPage() {
     setShowText(false)
     setShowQuestions(false)
     setAnswers({})
-    setChecked(false)
   }
 
   function nextText() {
@@ -51,7 +50,6 @@ export default function ListeningPage() {
     setShowText(false)
     setShowQuestions(false)
     setAnswers({})
-    setChecked(false)
   }
 
   async function handlePlay() {
@@ -86,7 +84,6 @@ export default function ListeningPage() {
         setShowText(false)
         setShowQuestions(false)
         setAnswers({})
-        setChecked(false)
       }
     } catch (error) {
       toast(apiErrorMessage(error), 'error')
@@ -96,6 +93,12 @@ export default function ListeningPage() {
   }
 
   const allAnswered = entry.questions.every((_, i) => answers[i] !== undefined)
+
+  function answerQuestion(index: number, option: string) {
+    const next = { ...answers, [index]: option }
+    setAnswers(next)
+    if (entry.questions.every((_, i) => next[i] !== undefined)) awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {})
+  }
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
 
   return (
@@ -205,37 +208,9 @@ export default function ListeningPage() {
             {showQuestions && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-2xl p-6 space-y-5">
                 <h3 className="text-foreground font-semibold">Вопросы</h3>
-                {entry.questions.map((q, qi) => (
-                  <div key={qi}>
-                    <p className="text-muted-foreground text-sm mb-2">{qi + 1}. {q.question}</p>
-                    <div className="space-y-2">
-                      {q.options.map(opt => {
-                        let cls = 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
-                        if (checked) {
-                          if (opt === q.answer) cls = 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
-                          else if (opt === answers[qi]) cls = 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
-                          else cls = 'border-border bg-muted text-muted-foreground'
-                        } else if (answers[qi] === opt) {
-                          cls = 'border-primary bg-primary/15 text-foreground'
-                        }
-                        return (
-                          <button key={opt} disabled={checked}
-                            onClick={() => setAnswers(a => ({ ...a, [qi]: opt }))}
-                            className={`w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all ${cls}`}>
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
+              <TextQuestions questions={entry.questions} answers={answers} onAnswer={answerQuestion} />
 
-                {!checked ? (
-                  <button disabled={!allAnswered} onClick={() => { setChecked(true); awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {}) }}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity">
-                    Проверить
-                  </button>
-                ) : (
+                {allAnswered && (
                   <div className="space-y-3">
                     <div className={`px-4 py-3 rounded-xl text-sm font-semibold text-center ${correctCount === entry.questions.length ? 'bg-[#10b981]/10 text-emerald-600 dark:text-emerald-400 border border-[#10b981]/20' : correctCount >= 2 ? 'bg-[#f59e0b]/10 text-amber-600 dark:text-amber-400 border border-[#f59e0b]/20' : 'bg-[#ef4444]/10 text-red-600 dark:text-red-400 border border-[#ef4444]/20'}`}>
                       {`Правильно: ${correctCount} из ${entry.questions.length}`}

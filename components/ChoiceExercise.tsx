@@ -39,7 +39,7 @@ export function ChoiceExercise({ exercise, onAnswer, onNext }: {
           <p role="status" className="text-muted-foreground text-sm">
             <b className="text-foreground">{picked === exercise.answer ? 'Правильно.' : `Правильный ответ: ${exercise.answer}.`}</b> {exercise.explanation}
           </p>
-          <button onClick={onNext} className="w-full py-3 rounded-xl bg-primary text-white font-semibold hover:opacity-90 transition-opacity">
+          <button onClick={onNext} autoFocus className="w-full py-3 rounded-xl bg-primary text-white font-semibold hover:opacity-90 transition-opacity">
             Следующее упражнение
           </button>
         </>

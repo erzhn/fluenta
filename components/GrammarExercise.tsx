@@ -83,7 +83,8 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
             type="text"
             value={userAnswer}
             onChange={e => setUserAnswer(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleCheck()}
+            autoFocus autoCapitalize="none" autoComplete="off" spellCheck={false}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void handleCheck() } }}
             aria-label="Твой ответ" placeholder="Твой ответ..."
             className="w-full bg-secondary border border-border rounded-xl px-4 py-3
               text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors mb-3"
@@ -131,7 +132,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
       )}
 
       {result && (
-        <button onClick={onNext}
+        <button onClick={onNext} autoFocus
           className="w-full py-3 bg-secondary hover:bg-secondary/70 text-foreground font-medium rounded-xl transition-colors border border-border">
           Следующее упражнение
         </button>

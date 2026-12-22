@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Sparkles, Loader2, CheckCircle2, Check, X, AlignLeft } from 'lucide-react'
+import { Sparkles, Loader2, CheckCircle2, Check, X, AlignLeft, RotateCcw } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
@@ -81,8 +81,11 @@ export default function SentenceBuilderPage() {
 
   function selectWord(item: {word: string; id: number}) {
     if (checked !== null) return
+    const sentence = [...selected, item]
     setAvailable(a => a.filter(w => w.id !== item.id))
-    setSelected(s => [...s, item])
+    setSelected(sentence)
+    // Последнее слово на месте: предложение собрано, проверяем сразу.
+    if (available.length === 1) grade(sentence.map(w => w.word).join(' '))
   }
 
   function deselectWord(item: {word: string; id: number}) {
@@ -91,9 +94,8 @@ export default function SentenceBuilderPage() {
     setAvailable(a => [...a, item])
   }
 
-  function handleCheck() {
+  function grade(answer: string) {
     if (!current) return
-    const answer = selected.map(w => w.word).join(' ')
     const correct = answer === current.words.join(' ')
     setChecked(correct)
     setScore(s => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
@@ -173,7 +175,7 @@ export default function SentenceBuilderPage() {
       </div>
 
       {checked !== null && (
-        <div className={`rounded-xl p-3 mb-4 text-center ${
+        <div role="status" className={`rounded-xl p-3 mb-4 text-center ${
           checked ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'
         }`}>
           {checked ? (
@@ -200,6 +202,20 @@ export default function SentenceBuilderPage() {
         ))}
       </div>
 
+      <div className="mb-6">
+        {checked === null ? (
+          <button onClick={() => load(current)} disabled={selected.length === 0}
+            className="inline-flex items-center gap-2 px-5 py-3 bg-secondary hover:bg-secondary/70 disabled:opacity-40 text-muted-foreground font-medium rounded-xl transition-colors border border-border">
+            <RotateCcw className="w-4 h-4" />Собрать заново
+          </button>
+        ) : (
+          <button key="next" onClick={handleNext} autoFocus
+            className="w-full py-3 bg-primary hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
+            Следующее предложение →
+          </button>
+        )}
+      </div>
+
       <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-xl">
         <p className="text-xs text-primary font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
         <div className="flex gap-2">
@@ -210,26 +226,6 @@ export default function SentenceBuilderPage() {
           </button>
         </div>
       </div>
-
-      <div className="flex gap-3">
-        {checked === null ? (
-          <>
-            <button onClick={() => load(current)}
-              className="px-5 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground font-medium rounded-xl transition-colors border border-border">
-              ↺ Сброс
-            </button>
-            <button onClick={handleCheck} disabled={selected.length === 0}
-              className="flex-1 py-3 bg-primary hover:opacity-90 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors">
-              Проверить
-            </button>
-          </>
-        ) : (
-          <button onClick={handleNext}
-            className="flex-1 py-3 bg-primary hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
-            Следующее предложение →
-          </button>
-        )}
-          </div>
     </div>
   );
 }
