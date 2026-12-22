@@ -6,13 +6,13 @@ export function triggerConfetti() {
     particleCount: 60,
     spread: 55,
     origin: { x: 0, y: 0.7 },
-    colors: ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'],
+    colors: ['#2C56D8', '#FFD25E', '#5CC48D', '#FF9F85'],
   })
   confetti({
     particleCount: 60,
     spread: 55,
     origin: { x: 1, y: 0.7 },
-    colors: ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'],
+    colors: ['#2C56D8', '#FFD25E', '#5CC48D', '#FF9F85'],
   })
   setTimeout(() => {
     confetti({
@@ -20,7 +20,7 @@ export function triggerConfetti() {
       spread: 80,
       origin: { x: 0.5, y: 0.5 },
       shapes: ['star'],
-      colors: ['#f59e0b', '#fbbf24', '#fde68a'],
+      colors: ['#FFD25E', '#FFEFC2', '#2C56D8'],
       scalar: 1.5,
     })
   }, 250)

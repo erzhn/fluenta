@@ -13,16 +13,16 @@ function Tabs({ tabs }: { tabs: Tab[] }) {
 
   return (
     <div>
-      <nav aria-label="Разделы страницы" className="flex justify-center mb-4">
-        <div className="inline-flex gap-1 p-1 rounded-xl bg-secondary border border-border">
+      <nav aria-label="Разделы страницы" className="flex mb-6">
+        <div className="inline-flex w-full sm:w-auto p-1 rounded-2xl bg-card">
           {tabs.map((tab, i) => (
             <Link
               key={tab.id}
               href={i === 0 ? pathname : `${pathname}?tab=${tab.id}`}
               scroll={false}
               aria-current={tab === current ? 'page' : undefined}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                tab === current ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground'
+              className={`flex-1 sm:flex-none inline-flex items-center justify-center px-4 sm:px-6 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                tab === current ? 'bg-background' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab.label}

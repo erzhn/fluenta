@@ -56,9 +56,3 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
-
-export function pageTitle(pathname: string): string {
-  if (isActivePath(pathname, '/profile')) return 'Профиль'
-  if (isActivePath(pathname, '/dashboard')) return 'Fluenta'
-  return NAV_GROUPS.flatMap((g) => g.items).find((i) => isActivePath(pathname, i.href))?.label ?? 'Fluenta'
-}

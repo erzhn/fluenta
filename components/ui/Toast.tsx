@@ -28,10 +28,10 @@ export function ToastContainer() {
   if (!mounted) return null
 
   const colors = {
-    success: 'border-emerald-500/50 text-emerald-600 dark:text-emerald-400',
-    error: 'border-red-500/50 text-red-600 dark:text-red-400',
-    info: 'border-primary/50 text-primary',
-    xp: 'border-amber-500/50 text-amber-600 dark:text-amber-400',
+    success: 'bg-tint-green text-on-green',
+    error: 'bg-tint-coral text-on-coral',
+    info: 'bg-tint-blue text-on-blue',
+    xp: 'bg-tint-yellow text-on-yellow',
   }
   const icons: Record<Toast['type'], LucideIcon> = { success: CheckCircle2, error: XCircle, info: Info, xp: Zap }
 
@@ -41,9 +41,9 @@ export function ToastContainer() {
         const Icon = icons[t.type]
         return (
         <div key={t.id}
-          className={`flex items-center gap-2 px-4 py-3 rounded-xl border bg-card text-sm font-medium shadow-lg ${colors[t.type]}`}
+          className={`flex items-center gap-2.5 px-5 py-3.5 rounded-2xl font-medium shadow-lg shadow-black/10 ${colors[t.type]}`}
           style={{ animation: 'slideUp 0.2s ease-out' }}>
-          <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
+          <Icon className="w-5 h-5 shrink-0" strokeWidth={2} />
           <span>{t.message}</span>
         </div>
       )})}
