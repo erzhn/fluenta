@@ -15,87 +15,38 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["500", "600", "700"],
 });
 
+const TITLE = "Fluenta: английский с AI-репетитором";
+const DESCRIPTION = "Уроки английского от A1 до C1, разговоры с AI-репетитором, словарь с повторениями и тренажёр произношения. Бесплатно.";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://fluenta.vercel.app";
+
 export const metadata: Metadata = {
-  title: {
-    default: "Fluenta — AI English Academy",
-    template: "%s | Fluenta",
-  },
-  description: "Учи английский с AI-репетитором 24/7. Уроки A1-C2, произношение, словарь, геймификация. Бесплатно.",
+  metadataBase: new URL(APP_URL),
+  title: { default: TITLE, template: "%s | Fluenta" },
+  description: DESCRIPTION,
   keywords: ["английский онлайн", "учить английский", "AI репетитор английского", "IELTS подготовка", "fluenta"],
-  manifest: "/manifest.json",
-  icons: {
-    icon: "/logo-icon.svg",
-    apple: "/logo-icon.svg",
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Fluenta",
-  },
-  openGraph: {
-    title: "Fluenta — AI English Academy",
-    description: "Учи английский с AI-репетитором 24/7. Уроки, словарь, произношение.",
-    url: process.env.NEXT_PUBLIC_APP_URL ?? "https://fluenta.vercel.app",
-    siteName: "Fluenta",
-    locale: "ru_RU",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Fluenta — AI English Academy",
-    description: "Учи английский с AI-репетитором 24/7.",
-  },
-  other: {
-    "apple-mobile-web-app-capable": "yes",
-    "mobile-web-app-capable": "yes",
-  },
+  icons: { icon: "/logo-icon.svg" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Fluenta" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Fluenta", locale: "ru_RU", type: "website" },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
   themeColor: "#6366F1",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
-const THEME_SCRIPT = [
-  "(function(){",
-  "try{",
-  "var t=localStorage.getItem('fluenta_theme');",
-  "if(t==='dark'){document.documentElement.classList.add('dark');}",
-  "else{document.documentElement.classList.remove('dark');}",
-  "}catch(e){}",
-  "})();"
-].join("");
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased dark`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    // Класс темы ставит ThemeProvider до первой отрисовки.
+    <html lang="ru" className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
-        <Script
-          id="register-sw"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: [
-              "if('serviceWorker' in navigator){",
-              "window.addEventListener('load',function(){",
-              "navigator.serviceWorker.register('/sw.js').catch(function(){});",
-              "});",
-              "}"
-            ].join("")
-          }}
-        />
+        <ThemeProvider>{children}</ThemeProvider>
+        {process.env.NODE_ENV === "production" && (
+          <Script id="register-sw" strategy="afterInteractive">
+            {`if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('[sw]', e))`}
+          </Script>
+        )}
       </body>
     </html>
   );

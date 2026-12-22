@@ -63,6 +63,7 @@
 
 /* ── Light theme (DEFAULT) ── */
 :root {
+  --tone: black 35%;
   --background:             #FFFFFF;
   --foreground:             #0A0A0F;
   --card:                   #FFFFFF;
@@ -105,6 +106,7 @@
 
 /* ── Dark theme ── */
 .dark {
+  --tone: black 0%;
   --background:             #0F0F1A;
   --foreground:             #F0F0F8;
   --card:                   #18182A;
@@ -368,7 +370,7 @@ nav.mobile-nav {
 }
 
 /* ── Hero ── */
-.q-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 190px; }
+.q-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 190px; padding-bottom: 20px; }
 .q-hero h1 {
   font: 700 clamp(30px, 4vw, 46px)/1.08 var(--font-display), "Space Grotesk", sans-serif;
   letter-spacing: -.045em; margin: 8px 0 12px;
@@ -692,3 +694,7 @@ main :is(a, button, input, textarea, select, [role="button"], [tabindex]):focus-
 @media (prefers-reduced-motion: reduce) {
   .page-stagger > * > * { animation: none !important; }
 }
+
+/* В тесных строках сжимается текст и поле ввода, а не иконка. */
+.lucide { flex-shrink: 0; }
+input { min-width: 0; }
