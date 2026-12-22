@@ -170,7 +170,7 @@ export function OnboardingWizard() {
                     }`}
                   >
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${
-                      level === l.id ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
+                      level === l.id ? 'bg-primary-solid text-white' : 'bg-primary/10 text-primary'
                     }`}>
                       {l.label}
                     </div>
@@ -235,7 +235,7 @@ export function OnboardingWizard() {
                 <button
                   onClick={complete}
                   disabled={saving}
-                  className="flex-1 py-3 rounded-2xl bg-primary text-white font-semibold disabled:opacity-60 transition-all hover:bg-primary/90"
+                  className="flex-1 py-3 rounded-2xl bg-primary-solid text-white font-semibold disabled:opacity-60 transition-all hover:bg-primary-solid/90"
                 >
                   {saving ? 'Сохраняем...' : 'Начать обучение'}
                 </button>

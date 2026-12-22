@@ -114,7 +114,7 @@ export function ChatMessage({ message, isSaved, onToggleWord }: ChatMessageProps
         <div
           className={`rounded-2xl px-4 py-3 text-sm ${
             isUser
-              ? "bg-primary text-white rounded-tr-sm"
+              ? "bg-primary-solid text-white rounded-tr-sm"
               : "bg-card border border-border text-foreground rounded-tl-sm"
           }`}
         >

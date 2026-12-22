@@ -139,7 +139,7 @@ export default function MiniStoriesPage() {
             ))}
             {!checked && (
               <button onClick={() => { setChecked(true); awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {}) }}
-                className="w-full py-3 bg-primary hover:opacity-90 text-white font-medium rounded-xl transition-colors">
+                className="w-full py-3 bg-primary-solid hover:opacity-90 text-white font-medium rounded-xl transition-colors">
                 Показать ответы
               </button>
             )}
@@ -158,7 +158,7 @@ export default function MiniStoriesPage() {
         {['A1','A2','B1','B2','C1'].map(l => (
           <button key={l} onClick={() => setLevel(l)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
-              level === l ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+              level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>{l}</button>
         ))}
         <button onClick={generateStory} disabled={aiLoading}

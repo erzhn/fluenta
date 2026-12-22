@@ -288,7 +288,7 @@ export function Templates() {
       </div>
 
       <button onClick={() => void review()} disabled={generating || ownText.length < MIN_TEXT || ownText.length > MAX_TEXT}
-        className="w-full py-4 bg-primary hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-2xl transition-colors mb-4">
+        className="w-full py-4 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-2xl transition-colors mb-4">
         <span className="inline-flex items-center justify-center gap-2">{generating ? <><Loader2 className="w-4 h-4 animate-spin" /> AI анализирует...</> : <><Sparkles className="w-4 h-4" strokeWidth={1.75} /> Получить AI-обратную связь</>}</span>
       </button>
 
@@ -308,7 +308,7 @@ export function Templates() {
         {types.map(t => (
           <button key={t} onClick={() => setFilter(t)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
-              filter === t ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+              filter === t ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>{t}</button>
         ))}
       </div>

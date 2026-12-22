@@ -177,7 +177,7 @@ export default function AchievementsPage() {
           <button key={f} onClick={() => setFilter(f)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border min-h-[44px] ${
               filter === f
-                ? 'bg-primary border-primary text-white'
+                ? 'bg-primary-solid border-primary-solid text-white'
                 : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>
             {f === 'all' ? 'Все' : f === 'unlocked' ? 'Получены' : 'Впереди'}

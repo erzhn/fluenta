@@ -105,7 +105,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
           {error && <p role="alert" className="text-destructive text-sm mb-3">{error}</p>}
 
           <button onClick={handleCheck} disabled={!userAnswer.trim() || checking}
-            className="btn-glow w-full py-3 bg-primary hover:opacity-90 disabled:opacity-40
+            className="btn-glow w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-40
               text-white font-semibold rounded-xl transition-colors">
             {checking ? 'Проверяю...' : 'Проверить'}
           </button>

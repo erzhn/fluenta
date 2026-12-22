@@ -99,7 +99,7 @@ export default function ReadingSpeedPage() {
             {TEXTS.map((t, i) => (
               <button key={i} onClick={() => setTextIdx(i)}
                 className={`px-3 py-1.5 rounded-xl text-sm transition-all border ${
-                  i === textIdx ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground'
+                  i === textIdx ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground'
                 }`}>
                 {t.level} · {t.title.split(' ').slice(0, 2).join(' ')}
               </button>
@@ -107,7 +107,7 @@ export default function ReadingSpeedPage() {
           </div>
 
           <button onClick={startReading}
-            className="btn-glow w-full py-4 bg-primary hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
+            className="btn-glow w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
             Начать чтение
           </button>
         </>
@@ -169,7 +169,7 @@ export default function ReadingSpeedPage() {
 
           <div className="flex gap-3">
             <button onClick={nextText}
-              className="flex-1 py-3 bg-primary hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
+              className="flex-1 py-3 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
               Следующий текст
             </button>
             <button onClick={() => { setPhase('intro'); setElapsed(0) }}

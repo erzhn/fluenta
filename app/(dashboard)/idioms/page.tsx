@@ -47,7 +47,7 @@ export default function IdiomsPage() {
         {['Все', ...IDIOM_CATEGORIES].map(cat => (
           <button key={cat} onClick={() => setCategory(cat)}
             className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all border ${
-              category === cat ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+              category === cat ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>
             {cat}
           </button>
@@ -60,7 +60,7 @@ export default function IdiomsPage() {
           <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="time, money, success..."
             className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button onClick={generateIdioms} disabled={aiLoading}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}AI
           </button>
         </div>

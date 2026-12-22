@@ -218,7 +218,7 @@ function Chat() {
           {MODES.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => startChat(id)} aria-pressed={mode === id}
               className={`flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                mode === id ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'
+                mode === id ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground'
               }`}>
               <Icon className="w-3.5 h-3.5 shrink-0" />{label}
             </button>
@@ -323,7 +323,7 @@ function Chat() {
                 {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
               <button type="submit" disabled={!input.trim() || loading} aria-label="Отправить"
-                className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 hover:opacity-90 disabled:opacity-40 transition-opacity">
+                className="w-11 h-11 rounded-xl bg-primary-solid text-white flex items-center justify-center shrink-0 hover:opacity-90 disabled:opacity-40 transition-opacity">
                 <Send className="w-4 h-4" />
               </button>
             </div>
