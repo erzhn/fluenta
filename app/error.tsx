@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion } from "framer-motion";
-import { AlertTriangle, RefreshCw, Home } from "lucide-react";
+import { Zhan } from "@/components/Zhan";
 import Link from "next/link";
 
 export default function Error({
@@ -17,53 +16,15 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="mb-6"
-      >
-        <div className="w-20 h-20 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center">
-          <AlertTriangle className="w-10 h-10 text-red-600 dark:text-red-400" />
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.1 }}
-        className="text-center mb-8 max-w-sm"
-      >
-        <h1 className="text-2xl font-bold text-foreground mb-2">Что-то пошло не так</h1>
-        <p className="text-muted-foreground leading-relaxed">
-          Произошла непредвиденная ошибка. Попробуй обновить страницу.
-        </p>
-        {error.digest && (
-          <p className="text-muted-foreground text-xs mt-3 font-mono">ID: {error.digest}</p>
-        )}
-      </motion.div>
-
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="flex flex-col gap-3 w-full max-w-xs"
-      >
-        <button
-          onClick={reset}
-          className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white font-semibold hover:from-[#5558E3] hover:to-[#7C3AED] transition-all"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Попробовать снова
-        </button>
-        <Link
-          href="/dashboard"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all"
-        >
-          <Home className="w-4 h-4" />
-          На главную
-        </Link>
-      </motion.div>
-    </div>
+    <main className="min-h-dvh bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-tint-coral text-on-coral rounded-[40px] p-8 text-center">
+        <Zhan className="w-16 mx-auto mb-6" />
+        <h1 className="text-foreground text-[32px] leading-tight">Что-то пошло не так</h1>
+        <p className="mt-2">Попробуй ещё раз. Если не поможет, вернись на главную.</p>
+        {error.digest && <p className="text-sm mt-3">Код ошибки: {error.digest}</p>}
+        <button onClick={reset} className="btn-violet w-full mt-7">Попробовать снова</button>
+        <Link href="/dashboard" className="mt-2 inline-flex items-center justify-center w-full font-medium">На главную</Link>
+      </div>
+    </main>
   );
 }

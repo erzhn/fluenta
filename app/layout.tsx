@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ["английский онлайн", "учить английский", "AI репетитор английского", "IELTS подготовка", "fluenta"],
   icons: { icon: "/logo-icon.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Fluenta" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Fluenta" },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Fluenta", locale: "ru_RU", type: "website" },
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
