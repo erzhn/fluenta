@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { Zhan } from '@/components/Zhan'
+import { Logo } from '@/components/Logo'
 import { supabase } from '@/lib/supabase'
 
 const RESEND_SECONDS = 60
@@ -78,7 +78,7 @@ function LoginForm() {
   return (
     <main className="min-h-dvh bg-background flex flex-col lg:grid lg:grid-cols-2 lg:p-4">
       <Link href="/" className={`bg-tint-blue rounded-b-[40px] lg:rounded-[40px] flex-col items-center justify-center gap-4 h-[34dvh] min-h-48 lg:h-auto ${step === 'code' ? 'hidden lg:flex' : 'flex'}`}>
-        <Zhan className="w-16 lg:w-24" />
+        <Logo className="w-16 lg:w-24" />
         <span className="text-[32px] lg:text-5xl font-bold">Fluenta</span>
       </Link>
 

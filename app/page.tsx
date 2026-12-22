@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { BarChart3, BookOpen, Bookmark, Briefcase, Check, MessageSquare, Plane, type LucideIcon } from 'lucide-react'
 import { ZhanDemo } from '@/components/landing/ZhanDemo'
 import { Progress } from '@/components/ui/Progress'
-import { Zhan } from '@/components/Zhan'
+import { Logo } from '@/components/Logo'
 
 const LINKS = [
   { href: '#features', label: 'Возможности' },
@@ -35,7 +35,7 @@ export default function LandingPage() {
     <div className="min-h-dvh bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-4">
-          <Link href="/" className="flex items-center gap-2.5 text-xl font-semibold"><Zhan className="w-9" />Fluenta</Link>
+          <Link href="/" className="flex items-center gap-2.5 text-xl font-semibold"><Logo className="w-9" />Fluenta</Link>
           <nav aria-label="Разделы" className="hidden lg:flex items-center gap-8 text-muted-foreground">
             {LINKS.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center hover:text-foreground transition-colors">{l.label}</a>)}
           </nav>

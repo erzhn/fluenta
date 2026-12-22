@@ -1,5 +1,4 @@
 <svg width="48" height="50" viewBox="0 0 48 50" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path fill="#2C56D8" d="M16 0h16a16 16 0 0 1 16 16v13a16 16 0 0 1-16 16H9l-7.4 4.8A1 1 0 0 1 0 49V16A16 16 0 0 1 16 0Z"/>
-  <ellipse cx="17.5" cy="22" rx="3.2" ry="4.6" fill="#fff"/>
-  <ellipse cx="30.5" cy="22" rx="3.2" ry="4.6" fill="#fff"/>
+  <path d="M11.4 19.5v6M19.8 13v19M28.2 17v11M36.6 20.5v4" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
 </svg>

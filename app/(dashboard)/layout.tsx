@@ -8,7 +8,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { ToastContainer } from "@/components/ui/Toast";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
-import { Zhan } from "@/components/Zhan";
+import { Logo } from "@/components/Logo";
 import { ProfileProvider, useProfile } from "@/components/ProfileProvider";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +38,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background">
         <div role="status" className="flex flex-col items-center gap-4">
-          <Zhan className="w-12 animate-pulse" />
+          <Logo className="w-12 animate-pulse" />
           <p className="text-muted-foreground text-sm">Загрузка...</p>
         </div>
       </div>

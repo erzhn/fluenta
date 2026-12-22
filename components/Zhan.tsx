@@ -1,4 +1,4 @@
-/** Zhan, лицо приложения: реплика с двумя глазами. Размер задаётся классом. */
+/** Zhan, AI-репетитор: реплика с двумя глазами. Размер задаётся классом. */
 export function Zhan({ className = 'w-12' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 50" aria-hidden className={`shrink-0 h-auto text-primary-solid ${className}`}>
