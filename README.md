@@ -1,133 +1,68 @@
-# Fluenta — AI English Academy
+# Fluenta
 
-AI-powered English learning platform for Russian and Kazakh speakers. Built with Next.js 16, Supabase, Groq (Llama 3.1) + Google Gemini, Tailwind CSS v4, and Framer Motion.
+Веб-приложение для изучения английского с AI-репетитором. Интерфейс на русском, уровни от A1 до C1.
 
-## Features
+## Что умеет
 
-- **AI Tutor** — real-time conversation with Gemini (6 modes: conversation, grammar, vocabulary, writing, exams, business)
-- **Lessons** — 30 structured lessons across A1-C2 CEFR levels with 5 exercise types
-- **Vocabulary** — SM-2 spaced repetition flashcards with 3D flip animations
-- **Pronunciation** — minimal pairs, shadowing, phoneme trainer, tongue twisters
-- **Gamification** — XP, levels, streaks, 12 achievements, leaderboard
-- **Progress** — radar chart, activity calendar, C1 projection
-- **PWA** — installable, offline support, push notifications
+- **Уроки:** 130 уроков основного курса и 55 в тематических модулях (бизнес, академический английский, разговор, грамматика). Уровень определяет тест.
+- **AI-репетитор Zhan:** обычный чат, разговорная практика и ролевые сценарии, голосовой ввод, история диалогов.
+- **Словарь:** слова по темам (метод Лейтнера) и личный словарь с повторением по SM-2. Слова можно сохранять из чата, текстов, идиом и историй.
+- **Практика:** чтение, аудирование, диктант, письмо с проверкой, грамматика, произношение, IELTS Speaking.
+- **Прогресс:** XP, стрик, цель на день, достижения, итоги недели.
+- Светлая и тёмная тема, установка на телефон как PWA.
 
----
+## Технологии
 
-## Quick Start
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase (вход и база), Groq (AI), Vitest.
 
-### 1. Clone the repo
+## Запуск
+
+Нужны Node.js 20.9 или новее и бесплатные аккаунты [Supabase](https://supabase.com) и [Groq](https://console.groq.com).
+
+1. Установи зависимости и создай файл с ключами:
+   ```bash
+   npm install
+   cp .env.local.example .env.local
+   ```
+2. В Supabase открой **SQL Editor** и выполни `scripts/setup-supabase.sql`. Скрипт можно запускать повторно: он обновляет схему и сохраняет данные.
+3. В **Authentication → URL Configuration** укажи адрес сайта и добавь `<адрес>/auth/callback` в Redirect URLs. В **Email Templates** добавь в письмо `{{ .Token }}`, чтобы приходил код для входа.
+4. Заполни `.env.local`:
+
+   | Переменная | Что это |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | адрес проекта Supabase |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | публичный ключ Supabase |
+   | `GROQ_API_KEY` | ключ Groq, без него AI-функции отвечают 503 |
+   | `GROQ_MODEL` | необязательно, по умолчанию `openai/gpt-oss-20b` |
+   | `NEXT_PUBLIC_APP_URL` | адрес сайта |
+
+5. Запусти: `npm run dev` и открой http://localhost:3000
+
+Для Vercel добавь те же переменные в настройках проекта.
+
+## Проверки
+
 ```bash
-git clone https://github.com/yourusername/fluenta.git
-cd fluenta
-npm install
+npm run typecheck
+npm run lint
+npm test
+npm run build
 ```
 
-### 2. Set up environment variables
-```bash
-cp .env.local.example .env.local
-```
-Fill in the required keys (see [Environment Variables](#environment-variables)).
-
-### 3. Set up Supabase
-1. Create a project at [supabase.com](https://supabase.com)
-2. Go to **SQL Editor** → paste and run `scripts/setup-supabase.sql`
-3. Go to **Authentication → Providers → Email** → make sure Email is enabled (login is passwordless: a one-time code is sent by email)
-4. Copy your **Project URL** and **anon key** into `.env.local`
-
-### 4. Get the AI keys
-The app uses two AI providers — **both keys are needed** for all features to work:
-
-- **Groq** (`GROQ_API_KEY`) — powers every `/api/ai/*` route: lesson/reading/listening/grammar generation, writing & IELTS feedback, daily tip, study plan, chat.
-  1. Go to [console.groq.com/keys](https://console.groq.com/keys)
-  2. Create a free key (`gsk_...`)
-  3. Paste into `.env.local` as `GROQ_API_KEY`
-- **Google Gemini** (`GEMINI_API_KEY`) — powers `/api/ai-tutor` (AI tutor Zhan), `/api/check-translation`, `/api/enrich-word`.
-  1. Go to [aistudio.google.com](https://aistudio.google.com)
-  2. Click **Get API key** → create a free key
-  3. Paste into `.env.local` as `GEMINI_API_KEY`
-
-If `GROQ_API_KEY` is missing, `/api/ai/*` routes respond with `503` and the UI shows an error toast instead of generated content.
-
-### 5. Run locally
-```bash
-npm run dev
-# Open http://localhost:3000
-```
-
-### 6. Deploy to Vercel
-1. Push code to GitHub
-2. Import repo at [vercel.com/new](https://vercel.com/new)
-3. Add environment variables in Vercel dashboard
-4. Click **Deploy**
-
----
-
-## Environment Variables
-
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (`https://xxxx.supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key (`eyJ...`) |
-| `GROQ_API_KEY` | Groq API key (`gsk_...`) — all `/api/ai/*` routes |
-| `GEMINI_API_KEY` | Google Gemini API key (`AIza...`) — AI tutor, translation check, word enrichment |
-| `NEXT_PUBLIC_APP_URL` | Production URL (e.g. `https://fluenta.vercel.app`) |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16.2.9 (App Router) |
-| Styling | Tailwind CSS v4 |
-| Animations | Framer Motion v12 |
-| Auth + Database | Supabase |
-| AI | Groq (Llama 3.1 8B Instant) + Google Gemini 1.5 Flash |
-| Charts | Chart.js + react-chartjs-2 |
-| Icons | Lucide React |
-| Deployment | Vercel |
-
----
-
-## Project Structure
+## Как устроено
 
 ```
-fluenta/
-├── app/
-│   ├── (dashboard)/         # Protected routes (auth required)
-│   │   ├── dashboard/       # Home dashboard
-│   │   ├── ai-tutor/        # AI conversation tutor
-│   │   ├── lessons/         # Lesson browser + player
-│   │   ├── vocabulary/      # Flashcard SRS system
-│   │   ├── pronunciation/   # Pronunciation exercises
-│   │   ├── progress/        # Progress & achievements
-│   │   └── profile/         # User settings
-│   ├── page.tsx             # Public landing page
-│   ├── api/                 # API routes (Groq + Gemini)
-│   ├── auth/                # Passwordless login (email OTP), callback, confirm
-│   └── offline/             # PWA offline fallback
-├── components/
-│   ├── layout/              # Sidebar, TopBar, MobileNav
-│   ├── gamification/        # XPBar, StreakCounter, AchievementBadge
-│   └── vocabulary/          # FlashCard, ReviewSession
-├── lib/
-│   ├── gamification.ts      # XP levels, achievements
-│   ├── lessons-data.ts      # 30 lessons content
-│   ├── srs.ts               # SM-2 algorithm
-│   └── supabase.ts          # Supabase client
-├── scripts/
-│   └── setup-supabase.sql   # Complete DB setup
-└── public/
-    └── sw.js                # Service worker
+app/(dashboard)   экраны приложения
+app/api/ai        запросы к AI, все через aiRoute
+components        общие компоненты
+hooks             работа с профилем, словарём, микрофоном
+lib               логика и данные курса
+lib/server        код, который выполняется только на сервере
+scripts           схема базы
+tests             тесты логики
 ```
 
----
-
-## Supabase Auth Setup
-
-Login is passwordless: the user enters an email, Supabase sends a one-time code, and the app verifies it (`signInWithOtp` / `verifyOtp` in `app/auth/login/page.tsx`).
-
-1. In Supabase dashboard → **Authentication → Providers → Email** — keep it enabled
-2. **Authentication → URL Configuration** → set **Site URL** to your `NEXT_PUBLIC_APP_URL` and add `<your-url>/auth/callback` to **Redirect URLs**
-3. (Optional) **Authentication → Email Templates** — include `{{ .Token }}` in the template so users receive the code
+- Сессия хранится в cookie. `proxy.ts` отправляет гостей на вход, а каждый AI-запрос проверяет пользователя на сервере.
+- Доступ к данным ограничивает Row Level Security.
+- XP, стрик и дневной лимит считает функция `award_xp` в базе, изменить их из браузера напрямую нельзя.
+- AI-запросы ограничены: 20 в минуту и 300 в день на пользователя.
