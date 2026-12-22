@@ -7,6 +7,7 @@ import { useAIGenerate } from "@/hooks/useAIGenerate";
 import { useDueWords } from "@/hooks/useDueWords";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useProfile } from "@/components/ProfileProvider";
+import { Progress } from "@/components/ui/Progress";
 import { Spinner } from "@/components/ui/Spinner";
 import { WordOfDay } from "@/components/WordOfDay";
 import { Zhan } from "@/components/Zhan";
@@ -121,16 +122,6 @@ function Dashboard() {
           <div className="order-5 mt-4 lg:mt-0"><WordOfDay /></div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Progress({ value, label, className = "" }: { value: number; label: string; className?: string }) {
-  const percent = Math.min(100, Math.round(value * 100));
-  return (
-    <div role="progressbar" aria-label={label} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}
-      className={`h-2 rounded-full bg-background overflow-hidden ${className}`}>
-      <div className="h-full rounded-full bg-primary-solid transition-[width] duration-700" style={{ width: `${percent}%` }} />
     </div>
   );
 }

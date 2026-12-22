@@ -62,14 +62,14 @@ function Planner() {
       <PageHero title="Мой план обучения"
         subtitle="AI создаст персональный план на месяц" />
 
-      <div className="bg-card border border-border rounded-2xl p-5 mb-6 space-y-4">
+      <div className="bg-card rounded-3xl p-5 mb-6 space-y-4">
         <div>
           <p className="text-muted-foreground text-sm mb-2">Текущий уровень</p>
           <div className="flex gap-2">
             {LEVELS.map(l => (
               <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
-                className={`px-3 py-2 rounded-xl text-sm font-medium transition-all border ${
-                  level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+                className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                  level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
                 }`}>{l}</button>
             ))}
           </div>
@@ -79,8 +79,8 @@ function Planner() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {GOALS.map(g => (
               <button key={g.id} onClick={() => setGoal(g.id)} aria-pressed={goal === g.id}
-                className={`py-2 px-3 rounded-xl text-sm transition-all border ${
-                  goal === g.id ? 'bg-primary/20 border-primary/50 text-foreground' : 'bg-muted border-border text-muted-foreground hover:text-foreground'
+                className={`py-2 px-3 rounded-xl text-sm transition-all ${
+                  goal === g.id ? 'bg-primary-solid text-white' : 'bg-background text-muted-foreground hover:text-foreground'
                 }`}>{g.label}</button>
             ))}
           </div>
@@ -88,7 +88,7 @@ function Planner() {
         <div>
           <label htmlFor="hours" className="text-muted-foreground text-sm block mb-2">Часов в неделю: <span className="text-foreground font-bold">{hoursPerWeek}</span></label>
           <input id="hours" type="range" min={1} max={10} value={hoursPerWeek} onChange={e => setHoursPerWeek(Number(e.target.value))}
-            className="w-full accent-[#6366f1]" />
+            className="w-full accent-primary-solid" />
         </div>
         <button onClick={generatePlan} disabled={loading}
           className="w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors">
@@ -96,29 +96,29 @@ function Planner() {
         </button>
       </div>
 
-      {error && <p role="alert" className="mb-6 px-4 py-3 rounded-xl bg-destructive/10 text-destructive text-sm">{error}</p>}
+      {error && <p role="alert" className="mb-6 px-4 py-3 rounded-xl bg-tint-coral text-destructive text-sm">{error}</p>}
 
       {plan && (
         <div className="space-y-4">
           {plan.map((week) => (
-            <div key={week.week} className="bg-card border border-border rounded-2xl p-5">
+            <div key={week.week} className="bg-card rounded-3xl p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-sm">
+                <span className="w-8 h-8 rounded-full bg-tint-blue flex items-center justify-center text-primary font-bold text-sm">
                   {week.week}
                 </span>
                 <p className="text-foreground font-semibold">{week.focus}</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-muted-foreground text-xs mb-1">Уроки</p>
+                  <p className="text-muted-foreground text-sm mb-1">Уроки</p>
                   {week.lessons?.map((l, i) => <p key={i} className="text-muted-foreground">· {l}</p>)}
                 </div>
                 <div>
-                  <p className="text-muted-foreground text-xs mb-1">Практика</p>
+                  <p className="text-muted-foreground text-sm mb-1">Практика</p>
                   <p className="text-muted-foreground">{week.practice}</p>
                 </div>
                 <div className="sm:col-span-2">
-                  <p className="text-muted-foreground text-xs mb-1">Цель недели</p>
+                  <p className="text-muted-foreground text-sm mb-1">Цель недели</p>
                   <p className="text-primary flex items-start gap-1.5"><Check className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2.5} /> {week.goal}</p>
                 </div>
               </div>

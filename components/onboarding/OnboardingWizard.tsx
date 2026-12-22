@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Plane, Briefcase, PenLine, Sparkles, Target, type LucideIcon } from "lucide-react"
+import { ArrowLeft, BookOpen, Briefcase, GraduationCap, Plane, type LucideIcon } from "lucide-react"
 import { useProfile } from "@/components/ProfileProvider"
 import type { Goal as LearningGoal } from "@/lib/goals"
 import type { Level as CEFR } from "@/lib/levels"
@@ -10,11 +10,11 @@ import type { Level as CEFR } from "@/lib/levels"
 type Goal = Extract<LearningGoal, 'travel' | 'business' | 'exam' | 'general'>
 type Level = 'A1-A2' | 'B1-B2' | 'C1'
 
-const GOALS: { id: Goal; icon: LucideIcon; title: string; desc: string }[] = [
-  { id: 'travel', icon: Plane, title: 'Путешествия', desc: 'Путешествия и общение за рубежом' },
-  { id: 'business', icon: Briefcase, title: 'Бизнес', desc: 'Профессиональное общение и переговоры' },
-  { id: 'exam', icon: PenLine, title: 'Экзамен', desc: 'Подготовка к IELTS, TOEFL, ЕГЭ' },
-  { id: 'general', icon: Sparkles, title: 'Общее развитие', desc: 'Комплексное изучение языка' },
+const GOALS: { id: Goal; icon: LucideIcon; title: string; desc: string; look: string }[] = [
+  { id: 'travel', icon: Plane, title: 'Путешествия', desc: 'Аэропорт, отели, рестораны и общение в поездках', look: 'bg-tint-blue text-on-blue' },
+  { id: 'business', icon: Briefcase, title: 'Бизнес', desc: 'Созвоны, письма, презентации и переговоры', look: 'bg-tint-yellow text-on-yellow' },
+  { id: 'exam', icon: GraduationCap, title: 'Экзамен', desc: 'IELTS, TOEFL и ЕГЭ', look: 'bg-tint-green text-on-green' },
+  { id: 'general', icon: BookOpen, title: 'Общее развитие', desc: 'Фильмы, книги, подкасты и свободная речь', look: 'bg-tint-coral text-on-coral' },
 ]
 
 const LEVELS = [
@@ -56,6 +56,8 @@ const LEVEL_MAP: Record<Level, CEFR> = {
   'C1': 'C1',
 }
 
+const TITLE = 'text-[32px] leading-tight'
+
 const slideVariants = {
   enter: (dir: number) => ({ x: dir * 60, opacity: 0 }),
   center: { x: 0, opacity: 1 },
@@ -91,157 +93,81 @@ export function OnboardingWizard() {
   const rec = goal ? RECOMMENDATIONS[goal] : null
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Настройка обучения" className="fixed inset-0 z-50 bg-background overflow-y-auto flex p-4">
-      <div className="w-full max-w-lg m-auto">
-        {/* Progress dots */}
-        <div className="flex justify-center gap-2 mb-8">
-          {[0, 1, 2].map(i => (
-            <div
-              key={i}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === step ? 'w-8 bg-primary' : i < step ? 'w-4 bg-primary/40' : 'w-4 bg-border'
-              }`}
-            />
+    <div role="dialog" aria-modal="true" aria-label="Настройка обучения" className="fixed inset-0 z-50 bg-background overflow-y-auto overflow-x-hidden flex px-5 py-6">
+      <div className="w-full max-w-lg mx-auto sm:my-auto">
+        <div role="progressbar" aria-label="Шаг" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} className="grid grid-cols-3 gap-2 mb-6">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`h-1.5 rounded-full transition-colors ${i <= step ? 'bg-primary-solid' : 'bg-secondary'}`} />
           ))}
         </div>
+        {step > 0 && (
+          <button onClick={goBack} aria-label="Назад" className="-ml-2.5 mb-2 flex items-center justify-center rounded-xl hover:bg-card">
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+        )}
 
         <AnimatePresence mode="wait" custom={dir}>
-          {step === 0 && (
-            <motion.div
-              key="step0"
-              custom={dir}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.25 }}
-              className="space-y-6"
-            >
-              <div className="text-center space-y-2">
-                <h1 className="text-2xl font-bold text-foreground">Добро пожаловать в Fluenta!</h1>
-                <p className="text-muted-foreground">Зачем тебе английский?</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {GOALS.map(g => (
-                  <button
-                    key={g.id}
-                    onClick={() => { setGoal(g.id); goTo(1) }}
-                    className={`p-4 rounded-2xl border-2 text-left transition-all ${
-                      goal === g.id
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card hover:border-primary/40 hover:bg-card/80'
-                    }`}
-                  >
-                    <div className="w-10 h-10 rounded-xl mb-2 flex items-center justify-center bg-primary/15 border border-primary/20">
-                      <g.icon className="w-5 h-5 text-primary" strokeWidth={1.75} />
-                    </div>
-                    <div className="font-semibold text-foreground text-sm">{g.title}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{g.desc}</div>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {step === 1 && (
-            <motion.div
-              key="step1"
-              custom={dir}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.25 }}
-              className="space-y-6"
-            >
-              <div className="text-center space-y-2">
-                <h1 className="text-2xl font-bold text-foreground">Твой уровень английского</h1>
-                <p className="text-muted-foreground">Это поможет подобрать подходящие упражнения</p>
-              </div>
-              <div className="space-y-3">
-                {LEVELS.map(l => (
-                  <button
-                    key={l.id}
-                    onClick={() => { setLevel(l.id); goTo(2) }}
-                    className={`w-full p-4 rounded-2xl border-2 text-left flex items-center gap-4 transition-all ${
-                      level === l.id
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card hover:border-primary/40'
-                    }`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${
-                      level === l.id ? 'bg-primary-solid text-white' : 'bg-primary/10 text-primary'
-                    }`}>
-                      {l.label}
-                    </div>
-                    <div>
-                      <div className="font-semibold text-foreground">{l.title}</div>
-                      <div className="text-xs text-muted-foreground">{l.desc}</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-3">
-                <button onClick={goBack} className="flex-1 py-3 rounded-2xl border border-border text-foreground font-semibold hover:bg-card transition-all">
-                  ← Назад
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 2 && rec && (
-            <motion.div
-              key="step2"
-              custom={dir}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.25 }}
-              className="space-y-6"
-            >
-              <div className="text-center space-y-2">
-                <div className="w-14 h-14 mx-auto mb-2 rounded-2xl flex items-center justify-center bg-primary/15 border border-primary/20">
-                  <Target className="w-7 h-7 text-primary" strokeWidth={1.75} />
-                </div>
-                <h1 className="text-2xl font-bold text-foreground">{rec.title}</h1>
-                <p className="text-muted-foreground text-sm">{rec.description}</p>
-              </div>
-              <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
-                <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Рекомендуемые модули</div>
-                  <div className="flex flex-wrap gap-2">
-                    {rec.modules.map(m => (
-                      <span key={m} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium border border-primary/20">
-                        {m}
+          <motion.div key={step} custom={dir} variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
+            {step === 0 && (
+              <>
+                <h1 className={TITLE}>Зачем тебе английский?</h1>
+                <div className="space-y-3 mt-6">
+                  {GOALS.map((g) => (
+                    <button key={g.id} onClick={() => { setGoal(g.id); goTo(1) }}
+                      className={`w-full rounded-3xl p-5 flex items-center gap-4 text-left ${g.look}`}>
+                      <g.icon className="w-7 h-7" />
+                      <span>
+                        <span className="block text-xl font-semibold text-foreground">{g.title}</span>
+                        <span className="block mt-0.5">{g.desc}</span>
                       </span>
-                    ))}
-                  </div>
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-border">
-                  <div className="text-sm text-muted-foreground">Ежедневная цель</div>
-                  <div className="font-bold text-foreground">{rec.dailyGoal} минут</div>
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                <h1 className={TITLE}>Какой у тебя уровень?</h1>
+                <p className="text-muted-foreground mt-2">Подберём подходящие уроки. Уровень можно поменять в профиле.</p>
+                <div className="space-y-3 mt-6">
+                  {LEVELS.map((l) => (
+                    <button key={l.id} onClick={() => { setLevel(l.id); goTo(2) }}
+                      className="w-full rounded-3xl p-5 flex items-center gap-4 text-left bg-card hover:bg-secondary transition-colors">
+                      <span className="w-16 shrink-0 font-semibold text-primary">{l.label}</span>
+                      <span>
+                        <span className="block text-xl font-semibold">{l.title}</span>
+                        <span className="block text-muted-foreground mt-0.5">{l.desc}</span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              </div>
-              {failed && (
-                <p role="alert" className="text-sm text-destructive text-center">
-                  Не удалось сохранить. Проверь интернет и попробуй ещё раз.
-                </p>
-              )}
-              <div className="flex gap-3">
-                <button onClick={goBack} className="flex-1 py-3 rounded-2xl border border-border text-foreground font-semibold hover:bg-card transition-all">
-                  ← Назад
-                </button>
-                <button
-                  onClick={complete}
-                  disabled={saving}
-                  className="flex-1 py-3 rounded-2xl bg-primary-solid text-white font-semibold disabled:opacity-60 transition-all hover:bg-primary-solid/90"
-                >
+              </>
+            )}
+
+            {step === 2 && rec && (
+              <>
+                <h1 className={TITLE}>{rec.title}</h1>
+                <p className="text-muted-foreground mt-2">{rec.description}</p>
+                <div className="bg-tint-green rounded-3xl p-5 mt-6">
+                  <p className="text-[40px] leading-none font-bold">{rec.dailyGoal} минут</p>
+                  <p className="text-on-green mt-2">в день, это можно изменить в профиле</p>
+                </div>
+                <h2 className="text-xl mt-6 mb-3">С чего начать</h2>
+                <ul className="flex flex-wrap gap-2">
+                  {rec.modules.map((m) => <li key={m} className="px-4 py-2.5 bg-card rounded-xl font-medium">{m}</li>)}
+                </ul>
+                {failed && (
+                  <p role="alert" className="mt-5 rounded-2xl p-4 bg-tint-coral text-on-coral">
+                    Не удалось сохранить. Проверь интернет и попробуй ещё раз.
+                  </p>
+                )}
+                <button onClick={complete} disabled={saving} className="btn-violet w-full mt-7">
                   {saving ? 'Сохраняем...' : 'Начать обучение'}
                 </button>
-              </div>
-            </motion.div>
-          )}
+              </>
+            )}
+          </motion.div>
         </AnimatePresence>
       </div>
     </div>
