@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { BookOpen, Lock, Zap } from 'lucide-react'
+import { Lock, Zap } from 'lucide-react'
 import { textTone } from '@/lib/utils'
 import { PageHero } from '@/components/ui/PageHero'
 import { Spinner } from '@/components/ui/Spinner'
@@ -101,7 +101,7 @@ function Lessons() {
 
   return (
     <div className="max-w-3xl mx-auto pb-10">
-      <PageHero title="Уроки" icon={BookOpen} accent="#6366f1" motif="orbit"
+      <PageHero title="Уроки"
         subtitle={activeModule
           ? `${activeModule.title} · ${done} из ${visible.length}`
           : `${done} из ${visible.length} на уровне ${activeLevel}`}

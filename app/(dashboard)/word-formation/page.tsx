@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Check, X, Layers } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { sameAnswer } from '@/lib/answers'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
@@ -34,7 +34,7 @@ export default function WordFormationPage() {
 
   return (
     <div className="max-w-4xl mx-auto pb-8">
-      <PageHero title="Словообразование" icon={Layers} accent="#84cc16" motif="letters"
+      <PageHero title="Словообразование"
         subtitle="Префиксы и суффиксы английского языка" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Sparkles, Loader2, CheckCircle2, Check, X, AlignLeft, RotateCcw } from 'lucide-react'
+import { Sparkles, Loader2, CheckCircle2, Check, X, RotateCcw } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
@@ -130,7 +130,7 @@ export default function SentenceBuilderPage() {
   return (
     <div className="max-w-3xl mx-auto pb-8">
       <div className="flex items-start justify-between gap-3">
-        <PageHero className="flex-1" title="Собери предложение" icon={AlignLeft} accent="#7c3aed" motif="grid"
+        <PageHero className="flex-1" title="Собери предложение"
           subtitle="Нажимай на слова в правильном порядке" />
         <div className="text-right shrink-0 mt-4">
           <p className="text-foreground font-semibold">{score.correct}/{score.total}</p>

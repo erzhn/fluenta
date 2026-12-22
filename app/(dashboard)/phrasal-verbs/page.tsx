@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react'
 import { PHRASAL_VERBS_DATA, searchPhrasalVerbs, getAllPhrasalVerbs } from '@/lib/phrasal-verbs-data'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { count, plural } from '@/lib/plural'
-import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Zap, Check, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Check, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 
@@ -40,7 +40,7 @@ export default function PhrasalVerbsPage() {
   return (
     <div className="max-w-6xl mx-auto pb-8">
       {/* Header */}
-      <PageHero title="Фразовые глаголы" icon={Zap} accent="#14b8a6" motif="letters"
+      <PageHero title="Фразовые глаголы"
         subtitle={<>{total} фразовых глаголов в {count(PHRASAL_VERBS_DATA.length, ['теме', 'темах', 'темах'])}</>} />
 
       {/* Stats bar */}

@@ -106,7 +106,7 @@ export function Phrases() {
   return (
     <div className="max-w-2xl mx-auto pb-8">
       <div className="flex items-center justify-between mb-6">
-        <PageHero className="flex-1" title="Фразы" icon={Mic} accent="#fb7185" motif="waveform"
+        <PageHero className="flex-1" title="Фразы"
           subtitle="Послушай и повтори фразу" />
         {avgScore !== null && (
           <div className="text-right">

@@ -171,7 +171,7 @@ export default function IELTSSpeakingPage() {
 
         {/* Header */}
         <div className="flex items-center justify-between">
-          <PageHero className="flex-1" title="IELTS Speaking" icon={GraduationCap} accent="#f43f5e" motif="pulse"
+          <PageHero className="flex-1" title="IELTS Speaking"
             subtitle="Симуляция экзамена с AI-оценкой" />
           {part > 0 && part < 4 && (
             <div className="flex gap-1.5">

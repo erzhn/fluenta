@@ -48,7 +48,7 @@ function Notes() {
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
-      <PageHero title="Мои заметки" icon={StickyNote} accent="#38bdf8" motif="lines"
+      <PageHero title="Мои заметки"
         subtitle={`${count(notes.length, ['заметка', 'заметки', 'заметок'])} из уроков`} />
 
       {notes.length === 0 ? (

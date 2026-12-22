@@ -343,7 +343,7 @@ export function Reference() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-8">
       {/* Header */}
-      <PageHero title="Грамматический справочник" icon={BookOpen} accent="#3b82f6" motif="grid"
+      <PageHero title="Грамматический справочник"
         subtitle="Ключевые правила от A1 до C1 с объяснениями от AI" />
 
       {/* Search + filter */}

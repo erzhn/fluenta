@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Loader2, Sparkles, Check, Calendar } from 'lucide-react'
+import { Loader2, Sparkles, Check } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { Spinner } from '@/components/ui/Spinner'
 import { useProfile } from '@/components/ProfileProvider'
@@ -59,7 +59,7 @@ function Planner() {
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
-      <PageHero title="Мой план обучения" icon={Calendar} accent="#0ea5e9" motif="bars"
+      <PageHero title="Мой план обучения"
         subtitle="AI создаст персональный план на месяц" />
 
       <div className="bg-card border border-border rounded-2xl p-5 mb-6 space-y-4">

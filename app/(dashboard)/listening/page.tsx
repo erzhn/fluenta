@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Square, Eye, EyeOff, Volume2, RefreshCw, Sparkles, Headphones } from 'lucide-react'
+import { Square, Eye, EyeOff, Volume2, RefreshCw, Sparkles } from 'lucide-react'
 import { TextQuestions } from '@/components/TextQuestions'
 import { textTone } from '@/lib/utils'
 import { LEVEL_COLORS, toLevel } from '@/lib/levels'
@@ -104,7 +104,7 @@ export default function ListeningPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8">
       <PageHero
-        title="Аудирование" icon={Headphones} accent="#f97316" motif="waveform"
+        title="Аудирование"
         subtitle="Слушай тексты и отвечай на вопросы"
       />
 

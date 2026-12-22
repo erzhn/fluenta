@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { IDIOMS, IDIOM_CATEGORIES } from '@/lib/idioms-data'
-import { Sparkles, Loader2, Check, Plus, Volume2, MessageSquare } from 'lucide-react'
+import { Sparkles, Loader2, Check, Plus, Volume2 } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useSavedWords } from '@/hooks/useSavedWords'
@@ -34,7 +34,7 @@ export default function IdiomsPage() {
   return (
     <div className="max-w-5xl mx-auto pb-8">
       <PageHero
-        title="Идиомы" icon={MessageSquare} accent="#f59e0b" motif="letters"
+        title="Идиомы"
         subtitle={<>{IDIOMS.length} идиом · {IDIOMS.filter(i => savedWords.has(i.idiom)).length} в словаре</>}
       />
 

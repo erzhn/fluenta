@@ -145,7 +145,7 @@ export function Overview() {
       {/* ── 1. Header ──────────────────────────────────────────────────────── */}
       <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <PageHero className="flex-1" title="Мой прогресс" icon={TrendingUp} accent="#10b981" motif="bars"
+          <PageHero className="flex-1" title="Мой прогресс"
             subtitle="Отслеживай свой путь в изучении английского" />
           <div
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-black shrink-0 self-start sm:self-auto"

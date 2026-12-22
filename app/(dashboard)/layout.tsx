@@ -8,6 +8,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { ToastContainer } from "@/components/ui/Toast";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
+import { Zhan } from "@/components/Zhan";
 import { ProfileProvider, useProfile } from "@/components/ProfileProvider";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -37,9 +38,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background">
         <div role="status" className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white font-bold text-xl animate-pulse">
-            F
-          </div>
+          <Zhan className="w-12 animate-pulse" />
           <p className="text-muted-foreground text-sm">Загрузка...</p>
         </div>
       </div>
@@ -47,14 +46,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh bg-background overflow-hidden relative">
-      <div className="app-aurora" aria-hidden>
-        <span className="a1" /><span className="a2" /><span className="a3" />
-      </div>
+    <div className="flex h-dvh bg-background overflow-hidden">
       {profile && !profile.onboarding_completed && <OnboardingWizard />}
       <Sidebar mobileOpen={drawerOpen} onMobileClose={() => setDrawerOpen(false)} />
 
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative z-10">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <TopBar onMenuClick={() => setDrawerOpen(true)} />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-24 md:pb-6">

@@ -782,7 +782,7 @@ export function Trainer() {
   return (
     <div>
       <div className="max-w-5xl mx-auto space-y-6 pb-8">
-        <PageHero title="Произношение" icon={Mic} accent="#fb7185" motif="waveform"
+        <PageHero title="Произношение"
           subtitle="Говори вслух, а приложение сравнит твою речь с образцом" />
 
         {/* Mode tabs */}

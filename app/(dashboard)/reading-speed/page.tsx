@@ -82,7 +82,7 @@ export default function ReadingSpeedPage() {
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
-      <PageHero title="Скорость чтения" icon={Rocket} accent="#eab308" motif="lines"
+      <PageHero title="Скорость чтения"
         subtitle={<>Читай текст и нажми «Прочитал», когда закончишь</>} />
 
       {phase === 'intro' && (

@@ -57,7 +57,7 @@ export function WeekSummary() {
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
-      <PageHero title="Итоги недели" icon={Star} accent="#06b6d4" motif="bars"
+      <PageHero title="Итоги недели"
         subtitle={<>
           {parseLocalDate(data.days[0].date).toLocaleDateString('ru', { day: 'numeric', month: 'long' })} —{' '}
           {parseLocalDate(data.days[6].date).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' })}

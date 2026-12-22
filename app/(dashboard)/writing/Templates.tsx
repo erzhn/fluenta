@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Sparkles, Loader2, Lightbulb, FileText } from 'lucide-react'
+import { Sparkles, Loader2, Lightbulb } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
@@ -301,7 +301,7 @@ export function Templates() {
 
   return (
     <div className="max-w-4xl mx-auto pb-8">
-      <PageHero title="Шаблоны для письма" icon={FileText} accent="#a855f7" motif="lines"
+      <PageHero title="Шаблоны для письма"
         subtitle="IELTS · деловые письма · жалобы · эссе" />
 
       <div className="flex flex-wrap gap-2 mb-6">

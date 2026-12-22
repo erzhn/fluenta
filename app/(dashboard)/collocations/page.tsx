@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { COLLOCATIONS, COLLOCATION_CATEGORIES } from '@/lib/collocations-data'
-import { Sparkles, Loader2, Volume2, Check, Plus, AlertTriangle, Link2 } from 'lucide-react'
+import { Sparkles, Loader2, Volume2, Check, Plus, AlertTriangle } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useSavedWords } from '@/hooks/useSavedWords'
@@ -30,7 +30,7 @@ export default function CollocationsPage() {
 
   return (
     <div className="max-w-5xl mx-auto pb-8">
-      <PageHero title="Коллокации" icon={Link2} accent="#22d3ee" motif="letters"
+      <PageHero title="Коллокации"
         subtitle={<>Слова, которые «ходят вместе» · {COLLOCATIONS.length} коллокаций · {COLLOCATIONS.filter(c => savedWords.has(c.collocation)).length} в словаре</>} />
 
       <input type="text" value={search} onChange={e => setSearch(e.target.value)}

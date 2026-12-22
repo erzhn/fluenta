@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Send, RefreshCw, PenLine } from 'lucide-react'
+import { Send, RefreshCw } from 'lucide-react'
 import { textTone } from '@/lib/utils'
 import { LEVEL_COLORS, toLevel } from '@/lib/levels'
 import { PageHero } from '@/components/ui/PageHero'
@@ -65,7 +65,7 @@ export function Essay() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-8">
-      <PageHero title="Практика письма" icon={PenLine} accent="#d946ef" motif="lines"
+      <PageHero title="Практика письма"
         subtitle="Выбери уровень и тему, напиши текст — AI проверит и даст рекомендации" />
 
       {!result && (

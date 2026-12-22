@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Dices, Loader2, RotateCcw, Sparkles } from 'lucide-react'
+import { Loader2, RotateCcw, Sparkles } from 'lucide-react'
 import { ChoiceExercise, type Choice } from '@/components/ChoiceExercise'
 import { GrammarExercise, type Exercise } from '@/components/GrammarExercise'
 import { PageHero } from '@/components/ui/PageHero'
@@ -66,7 +66,7 @@ export function Practice() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 pb-8">
-      <PageHero title="Упражнения по грамматике" icon={Dices} accent="#6366f1" motif="grid"
+      <PageHero title="Упражнения по грамматике"
         subtitle="Выбери тему и тип задания, AI составит упражнение и проверит ответ" />
 
       <div className="flex gap-2 flex-wrap">

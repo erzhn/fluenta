@@ -147,7 +147,7 @@ function Vocabulary({ words, reload }: { words: SavedWord[]; reload: () => Promi
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8">
-      <PageHero title="Словарь" icon={Layers} accent="#10b981" motif="letters"
+      <PageHero title="Словарь"
         subtitle={`${count(VOCABULARY.length, WORDS)} по темам и твои собственные`} />
 
       <div className="flex flex-wrap items-center gap-2">

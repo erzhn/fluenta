@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Trophy, BookOpen, ChevronRight, CheckCircle } from 'lucide-react'
+import { BookOpen, ChevronRight, CheckCircle } from 'lucide-react'
 import { textTone } from '@/lib/utils'
 import { PageHero } from '@/components/ui/PageHero'
 import { MODULES } from '@/lib/modules-data'
@@ -31,7 +31,7 @@ export default function ModulesPage() {
           className="mb-8"
         >
           <div className="flex items-center gap-3 mb-2">
-            <PageHero className="flex-1" title="Специальные модули" icon={Trophy} accent="#8b5cf6" motif="bars"
+            <PageHero className="flex-1" title="Специальные модули"
               subtitle="Деловой английский, IELTS и TOEFL, разговорный клуб, грамматика" />
           </div>
         </motion.div>

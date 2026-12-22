@@ -151,7 +151,7 @@ export default function MiniStoriesPage() {
 
   return (
     <div className="max-w-4xl mx-auto pb-8">
-      <PageHero title="Мини-истории" icon={BookOpen} accent="#f59e0b" motif="lines"
+      <PageHero title="Мини-истории"
         subtitle="Читай историю · учи слова · отвечай на вопросы" />
 
       <div className="flex items-center gap-2 mb-6 flex-wrap">

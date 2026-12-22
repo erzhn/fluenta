@@ -87,7 +87,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-5 pb-8">
-      <PageHero title="Профиль" icon={User} accent="#6366f1" motif="sparkle"
+      <PageHero title="Профиль"
         subtitle="Аккаунт, уровень, цели и оформление" />
 
       <section className={CARD}>

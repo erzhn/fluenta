@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Volume2, Plus, X, Check, RefreshCw, Sparkles, FileText } from 'lucide-react'
+import { Volume2, Plus, X, Check, RefreshCw, Sparkles } from 'lucide-react'
 import { TextQuestions } from '@/components/TextQuestions'
 import { textTone } from '@/lib/utils'
 import { LEVEL_COLORS, toLevel } from '@/lib/levels'
@@ -151,7 +151,7 @@ export default function ReadingPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-8">
       <PageHero
-        title="Чтение" icon={FileText} accent="#22c55e" motif="lines"
+        title="Чтение"
         subtitle="Читай, учи слова, отвечай на вопросы"
       />
 

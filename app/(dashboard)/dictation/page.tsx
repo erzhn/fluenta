@@ -206,7 +206,7 @@ export default function DictationPage() {
   if (!started) {
     return (
       <div className="max-w-2xl mx-auto pb-8">
-        <PageHero title="Диктант" icon={Volume2} accent="#ef4444" motif="waveform"
+        <PageHero title="Диктант"
           subtitle="Прослушай слово и напиши его правильно" />
 
         <div className="grid grid-cols-5 gap-2 mb-8">

@@ -159,7 +159,7 @@ export default function AchievementsPage() {
   return (
     <div className="max-w-4xl mx-auto pb-8">
       <div className="mb-8">
-        <PageHero title="Достижения" icon={Trophy} accent="#eab308" motif="bars"
+        <PageHero title="Достижения"
           subtitle={<>{unlocked} из {badges.length} получено</>} />
         <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
           <motion.div
