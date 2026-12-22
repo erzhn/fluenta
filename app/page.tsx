@@ -448,12 +448,6 @@ function ZhanDemo() {
               </div>
             </div>
           </motion.div>
-
-        {/* Input mock */}
-        <div className={`${glass} rounded-xl px-4 py-3 flex items-center gap-2 text-sm text-slate-400`}>
-          <span>Напиши сообщение…</span>
-          <span className="cursor text-[#818cf8] font-bold">|</span>
-        </div>
       </div>
     </div>
   )
