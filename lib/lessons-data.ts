@@ -22,22 +22,6 @@ export interface Lesson {
     answer: string
   }>
 }
-export type LessonCategory = string
-export type CEFRLevel = Lesson['level']
-
-export const LEVEL_COLORS: Record<string, string> = {
-  A1: '#10b981', A2: '#3b82f6', B1: '#8b5cf6', B2: '#f59e0b', C1: '#ef4444', C2: '#ec4899',
-}
-
-export function getLessonById(id: string): Lesson | undefined {
-  return LESSONS.find(l => l.id === id)
-}
-
-export function getNextLesson(id: string): Lesson | undefined {
-  const idx = LESSONS.findIndex(l => l.id === id)
-  return idx >= 0 && idx < LESSONS.length - 1 ? LESSONS[idx + 1] : undefined
-}
-
 export const LESSONS: Lesson[] = [
 
   // ── A1 Block 1: Знакомство ──────────────────────────────────────────────────
@@ -1001,7 +985,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'While I was cooking, he ___ (arrive).', answer: 'arrived', hint: 'прерывающее действие = Past Simple' },
       { type: 'multiple_choice', question: 'She ___ (sleep) when the alarm ___ (go off).', options: ['was sleeping / went', 'slept / was going', 'was sleeping / was going', 'slept / went'], answer: 'was sleeping / went' },
       { type: 'multiple_choice', question: '"While" вводит...', options: ['короткое действие', 'длинное фоновое действие', 'будущее действие', 'привычку'], answer: 'длинное фоновое действие' },
-      { type: 'fill_blank', question: 'He ___ (fall) asleep while he ___ (watch) TV.', answer: 'fell', hint: 'прерывающее действие' },
+      { type: 'fill_blank', question: 'He ___ (fall) asleep while he was watching TV.', answer: 'fell', hint: 'прерывающее действие' },
     ],
     quiz: [
       { question: 'I was eating when she ___ (arrive).', options: ['was arriving', 'arrived', 'arrives', 'is arriving'], answer: 'arrived' },
@@ -1796,7 +1780,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'Past Perfect Progressive акцентирует...', options: ['завершённость действия', 'длительность действия до прошлого момента', 'привычку в прошлом', 'воображаемое прошлое'], answer: 'длительность действия до прошлого момента' },
       { type: 'fill_blank', question: 'He ___ (run) for an hour when he got injured.', answer: 'had been running' },
       { type: 'multiple_choice', question: 'Форма Past Perfect Progressive:', options: ['had + V3', 'was/were + -ing', 'had been + -ing', 'have been + -ing'], answer: 'had been + -ing' },
-      { type: 'fill_blank', question: 'How long ___ you ___ (wait) when she arrived?', answer: 'had been waiting' },
+      { type: 'fill_blank', question: 'You ___ (wait) for an hour when she arrived.', answer: 'had been waiting' },
     ],
     quiz: [
       { question: 'My hands were dirty because I ___ (garden).', options: ['gardened', 'had gardened', 'had been gardening', 'was gardening'], answer: 'had been gardening' },
@@ -2656,7 +2640,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'I spoke slowly ___ that you could understand.', answer: 'so' },
     ],
     quiz: [
-      { question: 'She whispered ___ not to wake the baby.', options: ['so', 'in order', 'as', 'for'], answer: 'so as' },
+      { question: 'She whispered ___ not to wake the baby.', options: ['so as', 'so that', 'as for', 'for'], answer: 'so as' },
       { question: 'He exercises ___ stay healthy.', options: ['for', 'in order for', 'to', 'that'], answer: 'to' },
       { question: '"So that" требует после себя...', options: ['инфинитив', 'герундий', 'придаточное (S + V)', 'существительное'], answer: 'придаточное (S + V)' },
       { question: '"I left early in order ___ be late." (не опоздать)', options: ['to not', 'not to', 'for not', 'that not'], answer: 'not to' },
@@ -2843,7 +2827,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"It should have been done earlier." — какой пассив?', options: ['Present Simple Passive', 'Get-passive', 'Modal Perfect Passive', 'Future Passive'], answer: 'Modal Perfect Passive' },
     ],
     quiz: [
-      { question: 'It ___ reported that the CEO resigned.', options: ['is', 'was', 'has', 'had'], answer: 'has been' },
+      { question: 'It ___ reported that the CEO resigned.', options: ['has been', 'has', 'have been', 'being'], answer: 'has been' },
       { question: '"She is believed to have left." Раскрой: ?', options: ['People believe she is leaving.', 'People believe she left.', 'People believed she had left.', 'People believe she has left/left.'], answer: 'People believe she has left/left.' },
       { question: '"The proposal is being reviewed." — время:', options: ['Present Simple Passive', 'Present Progressive Passive', 'Present Perfect Passive', 'Past Progressive Passive'], answer: 'Present Progressive Passive' },
       { question: 'He ___ promoted recently. (get-passive)', options: ['was', 'got', 'has', 'had'], answer: 'got' },

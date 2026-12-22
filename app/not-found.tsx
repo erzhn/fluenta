@@ -13,11 +13,11 @@ export default function NotFound() {
 
       {/* 404 */}
       <div className="text-center mb-8">
-        <p className="text-[#1E293B] text-8xl font-black select-none mb-0 leading-none"
+        <p className="text-muted-foreground text-8xl font-black select-none mb-0 leading-none"
            style={{ WebkitTextStroke: "2px #334155" }}>
           404
         </p>
-        <h1 className="text-2xl font-bold text-white mt-2 mb-2">Страница не найдена</h1>
+        <h1 className="text-2xl font-bold text-foreground mt-2 mb-2">Страница не найдена</h1>
         <p className="text-muted-foreground max-w-sm mx-auto leading-relaxed">
           Похоже, эта страница не существует. Возможно, она была перемещена или удалена.
         </p>
@@ -34,7 +34,7 @@ export default function NotFound() {
         </Link>
         <Link
           href="/lessons"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-white hover:border-[#475569] text-sm font-medium transition-all"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all"
         >
           <Search className="w-4 h-4" />
           Перейти к урокам

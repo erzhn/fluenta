@@ -24,7 +24,7 @@ export default function Error({
         className="mb-6"
       >
         <div className="w-20 h-20 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center">
-          <AlertTriangle className="w-10 h-10 text-[#EF4444]" />
+          <AlertTriangle className="w-10 h-10 text-red-600 dark:text-red-400" />
         </div>
       </motion.div>
 
@@ -34,12 +34,12 @@ export default function Error({
         transition={{ delay: 0.1 }}
         className="text-center mb-8 max-w-sm"
       >
-        <h1 className="text-2xl font-bold text-white mb-2">Что-то пошло не так</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-2">Что-то пошло не так</h1>
         <p className="text-muted-foreground leading-relaxed">
           Произошла непредвиденная ошибка. Попробуй обновить страницу.
         </p>
         {error.digest && (
-          <p className="text-[#334155] text-xs mt-3 font-mono">ID: {error.digest}</p>
+          <p className="text-muted-foreground text-xs mt-3 font-mono">ID: {error.digest}</p>
         )}
       </motion.div>
 
@@ -58,7 +58,7 @@ export default function Error({
         </button>
         <Link
           href="/dashboard"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-white hover:border-[#475569] text-sm font-medium transition-all"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all"
         >
           <Home className="w-4 h-4" />
           На главную

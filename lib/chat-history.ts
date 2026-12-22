@@ -1,51 +1,36 @@
-import { supabase } from '@/lib/supabase'
+import { supabase } from './supabase'
+import type { Message } from '@/types'
 
-export interface ChatMessage {
-  id?: string
-  role: 'user' | 'assistant'
-  content: string
-  created_at?: string
-}
+export interface Conversation { id: string; title: string; updated_at: string; messages: Message[] }
+export type ConversationPreview = Omit<Conversation, 'messages'>
 
-export async function loadChatHistory(userId: string, sessionId: string): Promise<ChatMessage[]> {
-  const { data } = await supabase
-    .from('chat_messages')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('session_id', sessionId)
-    .order('created_at', { ascending: true })
-    .limit(50)
-  return (data ?? []) as ChatMessage[]
-}
+const TITLE_LENGTH = 60
 
-export async function saveChatMessage(
-  userId: string,
-  sessionId: string,
-  role: 'user' | 'assistant',
-  content: string
-) {
-  await supabase.from('chat_messages').insert({ user_id: userId, session_id: sessionId, role, content })
-}
-
-export async function listChatSessions(userId: string): Promise<{ session_id: string; last_message: string; created_at: string }[]> {
-  const { data } = await supabase
-    .from('chat_messages')
-    .select('session_id, content, created_at')
-    .eq('user_id', userId)
-    .eq('role', 'user')
-    .order('created_at', { ascending: false })
-
-  const seen = new Set<string>()
-  const sessions: { session_id: string; last_message: string; created_at: string }[] = []
-  for (const row of data ?? []) {
-    if (!seen.has(row.session_id)) {
-      seen.add(row.session_id)
-      sessions.push({ session_id: row.session_id, last_message: row.content.slice(0, 60), created_at: row.created_at })
-    }
+/** Создаёт или обновляет диалог. Возвращает его id. */
+export async function saveConversation(userId: string, id: string | null, messages: Message[]): Promise<string> {
+  if (id) {
+    const { error } = await supabase.from('ai_conversations').update({ messages }).eq('id', id)
+    if (error) throw error
+    return id
   }
-  return sessions
+  const title = messages.find((m) => m.role === 'user')?.content.slice(0, TITLE_LENGTH) || 'Новый чат'
+  const { data, error } = await supabase
+    .from('ai_conversations').insert({ user_id: userId, title, messages }).select('id').single()
+  if (error) throw error
+  return data.id
 }
 
-export function newSessionId() {
-  return `session_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+export async function listConversations(userId: string, limit = 20): Promise<ConversationPreview[]> {
+  const { data, error } = await supabase
+    .from('ai_conversations').select('id,title,updated_at')
+    .eq('user_id', userId).order('updated_at', { ascending: false }).limit(limit)
+  if (error) throw error
+  return data
+}
+
+export async function loadConversation(id: string): Promise<Conversation> {
+  const { data, error } = await supabase
+    .from('ai_conversations').select('id,title,updated_at,messages').eq('id', id).single()
+  if (error) throw error
+  return data as Conversation
 }

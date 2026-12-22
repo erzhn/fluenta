@@ -18,8 +18,7 @@ export function CountUp({
   const [n, setN] = useState(0)
 
   useEffect(() => {
-    if (!inView) return
-    if (reduce) { setN(value); return }
+    if (!inView || reduce) return
     let raf = 0
     const start = performance.now()
     const tick = (t: number) => {
@@ -33,6 +32,7 @@ export function CountUp({
     return () => cancelAnimationFrame(raf)
   }, [inView, value, duration, reduce])
 
-  const display = format ? format(n) : Math.round(n).toLocaleString('ru-RU')
+  const shown = reduce ? value : n
+  const display = format ? format(shown) : Math.round(shown).toLocaleString('ru-RU')
   return <span ref={ref} className={className}>{display}</span>
 }

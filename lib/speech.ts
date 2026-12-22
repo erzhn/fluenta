@@ -1,111 +1,154 @@
-'use client'
+import { toast } from '@/components/ui/Toast'
 
-// ─── TEXT TO SPEECH ───────────────────────────────────────────────
+// ─── Озвучка ──────────────────────────────────────────────────────
 
-let _voices: SpeechSynthesisVoice[] = []
+const VOICES_TIMEOUT_MS = 1000
+
+let cachedVoices: SpeechSynthesisVoice[] = []
 
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  const ready = window.speechSynthesis.getVoices()
+  if (ready.length) return Promise.resolve(ready)
   return new Promise((resolve) => {
-    const voices = window.speechSynthesis.getVoices()
-    if (voices.length > 0) { _voices = voices; resolve(voices); return }
-    window.speechSynthesis.addEventListener('voiceschanged', () => {
-      _voices = window.speechSynthesis.getVoices()
-      resolve(_voices)
-    }, { once: true })
+    const finish = () => resolve(window.speechSynthesis.getVoices())
+    window.speechSynthesis.addEventListener('voiceschanged', finish, { once: true })
+    // На некоторых устройствах голосов нет и событие не приходит.
+    setTimeout(finish, VOICES_TIMEOUT_MS)
   })
 }
 
-export function getBestEnglishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
-  return (
-    voices.find(v => v.lang === 'en-US' && v.name.toLowerCase().includes('female')) ||
-    voices.find(v => v.lang === 'en-US' && !v.name.toLowerCase().includes('male')) ||
-    voices.find(v => v.lang === 'en-US') ||
-    voices.find(v => v.lang.startsWith('en-GB')) ||
-    voices.find(v => v.lang.startsWith('en'))
-  )
+function bestEnglishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const american = voices.filter((v) => v.lang === 'en-US')
+  return american.find((v) => v.name.toLowerCase().includes('female'))
+    ?? american[0]
+    ?? voices.find((v) => v.lang.startsWith('en-GB'))
+    ?? voices.find((v) => v.lang.startsWith('en'))
 }
 
+let currentRequest = 0
+
+/** Произносит текст. Промис завершается, когда речь закончилась или её прервали. */
 export async function speak(
   text: string,
-  options: { rate?: number; pitch?: number; onEnd?: () => void; onStart?: () => void } = {}
+  options: { rate?: number; pitch?: number; onStart?: () => void; onEnd?: () => void } = {},
 ): Promise<void> {
-  if (typeof window === 'undefined') return
-
+  if (!('speechSynthesis' in window)) {
+    toast('Этот браузер не умеет озвучивать текст.', 'info')
+    options.onEnd?.()
+    return
+  }
+  const request = ++currentRequest
   window.speechSynthesis.cancel()
-
-  // Small pause after cancel — Chrome sometimes ignores the next speak without it
-  await new Promise(r => setTimeout(r, 100))
-
-  const voices = _voices.length > 0 ? _voices : await loadVoices()
+  // Chrome иногда пропускает фразу, если начать её сразу после cancel().
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  if (!cachedVoices.length) cachedVoices = await loadVoices()
+  if (request !== currentRequest) {
+    options.onEnd?.()
+    return
+  }
 
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   utterance.rate = options.rate ?? 1
   utterance.pitch = options.pitch ?? 1
-
-  const voice = getBestEnglishVoice(voices)
+  const voice = bestEnglishVoice(cachedVoices)
   if (voice) utterance.voice = voice
-
   if (options.onStart) utterance.onstart = options.onStart
-  if (options.onEnd) utterance.onend = options.onEnd
 
-  utterance.onerror = (e) => {
-    if (e.error !== 'interrupted') console.warn('TTS error:', e.error)
-    options.onEnd?.()
-  }
-
-  window.speechSynthesis.speak(utterance)
+  await new Promise<void>((resolve) => {
+    utterance.onend = () => resolve()
+    utterance.onerror = (e) => {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') console.warn('[speech]', e.error)
+      resolve()
+    }
+    window.speechSynthesis.speak(utterance)
+  })
+  options.onEnd?.()
 }
 
 export function stopSpeaking() {
-  if (typeof window !== 'undefined') window.speechSynthesis.cancel()
+  currentRequest += 1
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
 }
 
-export function isSpeaking(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.speechSynthesis.speaking
+// ─── Распознавание речи ───────────────────────────────────────────
+
+// Эти типы ещё не входят в стандартную библиотеку TypeScript.
+interface RecognitionEvent {
+  resultIndex: number
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>
 }
+export interface Recognition {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((event: RecognitionEvent) => void) | null
+  onerror: ((event: { error: string }) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+type RecognitionConstructor = new () => Recognition
 
-// ─── SPEECH RECOGNITION (STT) ─────────────────────────────────────
-
-type RecognitionCallback = (transcript: string, isFinal: boolean) => void
-
-export function createRecognition(onResult: RecognitionCallback, onEnd?: () => void) {
-  if (typeof window === 'undefined') return null
-
-  const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-  if (!SpeechRec) return null
-
-  const rec = new SpeechRec()
-  rec.lang = 'en-US'
-  rec.continuous = true
-  rec.interimResults = true
-  rec.maxAlternatives = 1
-
-  rec.onresult = (event: any) => {
-    let interim = ''
-    let final = ''
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const t = event.results[i][0].transcript
-      if (event.results[i].isFinal) final += t
-      else interim += t
-    }
-    if (final) onResult(final, true)
-    else if (interim) onResult(interim, false)
+function recognitionConstructor(): RecognitionConstructor | undefined {
+  const w = window as Window & {
+    SpeechRecognition?: RecognitionConstructor
+    webkitSpeechRecognition?: RecognitionConstructor
   }
-
-  rec.onerror = (e: any) => {
-    if (e.error !== 'aborted' && e.error !== 'no-speech') {
-      console.warn('STT error:', e.error)
-    }
-  }
-
-  rec.onend = () => onEnd?.()
-
-  return rec
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
 
-export function isSpeechRecognitionSupported(): boolean {
-  if (typeof window === 'undefined') return false
-  return !!(window as any).SpeechRecognition || !!(window as any).webkitSpeechRecognition
+const ERROR_TEXT: Record<string, string> = {
+  'not-allowed': 'Нет доступа к микрофону. Разреши его в настройках браузера.',
+  'service-not-allowed': 'Нет доступа к микрофону. Разреши его в настройках браузера.',
+  'audio-capture': 'Микрофон не найден.',
+  'no-speech': 'Ничего не слышно. Попробуй ещё раз.',
+  network: 'Распознавание речи недоступно без интернета.',
+}
+
+/**
+ * Начинает слушать английскую речь. Если это невозможно, показывает причину и возвращает null.
+ * @param onText получает весь распознанный текст: промежуточный, затем окончательный
+ * @param continuous не останавливаться после первой паузы
+ */
+export function startRecognition({ onText, onEnd, continuous = false }: {
+  onText: (transcript: string, isFinal: boolean) => void
+  onEnd: () => void
+  continuous?: boolean
+}): Recognition | null {
+  const Constructor = recognitionConstructor()
+  if (!Constructor) {
+    toast('Этот браузер не распознаёт речь. Попробуй Chrome или Edge.', 'info')
+    return null
+  }
+  const recognition = new Constructor()
+  recognition.lang = 'en-US'
+  recognition.continuous = continuous
+  recognition.interimResults = true
+  recognition.onresult = (event) => {
+    const results = Array.from(event.results)
+    onText(results.map((r) => r[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), results.every((r) => r.isFinal))
+  }
+  recognition.onerror = ({ error }) => {
+    if (error !== 'aborted') toast(ERROR_TEXT[error] ?? 'Не удалось распознать речь.', 'error')
+  }
+  recognition.onend = onEnd
+  recognition.start()
+  return recognition
+}
+
+/** Доля слов образца, которые удалось распознать, в процентах. Повторы и порядок учитываются. */
+export function matchScore(original: string, heard: string): number {
+  const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean)
+  const a = words(original)
+  const b = words(heard)
+  if (!a.length) return 0
+  // Длина наибольшей общей подпоследовательности слов
+  let row = new Array<number>(b.length + 1).fill(0)
+  for (const word of a) {
+    const next = [0]
+    b.forEach((other, j) => next.push(word === other ? row[j] + 1 : Math.max(row[j + 1], next[j])))
+    row = next
+  }
+  return Math.round((row[b.length] / a.length) * 100)
 }

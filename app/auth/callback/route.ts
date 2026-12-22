@@ -1,43 +1,32 @@
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import type { EmailOtpType } from '@supabase/supabase-js'
+import { createRouteClient } from '@/lib/server/supabase'
+
+const OTP_TYPES: readonly string[] = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email']
+
+function isOtpType(value: string | null): value is EmailOtpType {
+  return value !== null && OTP_TYPES.includes(value)
+}
 
 export async function GET(request: Request) {
-  const requestUrl = new URL(request.url)
-  const code = requestUrl.searchParams.get('code')
-  const token_hash = requestUrl.searchParams.get('token_hash')
-  const type = requestUrl.searchParams.get('type')
+  const { searchParams, origin } = new URL(request.url)
+  const code = searchParams.get('code')
+  const tokenHash = searchParams.get('token_hash')
+  const type = searchParams.get('type')
 
-  // If no code and no token_hash, redirect to client-side handler
-  if (!code && !token_hash) {
-    return NextResponse.redirect(new URL('/auth/confirm', requestUrl.origin))
+  // Токены в hash видит только браузер, поэтому их разбирает /auth/confirm.
+  if (!code && !tokenHash) return NextResponse.redirect(new URL('/auth/confirm', origin))
+
+  const supabase = await createRouteClient()
+  const { error } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : isOtpType(type)
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash!, type })
+      : { error: new Error('Unknown OTP type') }
+
+  if (error) {
+    console.error('[auth/callback]', error.message)
+    return NextResponse.redirect(new URL('/auth/login?error=link', origin))
   }
-
-  const response = NextResponse.redirect(new URL('/dashboard', requestUrl.origin))
-  const cookieStore = await cookies()
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options)
-          })
-        },
-      },
-    }
-  )
-
-  if (code) {
-    await supabase.auth.exchangeCodeForSession(code)
-  } else if (token_hash && type) {
-    await supabase.auth.verifyOtp({ token_hash, type: type as any })
-  }
-
-  return response
+  return NextResponse.redirect(new URL('/dashboard', origin))
 }

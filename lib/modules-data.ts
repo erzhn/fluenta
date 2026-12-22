@@ -607,7 +607,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: 'Make formal: "I think technology is changing society."', options: ['Technology is like, changing society.', 'It can be argued that technology is transforming society.', 'Technology, I believe, is good for society.', 'Technology\'s changing things a lot.'], answer: 'It can be argued that technology is transforming society.' },
       { type: 'fill_blank', question: 'Replace "show": Research ___ a link between diet and health.', answer: 'demonstrates', hint: 'Формальный синоним "show"' },
       { type: 'multiple_choice', question: 'Which is the most formal?', options: ['lots of problems', 'a considerable number of challenges', 'so many problems', 'loads of issues'], answer: 'a considerable number of challenges' },
-      { type: 'fill_blank', question: 'Avoid contractions: "don\'t" becomes ___ ___.', answer: 'do not', hint: 'Полная форма отрицания' },
+      { type: 'fill_blank', question: 'Avoid contractions: "don\'t" becomes ___.', answer: 'do not', hint: 'Полная форма отрицания' },
       { type: 'multiple_choice', question: 'Which word is NOT typically used in academic writing?', options: ['demonstrate', 'significant', 'analyse', 'loads'], answer: 'loads' },
     ],
     quiz: [
@@ -1667,10 +1667,6 @@ export const MODULES: ModuleMeta[] = [
 
 export function getModuleLessons(moduleId: ModuleId): ModuleLesson[] {
   return MODULES.find(m => m.id === moduleId)?.lessons ?? []
-}
-
-export function getModuleLesson(moduleId: ModuleId, lessonId: string): ModuleLesson | undefined {
-  return getModuleLessons(moduleId).find(l => l.id === lessonId)
 }
 
 export const ALL_MODULE_LESSONS: ModuleLesson[] = [

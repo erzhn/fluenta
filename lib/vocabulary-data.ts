@@ -438,20 +438,3 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-b1-vocab-body-25', lessonId: 'b1-vocab-body', word: 'blow nose', translation: 'Сморкаться', example: 'He sneezed and blew his nose.', exampleTranslation: 'Он чихнул и высморкался.' },
   { id: 'v-b1-vocab-body-26', lessonId: 'b1-vocab-body', word: 'skin', translation: 'Кожа', example: 'The outer part of the body is covered in skin.', exampleTranslation: 'Внешняя часть тела покрыта кожей.' },
 ]
-
-export function getVocabByLesson(lessonId: string): VocabWord[] {
-  return VOCABULARY.filter(w => w.lessonId === lessonId)
-}
-
-export function getVocabById(id: string): VocabWord | undefined {
-  return VOCABULARY.find(w => w.id === id)
-}
-
-export function getWordsForLesson(lessonId: string, count: number = 8): VocabWord[] {
-  const all = VOCABULARY.filter(w => w.lessonId === lessonId)
-  return [...all].sort(() => Math.random() - 0.5).slice(0, count)
-}
-
-export function getAllWordsForLesson(lessonId: string): VocabWord[] {
-  return VOCABULARY.filter(w => w.lessonId === lessonId)
-}

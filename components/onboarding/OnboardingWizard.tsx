@@ -3,13 +3,15 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plane, Briefcase, PenLine, Sparkles, Target, type LucideIcon } from "lucide-react"
-import { supabase } from "@/lib/supabase"
+import { useProfile } from "@/components/ProfileProvider"
+import type { Goal as LearningGoal } from "@/lib/goals"
+import type { Level as CEFR } from "@/lib/levels"
 
-type Goal = 'tourist' | 'business' | 'exam' | 'general'
+type Goal = Extract<LearningGoal, 'travel' | 'business' | 'exam' | 'general'>
 type Level = 'A1-A2' | 'B1-B2' | 'C1'
 
 const GOALS: { id: Goal; icon: LucideIcon; title: string; desc: string }[] = [
-  { id: 'tourist', icon: Plane, title: 'Туристический', desc: 'Путешествия и общение за рубежом' },
+  { id: 'travel', icon: Plane, title: 'Путешествия', desc: 'Путешествия и общение за рубежом' },
   { id: 'business', icon: Briefcase, title: 'Бизнес', desc: 'Профессиональное общение и переговоры' },
   { id: 'exam', icon: PenLine, title: 'Экзамен', desc: 'Подготовка к IELTS, TOEFL, ЕГЭ' },
   { id: 'general', icon: Sparkles, title: 'Общее развитие', desc: 'Комплексное изучение языка' },
@@ -22,41 +24,36 @@ const LEVELS = [
 ]
 
 const RECOMMENDATIONS: Record<Goal, { title: string; description: string; modules: string[]; dailyGoal: number }> = {
-  tourist: {
+  travel: {
     title: 'Туристический маршрут',
     description: 'Фокус на разговорных навыках, базовой лексике и ситуативных диалогах для путешествий.',
-    modules: ['Vocabulary', 'Mini Stories', 'Listening', 'Speaking Practice', 'AI Tutor'],
+    modules: ['Словарь', 'Мини-истории', 'Аудирование', 'Произношение', 'AI-репетитор'],
     dailyGoal: 20,
   },
   business: {
     title: 'Бизнес трек',
     description: 'Деловая переписка, переговоры и профессиональная лексика для карьерного роста.',
-    modules: ['Grammar', 'Writing', 'Vocabulary', 'Reading Speed', 'AI Tutor'],
+    modules: ['Грамматика', 'Письмо', 'Словарь', 'Скорость чтения', 'AI-репетитор'],
     dailyGoal: 30,
   },
   exam: {
     title: 'Экзаменационный трек',
     description: 'Систематическая подготовка к международным экзаменам с упором на все четыре навыка.',
-    modules: ['Grammar', 'Reading Speed', 'Listening', 'Writing', 'Word Formation', 'Pronunciation'],
+    modules: ['Грамматика', 'Скорость чтения', 'Аудирование', 'Письмо', 'Словообразование', 'Произношение'],
     dailyGoal: 45,
   },
   general: {
     title: 'Универсальный трек',
     description: 'Гармоничное развитие всех языковых навыков в комфортном темпе.',
-    modules: ['AI Tutor', 'Vocabulary', 'Grammar', 'Listening', 'Mini Stories'],
-    dailyGoal: 25,
+    modules: ['AI-репетитор', 'Словарь', 'Грамматика', 'Аудирование', 'Мини-истории'],
+    dailyGoal: 20,
   },
 }
 
-const LEVEL_MAP: Record<Level, string> = {
-  'A1-A2': 'A2',
+const LEVEL_MAP: Record<Level, CEFR> = {
+  'A1-A2': 'A1',
   'B1-B2': 'B1',
   'C1': 'C1',
-}
-
-interface OnboardingWizardProps {
-  userId: string
-  onComplete: () => void
 }
 
 const slideVariants = {
@@ -65,34 +62,37 @@ const slideVariants = {
   exit: (dir: number) => ({ x: dir * -60, opacity: 0 }),
 }
 
-export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) {
+export function OnboardingWizard() {
+  const { save } = useProfile()
+  const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
   const [goal, setGoal] = useState<Goal | null>(null)
   const [level, setLevel] = useState<Level | null>(null)
   const [saving, setSaving] = useState(false)
   const [dir, setDir] = useState(1)
 
-  const goNext = () => { setDir(1); setStep(s => s + 1) }
+  const goTo = (next: number) => { setDir(1); setStep(next) }
   const goBack = () => { setDir(-1); setStep(s => s - 1) }
 
   const complete = async () => {
     if (!goal || !level) return
     setSaving(true)
-    await supabase.from('profiles').upsert({
-      id: userId,
+    // После сохранения onboarding_completed меняется в профиле, и layout убирает этот экран.
+    const ok = await save({
       learning_goal: goal,
-      current_level: LEVEL_MAP[level],
+      cefr_level: LEVEL_MAP[level],
+      daily_goal_minutes: RECOMMENDATIONS[goal].dailyGoal,
       onboarding_completed: true,
-    }, { onConflict: 'id' })
+    })
+    setFailed(!ok)
     setSaving(false)
-    onComplete()
   }
 
   const rec = goal ? RECOMMENDATIONS[goal] : null
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-lg">
+    <div role="dialog" aria-modal="true" aria-label="Настройка обучения" className="fixed inset-0 z-50 bg-background overflow-y-auto flex p-4">
+      <div className="w-full max-w-lg m-auto">
         {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-8">
           {[0, 1, 2].map(i => (
@@ -119,13 +119,13 @@ export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) 
             >
               <div className="text-center space-y-2">
                 <h1 className="text-2xl font-bold text-foreground">Добро пожаловать в Fluenta!</h1>
-                <p className="text-muted-foreground">Какова ваша главная цель изучения английского?</p>
+                <p className="text-muted-foreground">Зачем тебе английский?</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {GOALS.map(g => (
                   <button
                     key={g.id}
-                    onClick={() => setGoal(g.id)}
+                    onClick={() => { setGoal(g.id); goTo(1) }}
                     className={`p-4 rounded-2xl border-2 text-left transition-all ${
                       goal === g.id
                         ? 'border-primary bg-primary/10'
@@ -140,13 +140,6 @@ export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) 
                   </button>
                 ))}
               </div>
-              <button
-                onClick={goNext}
-                disabled={!goal}
-                className="w-full py-3 rounded-2xl bg-primary text-white font-semibold disabled:opacity-40 transition-all hover:bg-primary/90"
-              >
-                Далее →
-              </button>
             </motion.div>
           )}
 
@@ -162,14 +155,14 @@ export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) 
               className="space-y-6"
             >
               <div className="text-center space-y-2">
-                <h1 className="text-2xl font-bold text-foreground">Ваш уровень английского</h1>
+                <h1 className="text-2xl font-bold text-foreground">Твой уровень английского</h1>
                 <p className="text-muted-foreground">Это поможет подобрать подходящие упражнения</p>
               </div>
               <div className="space-y-3">
                 {LEVELS.map(l => (
                   <button
                     key={l.id}
-                    onClick={() => setLevel(l.id)}
+                    onClick={() => { setLevel(l.id); goTo(2) }}
                     className={`w-full p-4 rounded-2xl border-2 text-left flex items-center gap-4 transition-all ${
                       level === l.id
                         ? 'border-primary bg-primary/10'
@@ -191,13 +184,6 @@ export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) 
               <div className="flex gap-3">
                 <button onClick={goBack} className="flex-1 py-3 rounded-2xl border border-border text-foreground font-semibold hover:bg-card transition-all">
                   ← Назад
-                </button>
-                <button
-                  onClick={goNext}
-                  disabled={!level}
-                  className="flex-1 py-3 rounded-2xl bg-primary text-white font-semibold disabled:opacity-40 transition-all hover:bg-primary/90"
-                >
-                  Далее →
                 </button>
               </div>
             </motion.div>
@@ -237,6 +223,11 @@ export function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) 
                   <div className="font-bold text-foreground">{rec.dailyGoal} минут</div>
                 </div>
               </div>
+              {failed && (
+                <p role="alert" className="text-sm text-destructive text-center">
+                  Не удалось сохранить. Проверь интернет и попробуй ещё раз.
+                </p>
+              )}
               <div className="flex gap-3">
                 <button onClick={goBack} className="flex-1 py-3 rounded-2xl border border-border text-foreground font-semibold hover:bg-card transition-all">
                   ← Назад

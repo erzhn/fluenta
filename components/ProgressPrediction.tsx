@@ -1,83 +1,68 @@
-'use client'
-import { useMemo } from 'react'
-import { Crown, Lightbulb } from 'lucide-react'
+import { ArrowRight, Crown, Lightbulb } from 'lucide-react'
+import { localDateOffset } from '@/lib/date'
+import { LEVELS, type Level } from '@/lib/levels'
+import { count } from '@/lib/plural'
+import { parseLocalDate } from '@/lib/streak'
 
-interface ProgressPredictionProps {
-  completedLessons: number
-  totalLessons: number
-  currentLevel: string
+interface Props {
+  /** Сколько уроков осталось пройти на текущем уровне */
+  lessonsLeft: number
+  currentLevel: Level
+  /** Среднее за последние 7 дней, включая дни без занятий */
   dailyAvgMinutes: number
-  streakDays: number
 }
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
-const LESSONS_PER_LEVEL = 19
+/** Сколько уроков в день человек проходит при таком темпе (урок занимает около 20 минут). */
+const MINUTES_PER_LESSON = 20
 
-export function ProgressPrediction({ completedLessons, currentLevel, dailyAvgMinutes }: ProgressPredictionProps) {
-  const prediction = useMemo(() => {
-    const currentLevelIdx = LEVELS.indexOf(currentLevel)
-    const nextLevel = LEVELS[currentLevelIdx + 1]
-    if (!nextLevel) return null
+export function ProgressPrediction({ lessonsLeft, currentLevel, dailyAvgMinutes }: Props) {
+  const nextLevel = LEVELS[LEVELS.indexOf(currentLevel) + 1]
+  const daysAt = (minutes: number) => Math.ceil((lessonsLeft * MINUTES_PER_LESSON) / minutes)
 
-    const lessonsInCurrentLevel = completedLessons % LESSONS_PER_LEVEL
-    const lessonsLeft = LESSONS_PER_LEVEL - lessonsInCurrentLevel
-    const dailyLessons = dailyAvgMinutes >= 20 ? 1 : dailyAvgMinutes >= 10 ? 0.5 : 0.25
-    const daysToNextLevel = Math.ceil(lessonsLeft / dailyLessons)
-    const targetDate = new Date()
-    targetDate.setDate(targetDate.getDate() + daysToNextLevel)
-    const months = Math.floor(daysToNextLevel / 30)
-    const days = daysToNextLevel % 30
-
-    return { nextLevel, daysToNextLevel, targetDate, months, days, lessonsLeft }
-  }, [completedLessons, currentLevel, dailyAvgMinutes])
-
-  if (!prediction) return (
-    <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 text-center">
-      <Crown className="w-7 h-7 mx-auto mb-2 text-[#F59E0B]" strokeWidth={1.5} />
-      <p className="text-white font-semibold">Уровень C1 достигнут!</p>
+  if (!nextLevel) return (
+    <div className="bg-card border border-border rounded-2xl p-5 text-center">
+      <Crown className="w-7 h-7 mx-auto mb-2 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
+      <p className="text-foreground font-semibold">C1 — последний уровень курса</p>
     </div>
   )
 
-  const motivationColor = dailyAvgMinutes >= 20 ? '#10b981' : dailyAvgMinutes >= 10 ? '#f59e0b' : '#ef4444'
+  const days = dailyAvgMinutes > 0 ? daysAt(dailyAvgMinutes) : null
+  const target = days === null ? null : localDateOffset(days)
 
   return (
-    <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5">
-      <p className="text-white font-semibold text-sm mb-4">Предсказание прогресса</p>
-
+    <div className="bg-card border border-border rounded-2xl p-5">
+      <h2 className="text-foreground font-bold text-sm mb-4">Прогноз</h2>
       <div className="flex items-center gap-3 mb-4">
         <div className="flex-1">
           <p className="text-muted-foreground text-xs mb-1">Текущий уровень</p>
-          <p className="text-white font-bold text-xl">{currentLevel}</p>
+          <p className="text-foreground font-bold text-xl">{currentLevel}</p>
         </div>
-        <div className="text-[#334155] text-2xl">→</div>
+        <ArrowRight className="w-5 h-5 text-muted-foreground" />
         <div className="flex-1">
           <p className="text-muted-foreground text-xs mb-1">Следующий</p>
-          <p className="font-bold text-xl" style={{ color: motivationColor }}>{prediction.nextLevel}</p>
+          <p className="text-primary font-bold text-xl">{nextLevel}</p>
         </div>
         <div className="text-right">
           <p className="text-muted-foreground text-xs mb-1">Осталось уроков</p>
-          <p className="text-white font-bold text-xl">{prediction.lessonsLeft}</p>
+          <p className="text-foreground font-bold text-xl">{lessonsLeft}</p>
         </div>
       </div>
 
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-3">
-        <p className="text-white text-sm">
-          При темпе <span style={{ color: motivationColor }} className="font-bold">{dailyAvgMinutes} мин/день</span>
-          {' '}ты достигнешь <span className="text-white font-bold">{prediction.nextLevel}</span> через{' '}
-          <span className="text-white font-bold">
-            {prediction.months > 0 ? `${prediction.months} мес. ` : ''}{prediction.days > 0 ? `${prediction.days} дн.` : ''}
-          </span>
-        </p>
-        <p className="text-muted-foreground text-xs mt-1">
-          Примерно {prediction.targetDate.toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
-      </div>
+      <p className="bg-secondary rounded-xl p-3 text-foreground text-sm">
+        {lessonsLeft === 0
+          ? <>Все уроки уровня {currentLevel} пройдены. Пройди тест уровня и переходи к {nextLevel}.</>
+          : days === null || target === null
+            ? 'Позанимайся на этой неделе, и здесь появится прогноз.'
+            : <>В среднем {dailyAvgMinutes} мин в день. Так ты закончишь уроки уровня {currentLevel} примерно{' '}
+                <strong>{parseLocalDate(target).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.</>}
+      </p>
 
-      {dailyAvgMinutes < 20 && (
-        <p className="text-[#f59e0b] text-xs flex items-start gap-1.5">
-          <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.75} /> Занимайся 20 мин/день — и достигнешь цели на {Math.ceil((1 - dailyAvgMinutes/20) * prediction.daysToNextLevel)} дней раньше
+      {lessonsLeft > 0 && dailyAvgMinutes < MINUTES_PER_LESSON && (
+        <p className="text-muted-foreground text-xs flex items-start gap-1.5 mt-3">
+          <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
+          При {MINUTES_PER_LESSON} минутах в день хватит {count(daysAt(MINUTES_PER_LESSON), ['дня', 'дней', 'дней'])}.
         </p>
       )}
     </div>
-  );
+  )
 }

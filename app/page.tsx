@@ -40,7 +40,7 @@ const FEATURES: { icon: LucideIcon; title: string; desc: string; color: string }
   {
     icon: BookOpen,
     title: 'Умные уроки',
-    desc: 'Структурированная программа от A1 до C2: грамматика, лексика, чтение и аудирование — в удобном темпе.',
+    desc: 'Структурированная программа от A1 до C1: грамматика, лексика, чтение и аудирование — в удобном темпе.',
     color: '#a78bfa',
   },
   {
@@ -228,11 +228,9 @@ function Navbar() {
           <Link href="/auth/login" className="flex items-center text-sm text-slate-300 hover:text-white transition-colors font-medium px-4">
             Войти
           </Link>
-          <Link href="/auth/login">
-            <button className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-lg shadow-indigo-500/25 hover:scale-105">
+          <Link href="/auth/login" className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-lg shadow-indigo-500/25 hover:scale-105">
               Начать бесплатно
-            </button>
-          </Link>
+            </Link>
         </div>
 
         <button
@@ -262,12 +260,8 @@ function Navbar() {
                 </a>
               ))}
               <div className="pt-3 space-y-2">
-                <Link href="/auth/login" onClick={() => setOpen(false)}>
-                  <button className="w-full py-3 rounded-xl text-sm font-medium text-slate-300 border border-white/10 hover:text-white hover:bg-white/5 transition-all">Войти</button>
-                </Link>
-                <Link href="/auth/login" onClick={() => setOpen(false)}>
-                  <button className="w-full py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6]">Начать бесплатно</button>
-                </Link>
+                <Link href="/auth/login" onClick={() => setOpen(false)} className="inline-flex items-center justify-center w-full py-3 rounded-xl text-sm font-medium text-slate-300 border border-white/10 hover:text-white hover:bg-white/5 transition-all">Войти</Link>
+                <Link href="/auth/login" onClick={() => setOpen(false)} className="inline-flex items-center justify-center w-full py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6]">Начать бесплатно</Link>
               </div>
             </div>
           </motion.div>
@@ -331,18 +325,14 @@ function HeroSection() {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-col sm:flex-row gap-3 mb-9"
           >
-            <Link href="/auth/login">
-              <button className="group w-full sm:w-auto flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-bold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-2xl shadow-indigo-500/30 hover:scale-[1.03]">
+            <Link href="/auth/login" className="group w-full sm:w-auto whitespace-nowrap flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-bold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-2xl shadow-indigo-500/30 hover:scale-[1.03]">
                 Начать бесплатно
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </Link>
-            <a href="#scenarios" className="w-full sm:w-auto">
-              <button className="w-full flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-semibold text-white border border-white/15 hover:bg-white/5 hover:border-white/25 transition-all">
+              </Link>
+            <a href="#scenarios" className="w-full sm:w-auto flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-semibold text-white border border-white/15 hover:bg-white/5 hover:border-white/25 transition-all">
                 Попробовать Zhan
                 <ChevronDown className="w-4 h-4" />
-              </button>
-            </a>
+              </a>
           </motion.div>
 
           <motion.div
@@ -351,7 +341,7 @@ function HeroSection() {
             transition={{ duration: 0.6, delay: 0.55 }}
             className="flex flex-wrap gap-x-5 gap-y-2"
           >
-            {['Полностью бесплатно', 'Уровни A1–C2', 'Zhan на связи в любое время'].map((t) => (
+            {['Полностью бесплатно', 'Уровни A1–C1', 'Zhan на связи в любое время'].map((t) => (
               <div key={t} className="flex items-center gap-1.5 text-sm text-slate-400">
                 <Check className="w-3.5 h-3.5 text-[#34d399]" />
                 {t}
@@ -458,12 +448,6 @@ function ZhanDemo() {
               </div>
             </div>
           </motion.div>
-
-        {/* Input mock */}
-        <div className={`${glass} rounded-xl px-4 py-3 flex items-center gap-2 text-sm text-slate-400`}>
-          <span>Напиши сообщение…</span>
-          <span className="cursor text-[#818cf8] font-bold">|</span>
-        </div>
       </div>
     </div>
   )
@@ -571,12 +555,10 @@ function HowItWorksSection() {
         </div>
 
         <FadeUp delay={0.3} className="text-center mt-12">
-          <Link href="/auth/login">
-            <button className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-xl shadow-indigo-500/25 hover:scale-[1.03]">
+          <Link href="/auth/login" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#5558e3] hover:to-[#7c3aed] transition-all shadow-xl shadow-indigo-500/25 hover:scale-[1.03]">
               Начать бесплатно
               <ArrowRight className="w-4 h-4" />
-            </button>
-          </Link>
+            </Link>
         </FadeUp>
       </div>
     </section>
@@ -668,16 +650,14 @@ function CTASection() {
               </p>
 
               <div className="flex justify-center">
-                <Link href="/auth/login">
-                  <button className="group inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl text-base font-bold text-[#4338ca] bg-white hover:bg-white/95 transition-all hover:scale-[1.04] shadow-2xl shadow-black/20">
+                <Link href="/auth/login" className="group inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl text-base font-bold text-[#4338ca] bg-white hover:bg-white/95 transition-all hover:scale-[1.04] shadow-2xl shadow-black/20">
                     Начать бесплатно
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </button>
-                </Link>
+                  </Link>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-7 text-sm text-indigo-100">
-                {['Полностью бесплатно', 'Уровни A1–C2', 'Вход по коду на email'].map((t) => (
+                {['Полностью бесплатно', 'Уровни A1–C1', 'Вход по коду на email'].map((t) => (
                   <div key={t} className="flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-indigo-200" /> {t}
                   </div>
