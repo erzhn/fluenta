@@ -1669,10 +1669,6 @@ export function getModuleLessons(moduleId: ModuleId): ModuleLesson[] {
   return MODULES.find(m => m.id === moduleId)?.lessons ?? []
 }
 
-export function getModuleLesson(moduleId: ModuleId, lessonId: string): ModuleLesson | undefined {
-  return getModuleLessons(moduleId).find(l => l.id === lessonId)
-}
-
 export const ALL_MODULE_LESSONS: ModuleLesson[] = [
   ...BUSINESS_LESSONS,
   ...ACADEMIC_LESSONS,

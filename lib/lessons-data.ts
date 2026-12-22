@@ -22,22 +22,6 @@ export interface Lesson {
     answer: string
   }>
 }
-export type LessonCategory = string
-export type CEFRLevel = Lesson['level']
-
-export const LEVEL_COLORS: Record<string, string> = {
-  A1: '#10b981', A2: '#3b82f6', B1: '#8b5cf6', B2: '#f59e0b', C1: '#ef4444', C2: '#ec4899',
-}
-
-export function getLessonById(id: string): Lesson | undefined {
-  return LESSONS.find(l => l.id === id)
-}
-
-export function getNextLesson(id: string): Lesson | undefined {
-  const idx = LESSONS.findIndex(l => l.id === id)
-  return idx >= 0 && idx < LESSONS.length - 1 ? LESSONS[idx + 1] : undefined
-}
-
 export const LESSONS: Lesson[] = [
 
   // ── A1 Block 1: Знакомство ──────────────────────────────────────────────────

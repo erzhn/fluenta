@@ -1,39 +1,22 @@
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useCallback, useState } from 'react'
+import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { toast } from '@/components/ui/Toast'
 
+/** Запрос к /api/ai/generate. При ошибке показывает уведомление и возвращает null. */
 export function useAIGenerate() {
   const [loading, setLoading] = useState(false)
 
-  async function generate<T = Record<string, unknown>>(
-    type: string,
-    context: string,
-    level = 'B1',
-    opts: { silent?: boolean } = {}
-  ): Promise<T | null> {
+  const generate = useCallback(async <T,>(type: string, context: string, level = 'B1'): Promise<T | null> => {
     setLoading(true)
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/api/ai/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session?.access_token ?? ''}`,
-        },
-        body: JSON.stringify({ type, context, level }),
-      })
-      if (!res.ok) {
-        if (!opts.silent) toast('Не удалось сгенерировать. Попробуй ещё раз.', 'error')
-        return null
-      }
-      return await res.json()
-    } catch {
-      if (!opts.silent) toast('Ошибка сети. Проверь соединение и попробуй снова.', 'error')
+      return await postJSON<T>('/api/ai/generate', { type, context, level })
+    } catch (error) {
+      toast(apiErrorMessage(error), 'error')
       return null
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   return { generate, loading }
 }
