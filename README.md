@@ -31,7 +31,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, Su
    | Переменная | Что это |
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | адрес проекта Supabase |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | публичный ключ Supabase |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | публичный ключ Supabase (старый ключ можно указать как `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
    | `GROQ_API_KEY` | ключ Groq, без него AI-функции отвечают 503 |
    | `GROQ_MODEL` | необязательно, по умолчанию `openai/gpt-oss-20b` |
    | `NEXT_PUBLIC_APP_URL` | адрес сайта |
