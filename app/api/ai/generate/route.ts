@@ -1,26 +1,30 @@
-import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { aiRoute, askJSON, HttpError, level as parseLevel, text } from '@/lib/server/ai'
 
-export async function POST(request: Request) {
-  const token = request.headers.get('Authorization')?.replace('Bearer ', '')
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+// Главное поле ответа для каждого типа: без него ответ считается ошибкой.
+const REQUIRED: Record<string, string> = {
+  collocations: 'collocations',
+  idioms: 'idioms',
+  phrasal_verbs: 'verbs',
+  sentences: 'sentences',
+  pronunciation_phrases: 'phrases',
+  dictation_words: 'words',
+  writing_template_section: 'text',
+  note_summary: 'summary',
+  progress_insight: 'insight',
+  weekly_analysis: 'analysis',
+  daily_tip: 'tip',
+  vocabulary_example: 'sentences',
+  grammar_exercise: 'question',
+  mini_story: 'content',
+  word_formation: 'forms',
+  conversation_starter: 'starters',
+}
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { global: { headers: { Authorization: `Bearer ${token}` } } }
-  )
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  if (!process.env.GROQ_API_KEY) {
-    return NextResponse.json(
-      { error: 'AI temporarily unavailable (GROQ_API_KEY is not configured)' },
-      { status: 503 },
-    )
-  }
-
-  const { type, context = '', level = 'B1' } = await request.json()
+export const POST = aiRoute(async (body) => {
+  const type = String(body.type)
+  if (!Object.hasOwn(REQUIRED, type)) throw new HttpError(400, 'Unknown type')
+  const context = text(body, 'context', { max: 600 })
+  const level = parseLevel(body, 'B1')
 
   const PROMPTS: Record<string, string> = {
     collocations: `Generate 6 useful English collocations related to "${context}". Return JSON: {"collocations":[{"collocation":"make a decision","translation":"принять решение","example":"She made a difficult decision.","category":"${context}"}]}`,
@@ -41,32 +45,8 @@ export async function POST(request: Request) {
     conversation_starter: `Generate 5 conversation starters for English practice at level ${level} about "${context || 'general topics'}". Return JSON: {"starters":["What do you think about...?","Have you ever...?"]}`,
   }
 
-  const prompt = PROMPTS[type]
-  if (!prompt) return NextResponse.json({ error: `Unknown type: ${type}` }, { status: 400 })
-
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${process.env.GROQ_API_KEY}` },
-      body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
-        messages: [
-          { role: 'system', content: 'You are an English teacher. Respond with valid JSON only. No markdown, no explanation, just JSON.' },
-          { role: 'user', content: prompt },
-        ],
-        max_tokens: 800,
-        temperature: 0.8,
-      }),
-    })
-
-    if (!res.ok) throw new Error(`Groq ${res.status}`)
-    const data = await res.json()
-    const raw = data.choices?.[0]?.message?.content ?? '{}'
-    const match = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/)
-    const parsed = match ? JSON.parse(match[0]) : JSON.parse(raw)
-    return NextResponse.json(parsed)
-  } catch (e) {
-    console.error('AI generate error:', e)
-    return NextResponse.json({ error: 'AI error' }, { status: 500 })
-  }
-}
+  return askJSON([
+    { role: 'system', content: 'You are an English teacher. Respond with valid JSON only. No markdown, no explanation, just JSON.' },
+    { role: 'user', content: PROMPTS[type] },
+  ], [REQUIRED[type]], { maxTokens: 900, temperature: 0.8 })
+})
