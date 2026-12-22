@@ -56,7 +56,7 @@ function Notes() {
           <StickyNote className="w-10 h-10 mx-auto mb-4 text-muted-foreground" strokeWidth={1.5} />
           <p className="text-foreground font-semibold mb-2">Заметок пока нет</p>
           <p className="text-muted-foreground text-sm mb-6 inline-flex items-center gap-1.5 flex-wrap justify-center">
-            Открой любой урок и нажми на иконку <StickyNote className="w-3.5 h-3.5 inline" strokeWidth={1.75} /> внизу справа
+            Открой любой урок и нажми на иконку <StickyNote className="w-3.5 h-3.5 inline" strokeWidth={1.75} /> вверху
           </p>
           <Link href="/lessons"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition-opacity">

@@ -489,11 +489,12 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
           className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
           <MessageSquare className="w-3.5 h-3.5" />Спросить Zhan
         </Link>
+        <LessonNotes key={lesson.id} lessonId={lesson.id} />
         <span className="text-xs font-black px-2.5 py-1 rounded-lg"
           style={{ backgroundColor: `${c}20`, color: textTone(c) }}>
           {lesson.level}
         </span>
-        <span className="text-muted-foreground text-xs">{lesson.duration}</span>
+        <span className="text-muted-foreground text-xs hidden sm:inline">{lesson.duration}</span>
       </div>
 
       <h1 className="text-foreground font-black text-lg mb-4 shrink-0">{lesson.title}</h1>
@@ -526,7 +527,6 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
           </motion.div>
         </AnimatePresence>
       </div>
-      <LessonNotes key={lesson.id} lessonId={lesson.id} />
     </div>
   )
 }
