@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { LEVEL_FILLS, LEVELS } from '@/lib/levels'
 
 type Theme = 'light' | 'dark'
 const css = readFileSync('app/globals.css', 'utf8')
@@ -27,9 +26,6 @@ function contrast(a: string, b: string): number {
 }
 
 describe('белый текст на кнопках читается', () => {
-  it.each(LEVELS)('уровень %s', (level) => {
-    expect(contrast(LEVEL_FILLS[level], '#ffffff')).toBeGreaterThanOrEqual(4.5)
-  })
   it.each(['light', 'dark'] as const)('основная кнопка, тема %s', (theme) => {
     expect(contrast(token(theme, 'primary-solid'), '#ffffff')).toBeGreaterThanOrEqual(4.5)
   })
@@ -42,7 +38,9 @@ describe.each(['light', 'dark'] as const)('текст темы %s читаетс
     ['primary', 'background'], ['primary', 'card'], ['primary', 'tint-yellow'],
     ['destructive', 'background'], ['destructive', 'card'],
     ['foreground', 'tint-blue'], ['foreground', 'tint-yellow'], ['foreground', 'tint-green'], ['foreground', 'tint-coral'],
-    ['on-blue', 'tint-blue'], ['on-yellow', 'tint-yellow'], ['on-green', 'tint-green'], ['on-coral', 'tint-coral'],
+    ['primary', 'tint-blue'], ['success', 'background'], ['success', 'card'], ['success', 'tint-green'], ['success', 'tint-coral'],
+    ['warning', 'background'], ['warning', 'card'], ['warning', 'tint-yellow'], ['destructive', 'tint-coral'],
+    ['muted-foreground', 'tint-blue'], ['on-blue', 'tint-blue'], ['on-yellow', 'tint-yellow'], ['on-green', 'tint-green'], ['on-coral', 'tint-coral'],
   ])('%s на %s', (text, background) => {
     expect(contrast(token(theme, text), token(theme, background))).toBeGreaterThanOrEqual(4.5)
   })

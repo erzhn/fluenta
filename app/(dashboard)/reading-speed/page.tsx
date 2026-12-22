@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Rocket, ThumbsUp, BookOpen, Turtle } from 'lucide-react'
-import { textTone } from '@/lib/utils'
+import { scoreTone } from '@/lib/score'
 import { PageHero } from '@/components/ui/PageHero'
 import { count, WORDS } from '@/lib/plural'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
@@ -87,10 +87,10 @@ export default function ReadingSpeedPage() {
 
       {phase === 'intro' && (
         <>
-          <div className="bg-card border border-border rounded-2xl p-6 mb-4">
+          <div className="bg-card rounded-3xl p-6 mb-4">
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-foreground font-semibold">{text.title}</h2>
-              <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">{text.level}</span>
+              <span className="text-sm px-2 py-1 rounded-full bg-tint-blue text-primary">{text.level}</span>
             </div>
             <p className="text-muted-foreground text-sm">{count(wordCount, WORDS)} · Норма для {text.level}: {norm} слов/мин</p>
           </div>
@@ -98,8 +98,8 @@ export default function ReadingSpeedPage() {
           <div className="flex gap-2 mb-6 flex-wrap">
             {TEXTS.map((t, i) => (
               <button key={i} onClick={() => setTextIdx(i)}
-                className={`px-3 py-1.5 rounded-xl text-sm transition-all border ${
-                  i === textIdx ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground'
+                className={`px-3 py-1.5 rounded-xl text-sm transition-all ${
+                  i === textIdx ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground'
                 }`}>
                 {t.level} · {t.title.split(' ').slice(0, 2).join(' ')}
               </button>
@@ -107,7 +107,7 @@ export default function ReadingSpeedPage() {
           </div>
 
           <button onClick={startReading}
-            className="btn-glow w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
+            className="w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
             Начать чтение
           </button>
         </>
@@ -119,12 +119,12 @@ export default function ReadingSpeedPage() {
             <span className="text-primary font-mono text-lg font-bold">{elapsed}с</span>
             <span className="text-muted-foreground text-sm">{count(wordCount, WORDS)}</span>
           </div>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-8 mb-6 leading-relaxed">
+          <div className="bg-card rounded-3xl p-6 sm:p-8 mb-6 leading-relaxed">
             <h2 className="text-foreground font-bold text-xl mb-4">{text.title}</h2>
             <p className="text-foreground text-lg leading-8">{text.text}</p>
           </div>
           <button onClick={finishReading}
-            className="w-full py-4 bg-green-500 hover:bg-green-400 text-white font-semibold rounded-2xl text-lg transition-colors inline-flex items-center justify-center gap-2">
+            className="w-full py-4 bg-success text-white font-semibold rounded-2xl text-lg transition-colors inline-flex items-center justify-center gap-2">
             <Check className="w-5 h-5" strokeWidth={2.5} /> Прочитал
           </button>
         </>
@@ -132,28 +132,23 @@ export default function ReadingSpeedPage() {
 
       {phase === 'result' && (
         <>
-          <div className="bg-card border border-border rounded-2xl p-8 mb-6 text-center">
+          <div className="bg-card rounded-3xl p-8 mb-6 text-center">
             <p className="text-muted-foreground text-sm mb-2">Твой результат</p>
-            <p className="text-6xl font-bold mb-2"
-              style={{ color: textTone(percentage >= 100 ? '#10b981' : percentage >= 70 ? '#f59e0b' : '#ef4444') }}>
+            <p className={`text-6xl font-bold mb-2 ${scoreTone(percentage, 100, 70)}`}>
               {wpm}
             </p>
             <p className="text-muted-foreground mb-6">слов в минуту</p>
 
             <div className="h-3 bg-secondary rounded-full overflow-hidden mb-2">
-              <div className="h-full rounded-full transition-all duration-1000"
-                style={{
-                  width: `${Math.min(100, percentage)}%`,
-                  background: percentage >= 100 ? '#10b981' : percentage >= 70 ? '#f59e0b' : '#ef4444',
-                }} />
+              <div className="h-full rounded-full bg-primary-solid transition-all duration-1000" style={{ width: `${Math.min(100, percentage)}%` }} />
             </div>
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>0</span>
               <span>Норма {norm} сл/мин</span>
               <span>{norm * 1.5}+</span>
             </div>
 
-            <div className="mt-6 p-4 rounded-xl bg-muted text-left">
+            <div className="mt-6 p-4 rounded-xl bg-background text-left">
               <p className="text-foreground font-semibold mb-1 inline-flex items-center gap-1.5">
                 {percentage >= 120 ? <><Rocket className="w-4 h-4" strokeWidth={1.75} /> Отлично! Ты читаешь быстрее нормы!</> :
                  percentage >= 90 ? <><ThumbsUp className="w-4 h-4" strokeWidth={1.75} /> Хороший результат, близко к норме</> :
@@ -173,7 +168,7 @@ export default function ReadingSpeedPage() {
               Следующий текст
             </button>
             <button onClick={() => { setPhase('intro'); setElapsed(0) }}
-              className="px-5 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground rounded-xl transition-colors border border-border">
+              className="px-5 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground rounded-xl transition-colors">
               Повторить
             </button>
           </div>

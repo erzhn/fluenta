@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { Search, ChevronDown, ChevronUp, Volume2, Sparkles, Lightbulb, BookOpen, PenLine, Check, X } from 'lucide-react'
-import { textTone } from '@/lib/utils'
-import { LEVEL_COLORS, toLevel } from '@/lib/levels'
+import { Chip } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak } from '@/lib/speech'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
@@ -352,37 +351,27 @@ export function Reference() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Поиск по теме или правилу..."
-            className="w-full bg-card border border-border rounded-xl pl-9 pr-4 py-2.5 text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors" />
+            className="w-full bg-card rounded-xl pl-9 pr-4 py-2.5 text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors" />
         </div>
         <div className="flex gap-1.5 flex-wrap">
           {LEVELS.map(l => (
-            <button key={l} onClick={() => setFilter(l)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${filter === l
-                ? l === 'Все' ? 'border-primary bg-primary/20 text-foreground' : ''
-                : 'border-border text-muted-foreground hover:text-foreground'}`}
-              style={filter === l && l !== 'Все'
-                ? { borderColor: LEVEL_COLORS[toLevel(l)], backgroundColor: `${LEVEL_COLORS[toLevel(l)]}20`, color: textTone(LEVEL_COLORS[toLevel(l)]) }
-                : {}}>
-              {l}
-            </button>
+            <Chip key={l} active={filter === l} onClick={() => setFilter(l)}>{l}</Chip>
           ))}
         </div>
       </div>
 
-      <p className="text-muted-foreground text-xs">{count(filtered.length, ['правило', 'правила', 'правил'])}</p>
+      <p className="text-muted-foreground text-sm">{count(filtered.length, ['правило', 'правила', 'правил'])}</p>
 
       {/* Cards */}
       <div className="space-y-3">
         {filtered.map(card => {
           const ai = getAI(card.id)
-          const color = LEVEL_COLORS[toLevel(card.level)]
           return (
-            <div key={card.id} className="bg-card border border-border rounded-2xl overflow-hidden transition-all">
+            <div key={card.id} className="bg-card rounded-3xl overflow-hidden transition-all">
               <button onClick={() => setExpanded(e => e === card.id ? null : card.id)}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-secondary/70 transition-colors">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-lg flex-shrink-0"
-                    style={{ backgroundColor: `${color}20`, color: textTone(color) }}>
+                  <span className="w-7 shrink-0 text-sm font-semibold text-primary">
                     {card.level}
                   </span>
                   <span className="text-foreground font-medium">{card.title}</span>
@@ -401,66 +390,66 @@ export function Reference() {
 
                       {/* Examples */}
                       <div>
-                        <h4 className="text-foreground text-xs font-semibold uppercase tracking-wider mb-2">Примеры</h4>
+                        <h4 className="text-foreground text-sm font-semibold mb-2">Примеры</h4>
                         <div className="space-y-2.5">
                           {card.examples.map((ex, i) => (
-                            <div key={i} className="bg-muted border border-border rounded-xl p-3">
+                            <div key={i} className="bg-background rounded-xl p-3">
                               <div className="space-y-0.5 mb-1">
                                 <div className="flex items-center gap-1.5">
-                                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2.5} />
-                                  <span className="text-emerald-600 dark:text-emerald-400 text-sm">{ex.correct.split(' → ')[0]}</span>
+                                  <Check className="w-3 h-3 text-success shrink-0" strokeWidth={2.5} />
+                                  <span className="text-success text-sm">{ex.correct.split(' → ')[0]}</span>
                                   <button aria-label="Послушать пример" onClick={() => void speak(ex.correct.split(' → ')[0], { rate: 0.9 })}
                                     className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0">
                                     <Volume2 className="w-3 h-3" />
                                   </button>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                  <X className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" strokeWidth={2.5} />
-                                  <span className="text-red-600 dark:text-red-400 line-through text-sm">{ex.wrong.split(' → ')[0]}</span>
+                                  <X className="w-3 h-3 text-destructive shrink-0" strokeWidth={2.5} />
+                                  <span className="text-destructive line-through text-sm">{ex.wrong.split(' → ')[0]}</span>
                                 </div>
                               </div>
-                              <p className="text-muted-foreground text-xs mt-1">{ex.note}</p>
+                              <p className="text-muted-foreground text-sm mt-1">{ex.note}</p>
                             </div>
                           ))}
                         </div>
                       </div>
 
                       {/* Tip */}
-                      <div className="bg-[#f59e0b]/10 border border-[#f59e0b]/20 rounded-xl px-4 py-3">
-                        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-semibold"><Lightbulb className="w-3 h-3" strokeWidth={2} /> Совет: </span>
-                        <span className="text-muted-foreground text-xs">{card.tip}</span>
+                      <div className="bg-tint-yellow rounded-xl px-4 py-3">
+                        <span className="inline-flex items-center gap-1 text-warning text-sm font-semibold"><Lightbulb className="w-3 h-3" strokeWidth={2} /> Совет</span>{' '}
+                        <span className="text-muted-foreground text-sm">{card.tip}</span>
                       </div>
 
                       {/* AI Tools */}
                       <div className="pt-1">
                         <div className="flex items-center gap-1 mb-2">
                           <Sparkles className="w-3.5 h-3.5 text-primary" />
-                          <span className="text-primary text-xs font-semibold">AI-помощник</span>
+                          <span className="text-primary text-sm font-semibold">AI-помощник</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button
                             onClick={() => fetchGrammarAI(card, 'explain')}
                             disabled={ai.loading}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all disabled:opacity-50 ${ai.activeType === 'explain' ? 'border-[#8b5cf6] bg-[#8b5cf6]/20 text-primary' : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/40'}`}>
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all disabled:opacity-50 ${ai.activeType === 'explain' ? 'bg-tint-blue text-primary' : 'text-muted-foreground hover:text-foreground bg-secondary'}`}>
                             <Lightbulb className="w-3 h-3" />
                             {ai.loading && ai.activeType === 'explain' ? 'Загрузка...' : 'Объяснить по-русски'}
                           </button>
                           <button
                             onClick={() => fetchGrammarAI(card, 'examples')}
                             disabled={ai.loading}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all disabled:opacity-50 ${ai.activeType === 'examples' ? 'border-[#3b82f6] bg-[#3b82f6]/20 text-blue-600 dark:text-blue-400' : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/40'}`}>
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all disabled:opacity-50 ${ai.activeType === 'examples' ? 'bg-tint-blue text-primary' : 'text-muted-foreground hover:text-foreground bg-secondary'}`}>
                             <BookOpen className="w-3 h-3" />
                             {ai.loading && ai.activeType === 'examples' ? 'Загрузка...' : 'Ещё примеры'}
                           </button>
                           <button
                             onClick={() => fetchGrammarAI(card, 'exercise')}
                             disabled={ai.loading}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all disabled:opacity-50 ${ai.activeType === 'exercise' ? 'border-[#10b981] bg-[#10b981]/20 text-emerald-600 dark:text-emerald-400' : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/40'}`}>
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all disabled:opacity-50 ${ai.activeType === 'exercise' ? 'bg-tint-green text-success' : 'text-muted-foreground hover:text-foreground bg-secondary'}`}>
                             <PenLine className="w-3 h-3" />
-                            {ai.loading && ai.activeType === 'exercise' ? 'Загрузка...' : 'Упражнение'}
+                            {ai.loading && ai.activeType === 'exercise' ? 'Загрузка...' : 'Задание от AI'}
                           </button>
                           <Link href="/grammar?tab=practice"
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-primary/30 text-primary hover:bg-primary/10 transition-all">
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-primary transition-all bg-secondary">
                             <PenLine className="w-3 h-3" /> Упражнения
                           </Link>
                         </div>
@@ -470,20 +459,20 @@ export function Reference() {
                           {ai.activeType === 'explain' && !ai.loading && ai.explanation && (
                             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                               className="mt-3 space-y-2">
-                              <div className="bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-xl p-4">
-                                <p className="text-primary text-xs font-semibold mb-1">Объяснение</p>
+                              <div className="bg-tint-blue rounded-xl p-4">
+                                <p className="text-primary text-sm font-semibold mb-1">Объяснение</p>
                                 <p className="text-foreground text-sm leading-relaxed">{ai.explanation.explanation}</p>
                               </div>
                               {ai.explanation.tip && (
-                                <div className="bg-primary/10 border border-primary/20 rounded-xl px-4 py-2.5">
-                                  <p className="text-primary text-xs font-semibold mb-0.5">Подсказка</p>
-                                  <p className="text-muted-foreground text-xs">{ai.explanation.tip}</p>
+                                <div className="bg-tint-blue rounded-xl px-4 py-2.5">
+                                  <p className="text-primary text-sm font-semibold mb-0.5">Подсказка</p>
+                                  <p className="text-muted-foreground text-sm">{ai.explanation.tip}</p>
                                 </div>
                               )}
                               {ai.explanation.common_mistake && (
-                                <div className="bg-[#ef4444]/10 border border-[#ef4444]/20 rounded-xl px-4 py-2.5">
-                                  <p className="text-red-600 dark:text-red-400 text-xs font-semibold mb-0.5">Частая ошибка</p>
-                                  <p className="text-muted-foreground text-xs">{ai.explanation.common_mistake}</p>
+                                <div className="bg-tint-coral rounded-xl px-4 py-2.5">
+                                  <p className="text-destructive text-sm font-semibold mb-0.5">Частая ошибка</p>
+                                  <p className="text-muted-foreground text-sm">{ai.explanation.common_mistake}</p>
                                 </div>
                               )}
                             </motion.div>
@@ -492,18 +481,18 @@ export function Reference() {
                           {/* Extra examples panel */}
                           {ai.activeType === 'examples' && !ai.loading && ai.extraExamples && (
                             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                              className="mt-3 bg-[#3b82f6]/10 border border-[#3b82f6]/20 rounded-xl p-4 space-y-2.5">
-                              <p className="text-blue-600 dark:text-blue-400 text-xs font-semibold">Дополнительные примеры</p>
+                              className="mt-3 bg-tint-blue rounded-xl p-4 space-y-2.5">
+                              <p className="text-primary text-sm font-semibold">Дополнительные примеры</p>
                               {ai.extraExamples.map((ex, i) => (
                                 <div key={i} className="space-y-0.5">
                                   <div className="flex items-center gap-1.5">
                                     <span className="text-foreground text-sm">{ex.english}</span>
                                     <button aria-label="Послушать пример" onClick={() => void speak(ex.english, { rate: 0.9 })}
-                                      className="text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex-shrink-0">
+                                      className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0">
                                       <Volume2 className="w-3 h-3" />
                                     </button>
                                   </div>
-                                  <p className="text-muted-foreground text-xs">{ex.russian}</p>
+                                  <p className="text-muted-foreground text-sm">{ex.russian}</p>
                                 </div>
                               ))}
                             </motion.div>
@@ -512,8 +501,8 @@ export function Reference() {
                           {/* Exercise panel */}
                           {ai.activeType === 'exercise' && !ai.loading && ai.exercise && (
                             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                              className="mt-3 bg-[#10b981]/10 border border-[#10b981]/20 rounded-xl p-4 space-y-3">
-                              <p className="text-emerald-600 dark:text-emerald-400 text-xs font-semibold">Упражнение</p>
+                              className="mt-3 bg-tint-green rounded-xl p-4 space-y-3">
+                              <p className="text-success text-sm font-semibold">Упражнение</p>
                               <p className="text-foreground text-sm">{ai.exercise.sentence}</p>
                               <div className="flex gap-2">
                                 <input
@@ -521,20 +510,20 @@ export function Reference() {
                                   onChange={e => setAI(card.id, { exerciseInput: e.target.value, exerciseChecked: false })}
                                   placeholder="Введи ответ..."
                                   disabled={ai.exerciseChecked}
-                                  className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2 text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-[#10b981]/50 transition-colors disabled:opacity-60"
+                                  className="flex-1 bg-background rounded-xl px-3 py-2 text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors disabled:opacity-60"
                                   onKeyDown={e => { if (e.key === 'Enter' && !ai.exerciseChecked) setAI(card.id, { exerciseChecked: true }) }}
                                 />
                                 {!ai.exerciseChecked ? (
                                   <button
                                     onClick={() => setAI(card.id, { exerciseChecked: true })}
                                     disabled={!ai.exerciseInput.trim()}
-                                    className="px-4 py-2 rounded-xl bg-[#10b981]/20 border border-[#10b981]/30 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-[#10b981]/30 transition-colors disabled:opacity-40">
+                                    className="px-4 py-2 rounded-xl bg-tint-green text-success text-sm font-medium transition-colors disabled:opacity-40">
                                     Проверить
                                   </button>
                                 ) : (
                                   <button
                                     onClick={() => setAI(card.id, { exerciseInput: '', exerciseChecked: false })}
-                                    className="px-4 py-2 rounded-xl bg-secondary border border-border text-muted-foreground text-sm hover:text-foreground transition-colors">
+                                    className="px-4 py-2 rounded-xl bg-secondary text-muted-foreground text-sm hover:text-foreground transition-colors">
                                     Сброс
                                   </button>
                                 )}
@@ -543,18 +532,18 @@ export function Reference() {
                                 {ai.exerciseChecked && ai.exercise && (
                                   <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
                                     {ai.exerciseInput.trim().toLowerCase() === ai.exercise.answer.trim().toLowerCase() ? (
-                                      <div className="flex items-start gap-2 bg-[#10b981]/15 border border-[#10b981]/30 rounded-xl px-3 py-2.5">
-                                        <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
-                                        <p className="text-emerald-600 dark:text-emerald-400 text-sm">Верно! Отличная работа!</p>
+                                      <div className="flex items-start gap-2 bg-tint-green rounded-xl px-3 py-2.5">
+                                        <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
+                                        <p className="text-success text-sm">Верно! Отличная работа!</p>
                                       </div>
                                     ) : (
                                       <div className="space-y-1.5">
-                                        <div className="flex items-start gap-2 bg-[#ef4444]/15 border border-[#ef4444]/30 rounded-xl px-3 py-2.5">
-                                          <X className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                                        <div className="flex items-start gap-2 bg-tint-coral rounded-xl px-3 py-2.5">
+                                          <X className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
                                           <div>
-                                            <p className="text-red-600 dark:text-red-400 text-sm">Правильный ответ: <strong>{ai.exercise!.answer}</strong></p>
+                                            <p className="text-destructive text-sm">Правильный ответ: <strong>{ai.exercise!.answer}</strong></p>
                                             {ai.exercise!.explanation && (
-                                              <p className="text-muted-foreground text-xs mt-1">{ai.exercise!.explanation}</p>
+                                              <p className="text-muted-foreground text-sm mt-1">{ai.exercise!.explanation}</p>
                                             )}
                                           </div>
                                         </div>

@@ -1,11 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Square, Eye, EyeOff, Volume2, RefreshCw, Sparkles } from 'lucide-react'
-import { TextQuestions } from '@/components/TextQuestions'
-import { textTone } from '@/lib/utils'
-import { LEVEL_COLORS, toLevel } from '@/lib/levels'
+import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Eye, EyeOff, Play, RefreshCw, Sparkles, Square } from 'lucide-react'
+import { TextQuestions, TextResult } from '@/components/TextQuestions'
+import { Chip, LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { getListeningTexts, type ListeningText } from '@/lib/listening-data'
@@ -14,41 +13,38 @@ import { toast } from '@/components/ui/Toast'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
-const SPEEDS = [0.8, 1.0, 1.2]
-const SPEED_LABELS: Record<number, string> = { 0.8: '0.8×', 1.0: '1×', 1.2: '1.2×' }
+const SPEEDS = [{ rate: 0.8, label: 'Медленно' }, { rate: 1, label: 'Обычно' }, { rate: 1.2, label: 'Быстро' }]
+/** Высота столбиков дорожки, px. */
+const BARS = Array.from({ length: 28 }, (_, i) => Math.round(12 + 34 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.35))))
+const SECONDARY = 'min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors disabled:opacity-60'
 
 export default function ListeningPage() {
   const [activeLevel, setActiveLevel] = useState('A1')
   const [entry, setEntry] = useState<ListeningText>(() => getListeningTexts('A1', 1)[0])
+  const topRef = useRef<HTMLDivElement>(null)
   const [speed, setSpeed] = useState(1.0)
   const [playing, setPlaying] = useState(false)
-  const [played, setPlayed] = useState(false)
   const [showText, setShowText] = useState(false)
-  const [showQuestions, setShowQuestions] = useState(false)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [generatingAI, setGeneratingAI] = useState(false)
 
-  const color = LEVEL_COLORS[toLevel(activeLevel)]
+  const scrollToRecord = () => topRef.current?.scrollIntoView({ block: 'start' })
 
   function selectLevel(level: string) {
     stopSpeaking()
     setActiveLevel(level)
     setEntry(getListeningTexts(level, 1)[0])
     setPlaying(false)
-    setPlayed(false)
     setShowText(false)
-    setShowQuestions(false)
     setAnswers({})
   }
 
   function nextText() {
     stopSpeaking()
+    scrollToRecord()
     setEntry(getListeningTexts(activeLevel, 1)[0])
     setPlaying(false)
-    setPlayed(false)
     setShowText(false)
-    setShowQuestions(false)
     setAnswers({})
   }
 
@@ -59,7 +55,6 @@ export default function ListeningPage() {
       return
     }
     setPlaying(true)
-    setPlayed(true)
     await speak(entry.text, {
       rate: speed,
       onEnd: () => setPlaying(false),
@@ -67,6 +62,7 @@ export default function ListeningPage() {
   }
 
   async function generateAI() {
+    scrollToRecord()
     setGeneratingAI(true)
     try {
       const data = await postJSON<Omit<ListeningText, 'id' | 'level'>>('/api/ai/generate-listening', { level: activeLevel })
@@ -80,9 +76,7 @@ export default function ListeningPage() {
           questions: data.questions,
         })
         setPlaying(false)
-        setPlayed(false)
         setShowText(false)
-        setShowQuestions(false)
         setAnswers({})
       }
     } catch (error) {
@@ -102,130 +96,53 @@ export default function ListeningPage() {
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-8">
-      <PageHero
-        title="Аудирование"
-        subtitle="Слушай тексты и отвечай на вопросы"
-      />
-
-      {/* Level tabs */}
-      <div className="flex gap-2 flex-wrap">
-        {LEVELS.map(l => (
-          <button key={l} onClick={() => selectLevel(l)}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border transition-all"
-            style={activeLevel === l
-              ? { borderColor: LEVEL_COLORS[toLevel(l)], backgroundColor: `${LEVEL_COLORS[toLevel(l)]}20`, color: textTone(LEVEL_COLORS[toLevel(l)]) }
-              : { borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-            {l}
-          </button>
-        ))}
+    <div className="max-w-2xl mx-auto space-y-8 pb-8">
+      <div ref={topRef}>
+        <PageHero title="Аудирование" subtitle="Послушай запись и ответь на вопросы" />
+        <LevelTabs value={activeLevel} onChange={selectLevel} />
       </div>
 
-      {generatingAI && <SkeletonCard />}
-
-      <AnimatePresence mode="wait">
-        <motion.div key={entry.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="space-y-4">
-          {/* Player card */}
-          <div className="bg-card border border-border rounded-2xl p-6">
-            <div className="flex items-start justify-between mb-6">
-              <div>
-                <h2 className="text-foreground font-bold text-lg">{entry.title}</h2>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-lg mt-1 inline-block"
-                  style={{ backgroundColor: `${color}20`, color: textTone(color) }}>
-                  {entry.level}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={nextText}
-                  className="px-3 py-1.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground text-xs transition-colors flex items-center gap-1">
-                  <RefreshCw className="w-3 h-3" /> Другой
-                </button>
-                <button onClick={generateAI} disabled={generatingAI}
-                  className="px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/30 text-primary hover:text-foreground text-xs transition-colors flex items-center gap-1 disabled:opacity-50">
-                  <Sparkles className="w-3 h-3" /> {generatingAI ? 'AI...' : 'AI текст'}
-                </button>
-              </div>
-            </div>
-
-            {/* Waveform */}
-            <div className="flex items-center justify-center gap-1 h-10 mb-6">
-              {Array.from({ length: 24 }, (_, i) => (
-                <motion.div key={i} className="w-1.5 rounded-full"
-                  style={{ backgroundColor: color }}
-                  animate={playing
-                    ? { height: [4, 12 + Math.sin(i * 0.7) * 18, 4], opacity: [0.3, 0.9, 0.3] }
-                    : { height: 4, opacity: 0.2 }}
-                  transition={playing ? { duration: 0.7 + i * 0.04, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }} />
+      {generatingAI ? <SkeletonCard /> : (
+        <div key={entry.id} className="anim-up space-y-8">
+          <section aria-label="Запись" className="bg-tint-coral rounded-3xl p-5 sm:p-6 text-center">
+            <h2 className="text-xl text-left">{entry.title}</h2>
+            <button onClick={handlePlay} aria-label={playing ? 'Остановить' : 'Слушать'}
+              className="w-16 h-16 mx-auto mt-4 rounded-full bg-primary-solid text-white flex items-center justify-center">
+              {playing ? <Square className="w-6 h-6 fill-current" /> : <Play className="w-7 h-7 ml-1 fill-current" />}
+            </button>
+            <div aria-hidden className="flex items-center justify-center gap-1.5 h-12 my-4">
+              {BARS.map((height, i) => (
+                <motion.span key={i} className={`w-1 rounded-full ${playing ? 'bg-primary-solid' : 'bg-on-coral/40'}`} style={{ height }}
+                  animate={{ scaleY: playing ? [1, 0.4, 1] : 1 }}
+                  transition={playing ? { duration: 0.7 + (i % 5) * 0.12, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} />
               ))}
             </div>
-
-            {/* Speed */}
-            <div className="flex gap-2 justify-center mb-5">
-              {SPEEDS.map(s => (
-                <button key={s} onClick={() => setSpeed(s)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-all ${speed === s ? 'border-primary bg-primary/20 text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}>
-                  {SPEED_LABELS[s]}
-                </button>
+            <div role="group" aria-label="Скорость" className="flex flex-wrap justify-center gap-2">
+              {SPEEDS.map(({ rate, label }) => (
+                <Chip key={rate} active={speed === rate} onClick={() => setSpeed(rate)} className={speed === rate ? '' : '!bg-background'}>{label}</Chip>
               ))}
             </div>
-
-            {/* Controls */}
-            <div className="flex gap-3">
-              <button onClick={handlePlay}
-                className={`flex-1 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all ${playing ? 'bg-[#ef4444]/15 border border-[#ef4444]/30 text-red-600 dark:text-red-400' : 'bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white shadow-lg shadow-[#6366f1]/25'}`}>
-                {playing ? <><Square className="w-4 h-4" /> Стоп</> : <><Volume2 className="w-4 h-4" /> {played ? 'Слушать снова' : 'Слушать'}</>}
-              </button>
-            </div>
-
-            {/* Show text toggle */}
-            <button onClick={() => setShowText(v => !v)}
-              className="mt-3 w-full py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground text-sm flex items-center justify-center gap-2 transition-colors">
-              {showText ? <><EyeOff className="w-4 h-4" /> Скрыть текст</> : <><Eye className="w-4 h-4" /> Показать текст</>}
+            <button onClick={() => setShowText((v) => !v)} aria-expanded={showText}
+              className="mt-3 inline-flex items-center gap-2 font-medium text-on-coral">
+              {showText ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}{showText ? 'Скрыть текст' : 'Показать текст'}
             </button>
+            {showText && <p className="mt-2 text-left text-lg leading-relaxed whitespace-pre-line">{entry.text}</p>}
+          </section>
 
-            <AnimatePresence>
-              {showText && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                  className="mt-3 overflow-hidden">
-                  <p className="text-muted-foreground text-sm leading-relaxed p-3 bg-muted rounded-xl border border-border italic whitespace-pre-line">
-                    {entry.text}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <section className="space-y-6">
+            <h2 className="text-xl">Вопросы к записи</h2>
+            <TextQuestions questions={entry.questions} answers={answers} onAnswer={answerQuestion} />
+            {allAnswered && <TextResult correct={correctCount} total={entry.questions.length} />}
+          </section>
+        </div>
+      )}
 
-          {/* Questions trigger */}
-          {!showQuestions && (
-            <button onClick={() => setShowQuestions(true)}
-              className="w-full py-3 rounded-2xl border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all">
-              Ответить на вопросы →
-            </button>
-          )}
-
-          {/* Questions */}
-          <AnimatePresence>
-            {showQuestions && (
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-2xl p-6 space-y-5">
-                <h3 className="text-foreground font-semibold">Вопросы</h3>
-              <TextQuestions questions={entry.questions} answers={answers} onAnswer={answerQuestion} />
-
-                {allAnswered && (
-                  <div className="space-y-3">
-                    <div className={`px-4 py-3 rounded-xl text-sm font-semibold text-center ${correctCount === entry.questions.length ? 'bg-[#10b981]/10 text-emerald-600 dark:text-emerald-400 border border-[#10b981]/20' : correctCount >= 2 ? 'bg-[#f59e0b]/10 text-amber-600 dark:text-amber-400 border border-[#f59e0b]/20' : 'bg-[#ef4444]/10 text-red-600 dark:text-red-400 border border-[#ef4444]/20'}`}>
-                      {`Правильно: ${correctCount} из ${entry.questions.length}`}
-                    </div>
-                    <button onClick={generateAI} disabled={generatingAI}
-                      className="w-full py-2.5 rounded-xl border border-primary/30 text-primary text-sm font-medium hover:bg-primary/10 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5" /> Новый текст
-                    </button>
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      </AnimatePresence>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <button onClick={nextText} className={SECONDARY}><RefreshCw className="w-5 h-5" />Новая запись</button>
+        <button onClick={generateAI} disabled={generatingAI} className={SECONDARY}>
+          <Sparkles className="w-5 h-5 text-primary" />{generatingAI ? 'Создаём...' : 'Создать запись с AI'}
+        </button>
+      </div>
     </div>
-  );
+  )
 }

@@ -2,7 +2,7 @@
 import { useState, useRef } from 'react'
 import { Sparkles, Loader2, PartyPopper, ThumbsUp, Dumbbell, Volume2, Check, X, Turtle } from 'lucide-react'
 import { sameAnswer } from '@/lib/answers'
-import { textTone } from '@/lib/utils'
+import { scoreTone } from '@/lib/score'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { speak as say } from '@/lib/speech'
@@ -152,10 +152,9 @@ export default function DictationPage() {
   if (finished) {
     return (
       <div className="max-w-2xl mx-auto pb-8">
-        <h1 className="text-2xl font-bold text-foreground mb-8"><span className="gradient-text">Диктант</span> завершён</h1>
-        <div className="bg-card border border-border rounded-2xl p-6 mb-6 text-center">
-          <div className="text-5xl font-bold mb-2"
-            style={{ color: textTone(score >= 8 ? '#10b981' : score >= 5 ? '#f59e0b' : '#ef4444') }}>
+        <h1 className="text-2xl font-bold text-foreground mb-8">Диктант завершён</h1>
+        <div className="bg-card rounded-3xl p-6 mb-6 text-center">
+          <div className={`text-5xl font-bold mb-2 ${scoreTone(score, 8, 5)}`}>
             {score}/{sessionWords.length}
           </div>
           <p className="text-muted-foreground inline-flex items-center gap-1.5">
@@ -167,15 +166,15 @@ export default function DictationPage() {
 
         <div className="space-y-2 mb-6">
           {results.map((r, i) => (
-            <div key={i} className={`flex items-center justify-between p-3 rounded-xl border ${
-              r.correct ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'
+            <div key={i} className={`flex items-center justify-between p-3 rounded-xl ${
+              r.correct ? 'bg-tint-green' : 'bg-tint-coral'
             }`}>
               <span className="text-foreground font-medium">{r.word}</span>
               <div className="flex items-center gap-3">
                 {!r.correct && (
-                  <span className="text-red-600 dark:text-red-400 text-sm line-through">{r.userAnswer || '(пусто)'}</span>
+                  <span className="text-destructive text-sm line-through">{r.userAnswer || '(пусто)'}</span>
                 )}
-                <span className={r.correct ? 'text-emerald-600 dark:text-emerald-400 inline-flex' : 'text-muted-foreground'}>
+                <span className={r.correct ? 'text-success inline-flex' : 'text-muted-foreground'}>
                   {r.correct ? <Check className="w-4 h-4" strokeWidth={2.5} /> : r.word}
                 </span>
               </div>
@@ -212,17 +211,17 @@ export default function DictationPage() {
         <div className="grid grid-cols-5 gap-2 mb-8">
           {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
             <button key={l} onClick={() => { setLevel(l); setUsingAI(false); setAiWordList([]) }}
-              className={`py-3 rounded-xl font-semibold transition-all border ${
+              className={`py-3 rounded-xl font-semibold transition-all ${
                 level === l
-                  ? 'bg-primary-solid border-primary-solid text-white'
-                  : 'bg-card border-border text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary-solid text-white'
+                  : 'bg-card text-muted-foreground hover:text-foreground'
               }`}>
               {l}
             </button>
           ))}
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-6 mb-6">
+        <div className="bg-card rounded-3xl p-6 mb-6">
           <h3 className="text-foreground font-semibold mb-3">Как это работает</h3>
           <div className="space-y-2 text-muted-foreground text-sm">
             <p className="flex items-center gap-2"><Volume2 className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Слово прозвучит само, повторить можно кнопкой</p>
@@ -233,13 +232,13 @@ export default function DictationPage() {
         </div>
 
         {usingAI && (
-          <p className="text-muted-foreground text-xs mb-3">
+          <p className="text-muted-foreground text-sm mb-3">
             Тема: <span className="text-primary">{currentTopic}</span>
           </p>
         )}
 
-        <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-xl">
-          <p className="text-xs text-primary font-medium mb-2 flex items-center gap-1">
+        <div className="mb-4 p-3 bg-tint-blue rounded-xl">
+          <p className="text-sm text-primary font-medium mb-2 flex items-center gap-1">
             <Sparkles className="w-3 h-3"/>AI слова {usingAI && `· ${count(aiWordList.length, WORDS)}`}
             {aiLoading && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
           </p>
@@ -249,8 +248,8 @@ export default function DictationPage() {
             </div>
           )}
           <div className="flex gap-2">
-            <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="science, business..." className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
-            <button aria-label="Подобрать слова" onClick={() => void generateWords()} disabled={aiLoading} className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs min-h-[44px]">
+            <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="science, business..." className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+            <button aria-label="Подобрать слова" onClick={() => void generateWords()} disabled={aiLoading} className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-sm min-h-[44px]">
               {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Sparkles className="w-3.5 h-3.5"/>}
             </button>
             {usingAI && <button onClick={() => {setUsingAI(false); setAiWordList([])}} aria-label="Вернуть обычный список" className="px-2 py-2 text-muted-foreground min-h-[44px]"><X className="w-4 h-4" /></button>}
@@ -258,7 +257,7 @@ export default function DictationPage() {
         </div>
 
         <button onClick={handleStart}
-          className="btn-glow w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
+          className="w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
           Начать диктант ({count(sessionWords.length, WORDS)})
         </button>
       </div>
@@ -277,7 +276,7 @@ export default function DictationPage() {
           style={{ width: `${(currentIndex / sessionWords.length) * 100}%` }} />
       </div>
 
-      <div className="bg-card border border-border rounded-2xl p-8 mb-6 text-center">
+      <div className="bg-card rounded-3xl p-8 mb-6 text-center">
         <div className="flex gap-3 justify-center mb-8">
           <button onClick={handlePlay} disabled={isPlaying}
             className="flex items-center gap-2 px-6 py-3 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-medium rounded-xl transition-all">
@@ -289,10 +288,10 @@ export default function DictationPage() {
               </span>
             ) : <Volume2 className="w-4 h-4" strokeWidth={1.75} />}
             Воспроизвести
-            {playCount > 0 && <span className="text-muted-foreground text-xs">×{playCount}</span>}
+            {playCount > 0 && <span className="text-muted-foreground text-sm">×{playCount}</span>}
           </button>
           <button onClick={handlePlaySlow} disabled={isPlaying}
-            className="flex items-center gap-2 px-4 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground font-medium rounded-xl transition-all border border-border">
+            className="flex items-center gap-2 px-4 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground font-medium rounded-xl transition-all">
             <Turtle className="w-4 h-4" strokeWidth={1.75} /> Медленно
           </button>
         </div>
@@ -306,23 +305,22 @@ export default function DictationPage() {
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (!showAnswer && userInput.trim()) handleCheck() } }}
           disabled={showAnswer}
           placeholder="Напиши слово здесь..."
-          className={`w-full text-center text-xl font-medium bg-secondary border rounded-xl px-4 py-4
-            outline-none transition-all placeholder:text-muted-foreground text-foreground
+          className={`w-full text-center text-xl font-medium bg-secondary rounded-xl px-4 py-4 outline-none transition-all placeholder:text-muted-foreground text-foreground
             ${showAnswer
               ? results[results.length-1]?.correct
-                ? 'border-green-500/50 bg-green-500/10'
-                : 'border-red-500/50 bg-red-500/10'
-              : 'border-border focus:border-primary/50'
+                ? 'bg-tint-green'
+                : 'bg-tint-coral'
+              : 'bg-secondary'
             }`}
         />
 
         {showAnswer && (
           <div className="mt-4">
             {results[results.length-1]?.correct ? (
-              <p className="text-emerald-600 dark:text-emerald-400 font-semibold text-lg inline-flex items-center gap-1.5"><Check className="w-5 h-5" strokeWidth={2.5} /> Правильно!</p>
+              <p className="text-success font-semibold text-lg inline-flex items-center gap-1.5"><Check className="w-5 h-5" strokeWidth={2.5} /> Правильно!</p>
             ) : (
               <div>
-                <p className="text-red-600 dark:text-red-400 font-semibold text-lg mb-1 inline-flex items-center gap-1.5"><X className="w-5 h-5" strokeWidth={2.5} /> Неправильно</p>
+                <p className="text-destructive font-semibold text-lg mb-1 inline-flex items-center gap-1.5"><X className="w-5 h-5" strokeWidth={2.5} /> Неправильно</p>
                 <p className="text-foreground text-lg">Правильно: <span className="text-primary font-bold">{current.word}</span></p>
               </div>
             )}
@@ -346,7 +344,7 @@ export default function DictationPage() {
         <div className="flex gap-1.5 mt-4 justify-center flex-wrap">
           {results.map((r, i) => (
             <div key={i} className={`w-6 h-6 rounded-full flex items-center justify-center
-              ${r.correct ? 'bg-green-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/20 text-red-600 dark:text-red-400'}`}>
+              ${r.correct ? 'bg-tint-green text-success' : 'bg-tint-coral text-destructive'}`}>
               {r.correct ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <X className="w-3.5 h-3.5" strokeWidth={2.5} />}
             </div>
           ))}

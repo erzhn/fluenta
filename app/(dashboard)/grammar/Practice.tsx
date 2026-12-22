@@ -60,8 +60,8 @@ export function Practice() {
     if (correct) void awardXP(XP_REWARDS.EXERCISE_CORRECT, 1)
   }
 
-  const chip = (active: boolean) => `px-3 py-2 rounded-xl text-sm font-medium transition-colors border disabled:opacity-50 ${
-    active ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+  const chip = (active: boolean) => `px-3 py-2 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 ${
+    active ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
   }`
 
   return (
@@ -73,7 +73,7 @@ export function Practice() {
         {GRAMMAR_TOPICS.map((t) => (
           <button key={t.id} onClick={() => { setTopic(t); setExercise(null); setError('') }} disabled={loading}
             aria-pressed={topic.id === t.id} className={chip(topic.id === t.id)}>
-            {t.label} <span className="text-xs opacity-70">{t.level}</span>
+            {t.label} <span className="text-sm">{t.level}</span>
           </button>
         ))}
       </div>
@@ -89,7 +89,7 @@ export function Practice() {
       {score.total > 0 && <p className="text-muted-foreground text-sm">Правильно: {score.correct} из {score.total}</p>}
 
       {error && (
-        <div role="alert" className="bg-destructive/10 rounded-2xl px-5 py-4 text-destructive text-sm">{error}</div>
+        <div role="alert" className="bg-tint-coral rounded-2xl px-5 py-4 text-destructive text-sm">{error}</div>
       )}
 
       {!exercise && (

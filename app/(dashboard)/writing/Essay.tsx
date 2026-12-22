@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Send, RefreshCw } from 'lucide-react'
-import { textTone } from '@/lib/utils'
-import { LEVEL_COLORS, toLevel } from '@/lib/levels'
 import { PageHero } from '@/components/ui/PageHero'
 import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
@@ -71,15 +69,13 @@ export function Essay() {
       {!result && (
         <>
           {/* Level selector */}
-          <div className="bg-card border border-border rounded-2xl p-5">
+          <div className="bg-card rounded-3xl p-5">
             <label className="text-foreground text-sm font-semibold mb-3 block">Твой уровень</label>
             <div className="flex gap-2 flex-wrap">
               {LEVELS.map(l => (
                 <button key={l} onClick={() => { setLevel(l); setTopic(TOPICS[l][0]) }}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold border transition-all"
-                  style={level === l
-                    ? { borderColor: LEVEL_COLORS[toLevel(l)], backgroundColor: `${LEVEL_COLORS[toLevel(l)]}20`, color: textTone(LEVEL_COLORS[toLevel(l)]) }
-                    : { borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
+                  aria-pressed={level === l}
+                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${level === l ? 'bg-primary-solid text-white' : 'bg-background text-muted-foreground hover:text-foreground'}`}>
                   {l}
                 </button>
               ))}
@@ -87,12 +83,12 @@ export function Essay() {
           </div>
 
           {/* Topic selector */}
-          <div className="bg-card border border-border rounded-2xl p-5">
+          <div className="bg-card rounded-3xl p-5">
             <label className="text-foreground text-sm font-semibold mb-3 block">Тема</label>
             <div className="flex flex-col gap-2">
               {TOPICS[level].map(t => (
                 <button key={t} onClick={() => setTopic(t)}
-                  className={`text-left px-4 py-2.5 rounded-xl border text-sm transition-all ${topic === t ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/40'}`}>
+                  className={`text-left px-4 py-2.5 rounded-xl text-sm transition-all ${topic === t ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground bg-secondary'}`}>
                   {t}
                 </button>
               ))}
@@ -100,9 +96,9 @@ export function Essay() {
           </div>
 
           {/* Editor */}
-          <div className="bg-card border border-border rounded-2xl overflow-hidden">
+          <div className="bg-card rounded-3xl overflow-hidden">
             <div className="px-5 pt-4 pb-2">
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 Тема: <span className="text-primary font-medium">{topic}</span>
                 <span className="ml-3 text-muted-foreground">· Минимум {minWords} слов</span>
               </p>
@@ -118,15 +114,15 @@ export function Essay() {
             />
             <div className="flex items-center justify-between px-5 py-3 border-t border-border">
               <div className="flex items-center gap-2">
-                <span className={`text-sm font-medium ${enoughWords ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+                <span className={`text-sm font-medium ${enoughWords ? 'text-success' : 'text-muted-foreground'}`}>
                   {count(words, WORDS)}
                 </span>
                 {!enoughWords && (
-                  <span className="text-xs text-muted-foreground">/ нужно {minWords}</span>
+                  <span className="text-sm text-muted-foreground">/ нужно {minWords}</span>
                 )}
               </div>
               <button onClick={handleCheck} disabled={!enoughWords || loading}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white text-sm font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity">
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-solid text-white text-sm font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity">
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {loading ? 'Проверяю...' : 'Проверить текст'}
               </button>
@@ -136,7 +132,7 @@ export function Essay() {
       )}
 
       {error && (
-        <div className="bg-[#ef4444]/10 border border-[#ef4444]/20 rounded-2xl px-5 py-4 text-red-600 dark:text-red-400 text-sm">
+        <div className="bg-tint-coral rounded-2xl px-5 py-4 text-destructive text-sm">
           {error}
         </div>
       )}
@@ -148,7 +144,7 @@ export function Essay() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-foreground font-bold text-lg">Результат · Тема: {topic} · {level}</h3>
               <button onClick={reset}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground text-sm transition-colors">
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-muted-foreground hover:text-foreground text-sm transition-colors">
                 <RefreshCw className="w-3.5 h-3.5" /> Написать снова
               </button>
             </div>

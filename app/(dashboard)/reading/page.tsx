@@ -1,11 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Volume2, Plus, X, Check, RefreshCw, Sparkles } from 'lucide-react'
-import { TextQuestions } from '@/components/TextQuestions'
-import { textTone } from '@/lib/utils'
-import { LEVEL_COLORS, toLevel } from '@/lib/levels'
+import { useRef, useState } from 'react'
+import { Bookmark, Check, RefreshCw, Sparkles, Square, Volume2, X } from 'lucide-react'
+import { TextQuestions, TextResult } from '@/components/TextQuestions'
+import { Chip, LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { getReadingTexts, type ReadingText } from '@/lib/reading-data'
@@ -21,7 +19,6 @@ interface VocabItem {
   translation: string
 }
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
 const READING_TOPICS = ['Технологии', 'Природа', 'Наука', 'История', 'Культура', 'Спорт', 'Путешествия', 'Здоровье', 'Бизнес', 'Искусство']
 
 function renderText(text: string, vocabulary: Record<string, string>, onWordClick: (v: VocabItem) => void) {
@@ -58,7 +55,7 @@ function renderText(text: string, vocabulary: Record<string, string>, onWordClic
         role="button" tabIndex={0}
         onClick={() => onWordClick(p.vocab!)}
         onKeyDown={(e) => { if (e.key === 'Enter') onWordClick(p.vocab!) }}
-        className="border-b-2 border-dotted border-primary cursor-pointer hover:bg-primary/10 rounded px-0.5 transition-colors text-primary">
+        className="bg-tint-yellow rounded-md px-0.5 cursor-pointer">
         {p.text}
       </span>
     ) : (
@@ -71,13 +68,14 @@ export default function ReadingPage() {
   const [activeLevel, setActiveLevel] = useState('A1')
   const [entry, setEntry] = useState<ReadingText>(() => getReadingTexts('A1', 1)[0])
   const [popup, setPopup] = useState<VocabItem | null>(null)
+  const topRef = useRef<HTMLDivElement>(null)
   const savedWords = useSavedWords()
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [speaking, setSpeaking] = useState(false)
   const [generatingAI, setGeneratingAI] = useState(false)
   const [selectedTopic, setSelectedTopic] = useState(READING_TOPICS[0])
 
-  const color = LEVEL_COLORS[toLevel(activeLevel)]
+  const scrollToText = () => topRef.current?.scrollIntoView({ block: 'start' })
 
   function selectLevel(level: string) {
     stopSpeaking()
@@ -90,14 +88,11 @@ export default function ReadingPage() {
 
   function nextText() {
     stopSpeaking()
+    scrollToText()
     setEntry(getReadingTexts(activeLevel, 1)[0])
     setPopup(null)
     setAnswers({})
     setSpeaking(false)
-  }
-
-  function handleWordClick(vocab: VocabItem) {
-    setPopup(vocab)
   }
 
   function handleAddToVocab(vocab: VocabItem) {
@@ -112,6 +107,7 @@ export default function ReadingPage() {
   }
 
   async function generateAI() {
+    scrollToText()
     setGeneratingAI(true)
     try {
       const data = await postJSON<Omit<ReadingText, 'id' | 'level'>>('/api/ai/generate-reading', { level: activeLevel, topic: selectedTopic })
@@ -149,133 +145,76 @@ export default function ReadingPage() {
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-8">
-      <PageHero
-        title="Чтение"
-        subtitle="Читай, учи слова, отвечай на вопросы"
-      />
-
-      {/* Topic chips */}
-      <div className="flex flex-wrap gap-2">
-        {READING_TOPICS.map(t => (
-          <button key={t} onClick={() => setSelectedTopic(t)}
-            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-              selectedTopic === t ? 'bg-primary-solid text-white border-primary-solid' : 'border-border text-muted-foreground hover:border-primary/40'
-            }`}>{t}</button>
-        ))}
-      </div>
-
-      {/* Level tabs */}
-      <div className="flex gap-2 flex-wrap">
-        {LEVELS.map(l => (
-          <button key={l} onClick={() => selectLevel(l)}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border transition-all"
-            style={activeLevel === l
-              ? { borderColor: LEVEL_COLORS[toLevel(l)], backgroundColor: `${LEVEL_COLORS[toLevel(l)]}20`, color: textTone(LEVEL_COLORS[toLevel(l)]) }
-              : { borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-            {l}
-          </button>
-        ))}
+    <div className="max-w-2xl mx-auto space-y-8 pb-8">
+      <div ref={topRef}>
+        <PageHero title="Чтение" subtitle="Нажми на выделенное слово, чтобы увидеть перевод" />
+        <LevelTabs value={activeLevel} onChange={selectLevel} />
       </div>
 
       {generatingAI ? <SkeletonCard /> : (
-      <AnimatePresence mode="wait">
-        <motion.div key={entry.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="space-y-4">
-          {/* Article */}
-          <div className="bg-card border border-border rounded-2xl p-6 relative overflow-hidden">
-            <div className="flex items-start justify-between mb-4 gap-3 flex-wrap">
-              <div className="min-w-0">
-                <h2 className="text-foreground font-bold text-xl break-words">{entry.title}</h2>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-lg mt-1 inline-block"
-                  style={{ backgroundColor: `${color}20`, color: textTone(color) }}>
-                  {entry.level}
-                </span>
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                <button onClick={nextText}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground text-sm transition-colors">
-                  <RefreshCw className="w-3.5 h-3.5" /> Другой текст
-                </button>
-                <button onClick={handleListen}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground text-sm transition-colors">
-                  <Volume2 className="w-3.5 h-3.5" />
-                  {speaking ? 'Стоп' : 'Слушать'}
-                </button>
-                <button onClick={generateAI} disabled={generatingAI}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/30 text-primary hover:text-foreground text-sm transition-colors disabled:opacity-50">
-                  <Sparkles className="w-3.5 h-3.5" /> {generatingAI ? 'AI...' : 'AI текст'}
-                </button>
-              </div>
-            </div>
-
-            {/* Word popup */}
-            <AnimatePresence>
-              {popup && (
-                <motion.div initial={{ opacity: 0, scale: 0.95, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
-                  className="absolute top-16 right-6 bg-card border border-primary/40 rounded-xl px-4 py-3 shadow-2xl z-20 min-w-[200px]">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="text-foreground font-semibold">{popup.word}</span>
-                    <button onClick={() => setPopup(null)} aria-label="Закрыть перевод"><X className="w-3.5 h-3.5 text-muted-foreground hover:text-foreground" /></button>
-                  </div>
-                  <p className="text-muted-foreground text-sm mb-3">{popup.translation}</p>
-                  {savedWords.has(popup.word) ? (
-                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-                      <Check className="w-3.5 h-3.5" /> Добавлено в словарь
-                    </div>
-                  ) : (
-                    <button onClick={() => handleAddToVocab(popup)}
-                      className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary transition-colors">
-                      <Plus className="w-3.5 h-3.5" /> В словарь
-                    </button>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Text */}
-            <p className="text-foreground leading-relaxed text-base break-words [overflow-wrap:anywhere] whitespace-pre-line">
-              {renderText(entry.text, entry.vocabulary, handleWordClick)}
-            </p>
-
-            {/* Vocab legend */}
-            {Object.keys(entry.vocabulary).length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {Object.entries(entry.vocabulary).map(([word, translation]) => (
-                  <button key={word}
-                    onClick={() => handleWordClick({ word, translation })}
-                    className="text-xs px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-primary cursor-pointer hover:bg-primary/20 transition-colors">
-                    {word}
-                    {savedWords.has(word) && <Check className="w-2.5 h-2.5 inline ml-1 text-emerald-600 dark:text-emerald-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className="text-xs text-muted-foreground mt-3">Кликни на подсвеченное слово → перевод + добавить в словарь</p>
+        <article key={entry.id} className="anim-up">
+          <div className="flex items-start justify-between gap-4 mb-3">
+            <h2 className="text-[28px] leading-tight min-w-0 break-words">{entry.title}</h2>
+            <button onClick={handleListen} aria-label={speaking ? 'Остановить' : 'Слушать текст'}
+              className="shrink-0 flex items-center justify-center rounded-xl bg-card hover:bg-secondary">
+              {speaking ? <Square className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
           </div>
+          <p className="text-lg leading-[1.7] break-words [overflow-wrap:anywhere] whitespace-pre-line">
+            {renderText(entry.text, entry.vocabulary, setPopup)}
+          </p>
 
-          {/* Questions */}
           {entry.questions.length > 0 && (
-            <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
-              <h3 className="text-foreground font-semibold">Вопросы к тексту</h3>
+            <section className="mt-8 space-y-6">
+              <h2 className="text-xl">Вопросы к тексту</h2>
               <TextQuestions questions={entry.questions} answers={answers} onAnswer={answerQuestion} />
-
-              {allAnswered && (
-                <div className="space-y-3">
-                  <div className={`px-4 py-3 rounded-xl text-sm font-semibold text-center ${correctCount === entry.questions.length ? 'bg-[#10b981]/10 text-emerald-600 dark:text-emerald-400 border border-[#10b981]/20' : 'bg-[#f59e0b]/10 text-amber-600 dark:text-amber-400 border border-[#f59e0b]/20'}`}>
-                    {correctCount === entry.questions.length ? 'Все ответы правильные!' : `${correctCount} из ${entry.questions.length} правильно`}
-                  </div>
-                  {savedInText > 0 && (
-                    <p className="flex items-center gap-2 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-sm text-foreground">
-                      <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />В словаре: {count(savedInText, WORDS)} из текста
-                    </p>
-                  )}
-                </div>
+              {allAnswered && <TextResult correct={correctCount} total={entry.questions.length} />}
+              {allAnswered && savedInText > 0 && (
+                <p className="flex items-center gap-2 text-muted-foreground">
+                  <Check className="w-5 h-5 text-success" />В словаре: {count(savedInText, WORDS)} из текста
+                </p>
               )}
-            </div>
+            </section>
           )}
-        </motion.div>
-      </AnimatePresence>
+        </article>
+      )}
+
+      <button onClick={nextText}
+        className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
+        <RefreshCw className="w-5 h-5" />Новый текст
+      </button>
+
+      <section className="bg-card rounded-3xl p-5 sm:p-6 !mt-3">
+        <h2 className="text-xl flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" />Создать текст с AI</h2>
+        <div role="group" aria-label="Тема" className="flex flex-wrap gap-2 mt-4">
+          {READING_TOPICS.map((t) => (
+            <Chip key={t} active={selectedTopic === t} onClick={() => setSelectedTopic(t)} className={selectedTopic === t ? '' : '!bg-background'}>{t}</Chip>
+          ))}
+        </div>
+        <button onClick={generateAI} disabled={generatingAI} className="btn-violet w-full mt-5">{generatingAI ? 'Создаём...' : 'Создать'}</button>
+      </section>
+
+      {popup && (
+        <div role="dialog" aria-label={`Перевод: ${popup.word}`}
+          className="fixed z-40 inset-x-4 bottom-24 md:bottom-8 md:left-auto md:right-8 md:w-96 bg-tint-yellow rounded-3xl p-5 shadow-xl shadow-black/15">
+          <div className="flex items-start gap-3">
+            <div className="flex-1 min-w-0 break-words">
+              <p className="text-xl font-semibold">{popup.word}</p>
+              <p className="text-on-yellow">{popup.translation}</p>
+            </div>
+            <button onClick={() => setPopup(null)} aria-label="Закрыть перевод" className="-mt-2 -mr-2 flex items-center justify-center rounded-xl">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          {savedWords.has(popup.word) ? (
+            <p className="flex items-center gap-2 mt-3 font-medium text-on-yellow"><Check className="w-5 h-5" />Уже в словаре</p>
+          ) : (
+            <button onClick={() => handleAddToVocab(popup)} className="w-full mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-background font-medium">
+              <Bookmark className="w-4 h-4" />Сохранить слово
+            </button>
+          )}
+        </div>
       )}
     </div>
-  );
+  )
 }

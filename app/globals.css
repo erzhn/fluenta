@@ -72,7 +72,6 @@
 
 /* ── Light theme (DEFAULT) ── */
 :root {
-  --tone: black 35%;
   --background:             #FFFFFF;
   --foreground:             #1B2433;
   --card:                   #F2F4F8;
@@ -92,8 +91,8 @@
   --border:                 rgba(27, 36, 51, 0.08);
   --input:                  #F2F4F8;
   --ring:                   #2C56D8;
-  --success:                #10B981;
-  --warning:                #F59E0B;
+  --success:                #1B6B47;
+  --warning:                #855600;
   --chart-1:                #2C56D8;
   --chart-2:                #8B5CF6;
   --chart-3:                #10B981;
@@ -122,7 +121,6 @@
 
 /* ── Dark theme ── */
 .dark {
-  --tone: black 0%;
   --background:             #12161F;
   --foreground:             #F1F4FA;
   --card:                   #1D2330;
@@ -142,8 +140,8 @@
   --border:                 rgba(255, 255, 255, 0.08);
   --input:                  #1D2330;
   --ring:                   #8FACFF;
-  --success:                #10B981;
-  --warning:                #F59E0B;
+  --success:                #7ED9AC;
+  --warning:                #E8C266;
   --chart-1:                #8FACFF;
   --chart-2:                #A78BFA;
   --chart-3:                #34D399;
@@ -205,6 +203,7 @@
   }
   .btn-violet:hover { filter: brightness(1.08); }
   .btn-violet:active { scale: 0.98; }
+  .btn-violet:disabled { opacity: .5; cursor: default; filter: none; scale: 1; }
 
   /* Строка навигации */
   .nav-item {

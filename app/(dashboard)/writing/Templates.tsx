@@ -246,19 +246,19 @@ export function Templates() {
       </button>
 
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">{selected.type}</span>
-        <span className="text-muted-foreground text-xs">{selected.level} · {selected.wordCount}</span>
+        <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary">{selected.type}</span>
+        <span className="text-muted-foreground text-sm">{selected.level} · {selected.wordCount}</span>
       </div>
       <h1 className="text-2xl font-bold text-foreground mb-2">{selected.title}</h1>
       <p className="text-muted-foreground text-sm mb-6">{selected.description}</p>
 
       {/* Советы */}
-      <div className="bg-[#f59e0b]/5 border border-[#f59e0b]/20 rounded-2xl p-4 mb-6">
-        <p className="text-amber-600 dark:text-amber-400 font-semibold text-sm mb-2 flex items-center gap-1.5"><Lightbulb className="w-4 h-4" strokeWidth={1.75} /> Советы</p>
+      <div className="bg-tint-yellow rounded-2xl p-4 mb-6">
+        <p className="text-warning font-semibold text-sm mb-2 flex items-center gap-1.5"><Lightbulb className="w-4 h-4" strokeWidth={1.75} /> Советы</p>
         <ul className="space-y-1">
           {selected.tips.map((tip, i) => (
             <li key={i} className="text-muted-foreground text-sm flex gap-2">
-              <span className="text-amber-600 dark:text-amber-400">·</span>{tip}
+              <span className="text-warning">·</span>{tip}
             </li>
           ))}
         </ul>
@@ -267,20 +267,20 @@ export function Templates() {
       {/* Структура */}
       <div className="space-y-4 mb-6">
         {selected.structure.map((part, i) => (
-          <div key={i} className="bg-card border border-border rounded-2xl p-5">
+          <div key={i} className="bg-card rounded-3xl p-5">
             <p className="text-foreground font-semibold text-sm mb-1">{part.label}</p>
-            <p className="text-muted-foreground text-xs mb-3 italic">{part.example}</p>
+            <p className="text-muted-foreground text-sm mb-3 italic">{part.example}</p>
             <textarea
               aria-label={part.label}
               value={userText[`${selected.id}_${i}`] ?? ''}
               onChange={e => setUserText(prev => ({ ...prev, [`${selected.id}_${i}`]: e.target.value }))}
               placeholder={part.placeholder}
               rows={4}
-              className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground
+              className="w-full bg-background rounded-xl px-4 py-3 text-foreground
                 placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm resize-none"
             />
             <button onClick={()=>fillSection(part.label, `${selected.id}_${i}`)} disabled={fillLoading !== null || Boolean(userText[`${selected.id}_${i}`]?.trim())}
-              className="mt-1 flex items-center gap-1 text-xs text-primary hover:text-foreground disabled:opacity-50 min-h-[36px]">
+              className="mt-1 flex items-center gap-1 text-sm text-primary hover:text-foreground disabled:opacity-50 min-h-[36px]">
               {fillLoading===part.label?<><Loader2 className="w-3 h-3 animate-spin"/>Генерирую...</>:<><Sparkles className="w-3 h-3"/>AI заполнить</>}
             </button>
           </div>
@@ -307,8 +307,8 @@ export function Templates() {
       <div className="flex flex-wrap gap-2 mb-6">
         {types.map(t => (
           <button key={t} onClick={() => setFilter(t)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
-              filter === t ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              filter === t ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
             }`}>{t}</button>
         ))}
       </div>
@@ -316,14 +316,14 @@ export function Templates() {
       <div className="grid sm:grid-cols-2 gap-4">
         {filtered.map(t => (
           <button key={t.id} onClick={() => setSelected(t)}
-            className="text-left bg-card border border-border hover:border-primary/40 rounded-2xl p-5 transition-all group">
+            className="text-left bg-card rounded-3xl p-5 transition-all group">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">{t.type}</span>
-              <span className="text-muted-foreground text-xs">{t.level}</span>
+              <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary">{t.type}</span>
+              <span className="text-muted-foreground text-sm">{t.level}</span>
             </div>
             <p className="text-foreground font-semibold group-hover:text-primary transition-colors">{t.title}</p>
             <p className="text-muted-foreground text-sm mt-1">{t.description}</p>
-            <p className="text-muted-foreground text-xs mt-2">{t.wordCount}</p>
+            <p className="text-muted-foreground text-sm mt-2">{t.wordCount}</p>
                  </button>
         ))}
       </div>
