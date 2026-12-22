@@ -7,7 +7,7 @@ import { LogIn, LogOut, User, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { NAV_GROUPS, isActivePath } from "@/lib/navigation";
 import { useProfile } from "@/components/ProfileProvider";
-import { Zhan } from "@/components/Zhan";
+import { Logo } from "@/components/Logo";
 import { useDueWords } from "@/hooks/useDueWords";
 
 function NavContent({ onItemClick }: { onItemClick?: () => void }) {
@@ -26,7 +26,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
       {/* Logo */}
       <div className="px-6 py-5 shrink-0">
         <Link href="/dashboard" onClick={onItemClick} className="flex items-center gap-2.5">
-          <Zhan className="w-7" />
+          <Logo className="w-7" />
           <span className="text-xl font-semibold tracking-tight">Fluenta</span>
         </Link>
       </div>
