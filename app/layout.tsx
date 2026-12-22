@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   icons: { icon: "/logo-icon.svg" },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Fluenta" },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Fluenta", locale: "ru_RU", type: "website" },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
