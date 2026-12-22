@@ -7,6 +7,17 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  // Старые адреса страниц, которые объединены с другими.
+  async redirects() {
+    return [
+      { source: "/settings",               destination: "/profile",                   permanent: true },
+      { source: "/grammar-exercises",      destination: "/grammar?tab=practice",      permanent: true },
+      { source: "/writing-templates",      destination: "/writing?tab=templates",     permanent: true },
+      { source: "/pronunciation-practice", destination: "/pronunciation?tab=phrases", permanent: true },
+      { source: "/weekly-summary",         destination: "/progress?tab=week",         permanent: true },
+      { source: "/lessons/:id",            destination: "/lessons?open=:id",          permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Sparkles, Loader2, CheckCircle2, Check, X, AlignLeft } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
@@ -42,43 +42,39 @@ function shuffle<T>(arr: T[]): T[] {
 
 type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
 
+const TOPICS = ['daily life', 'travel', 'technology', 'nature', 'work', 'hobbies', 'food', 'family']
+
+function tiles(sentence?: Sentence) {
+  return shuffle(sentence?.words ?? []).map((word, id) => ({ word, id }))
+}
+
 export default function SentenceBuilderPage() {
   const [level, setLevel] = useState<Level>('A1')
   const { generate, loading: aiLoading } = useAIGenerate()
   const [aiTopic, setAiTopic] = useState('')
   const [aiQueue, setAiQueue] = useState<Sentence[]>([])
-  const SENTENCE_TOPICS = ['daily life', 'travel', 'technology', 'nature', 'work', 'hobbies', 'food', 'family']
-  async function generateSentences(topic?: string) {
-    const t = topic || aiTopic || SENTENCE_TOPICS[Math.floor(Math.random() * SENTENCE_TOPICS.length)]
+  async function generateSentences() {
+    const t = aiTopic.trim() || shuffle(TOPICS)[0]
     const data = await generate<{sentences:Sentence[]}>('sentences', t, level)
     if (data?.sentences?.length) {
-      setAiQueue(data.sentences.map(s=>({...s,level})))
+      show(currentIdx, level, data.sentences.map(s => ({ ...s, level })))
     }
   }
 
-  useEffect(() => {
-    generateSentences()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level])
   const [shuffledSentences] = useState(() => shuffle(SENTENCES))
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [available, setAvailable] = useState<{word: string; id: number}[]>([])
+  const [available, setAvailable] = useState<{word: string; id: number}[]>(() => tiles(shuffledSentences.find(s => s.level === 'A1')))
   const [selected, setSelected] = useState<{word: string; id: number}[]>([])
   const [checked, setChecked] = useState<boolean | null>(null)
   const [score, setScore] = useState({ correct: 0, total: 0 })
 
   const levelSentences = shuffledSentences.filter(s => s.level === level)
-  const current = levelSentences[currentIdx % Math.max(levelSentences.length, 1)]
+  // Предложения от AI идут первыми, затем встроенные.
+  const [fromAI, setFromAI] = useState<Sentence | null>(null)
+  const current = fromAI ?? levelSentences[currentIdx % Math.max(levelSentences.length, 1)]
 
-  useEffect(() => {
-    if (current) resetSentence()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIdx, level])
-
-  function resetSentence() {
-    if (!current) return
-    const shuffled = shuffle(current.words).map((w, i) => ({ word: w, id: i }))
-    setAvailable(shuffled)
+  function load(sentence: Sentence) {
+    setAvailable(tiles(sentence))
     setSelected([])
     setChecked(null)
   }
@@ -104,14 +100,24 @@ export default function SentenceBuilderPage() {
     if (correct) awardXP(XP_REWARDS.EXERCISE_CORRECT, 1).catch(() => {})
   }
 
-  function handleNext() { setCurrentIdx(i => i + 1) }
+  function show(index: number, lv: Level, queue: Sentence[]) {
+    const [ai, ...rest] = queue
+    const own = shuffledSentences.filter(s => s.level === lv)
+    const next = ai ?? own[index % own.length]
+    setAiQueue(rest)
+    setFromAI(ai ?? null)
+    setCurrentIdx(index)
+    load(next)
+  }
+
+  function handleNext() { show(currentIdx + 1, level, aiQueue) }
 
   if (!current) {
     return (
-      <div className="p-4 sm:p-8 max-w-3xl mx-auto text-center py-20">
-        <CheckCircle2 className="w-9 h-9 mx-auto mb-3 text-green-400" strokeWidth={1.5} />
-        <p className="text-white font-semibold mb-2">Все предложения для уровня {level} пройдены!</p>
-        <button onClick={() => setCurrentIdx(0)}
+      <div className="max-w-3xl mx-auto text-center py-20 pb-8">
+        <CheckCircle2 className="w-9 h-9 mx-auto mb-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+        <p className="text-foreground font-semibold mb-2">Все предложения для уровня {level} пройдены!</p>
+        <button onClick={() => show(0, 'A1', [])}
           className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-medium mt-4">
           Начать заново
         </button>
@@ -120,46 +126,46 @@ export default function SentenceBuilderPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-3xl mx-auto pb-8">
+      <div className="flex items-start justify-between gap-3">
         <PageHero className="flex-1" title="Собери предложение" icon={AlignLeft} accent="#7c3aed" motif="grid"
           subtitle="Нажимай на слова в правильном порядке" />
-        <div className="text-right">
-          <p className="text-white font-semibold">{score.correct}/{score.total}</p>
+        <div className="text-right shrink-0 mt-4">
+          <p className="text-foreground font-semibold">{score.correct}/{score.total}</p>
           <p className="text-muted-foreground text-xs">правильно</p>
         </div>
       </div>
 
       <div className="flex gap-2 mb-6">
         {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
-          <button key={l} onClick={() => { setLevel(l); setCurrentIdx(0) }}
+          <button key={l} onClick={() => { setLevel(l); show(0, l, []) }}
             className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all border ${
-              level === l ? 'bg-primary border-primary text-white' : 'bg-white/[0.04] border-white/10 text-muted-foreground hover:text-white'
+              level === l ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>
             {l}
           </button>
         ))}
       </div>
 
-      <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 mb-6">
+      <div className="bg-card border border-border rounded-2xl p-5 mb-6">
         <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">Переведи на английский:</p>
-        <p className="text-white text-xl font-semibold">{current.translation}</p>
+        <p className="text-foreground text-xl font-semibold">{current.translation}</p>
       </div>
 
       <div className={`min-h-[72px] border-2 border-dashed rounded-2xl p-4 mb-4 flex flex-wrap gap-2 items-center transition-colors ${
         checked === null
-          ? 'border-white/10 bg-white/[0.02]'
+          ? 'border-border bg-muted'
           : checked
           ? 'border-green-500/40 bg-green-500/5'
           : 'border-red-500/40 bg-red-500/5'
       }`}>
         {selected.length === 0 && (
-          <p className="text-[#334155] text-sm">Нажимай на слова снизу...</p>
+          <p className="text-muted-foreground text-sm">Нажимай на слова снизу...</p>
         )}
         {selected.map(item => (
           <button key={item.id}
             onClick={() => deselectWord(item)}
-            className="px-4 py-2 bg-primary/20 border border-primary/40 text-white
+            className="px-4 py-2 bg-primary/20 border border-primary/40 text-foreground
               rounded-xl text-sm font-medium hover:bg-primary/30 transition-all active:scale-95">
             {item.word}
           </button>
@@ -171,12 +177,12 @@ export default function SentenceBuilderPage() {
           checked ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'
         }`}>
           {checked ? (
-            <p className="text-green-400 font-semibold inline-flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</p>
+            <p className="text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</p>
           ) : (
             <>
-              <p className="text-red-400 font-semibold mb-1 inline-flex items-center gap-1.5"><X className="w-4 h-4" strokeWidth={2.5} /> Неправильно</p>
+              <p className="text-red-600 dark:text-red-400 font-semibold mb-1 inline-flex items-center gap-1.5"><X className="w-4 h-4" strokeWidth={2.5} /> Неправильно</p>
               <p className="text-muted-foreground text-sm">
-                Правильно: <span className="text-white font-medium">{current.words.join(' ')}</span>
+                Правильно: <span className="text-foreground font-medium">{current.words.join(' ')}</span>
               </p>
             </>
           )}
@@ -187,43 +193,39 @@ export default function SentenceBuilderPage() {
         {available.map(item => (
           <button key={item.id}
             onClick={() => selectWord(item)}
-            className="px-4 py-2 bg-white/[0.06] border border-white/10 text-white
-              rounded-xl text-sm font-medium hover:bg-white/10 hover:border-white/20 transition-all active:scale-95">
+            className="px-4 py-2 bg-secondary border border-border text-foreground
+              rounded-xl text-sm font-medium hover:bg-secondary/70 hover:border-primary/40 transition-all active:scale-95">
             {item.word}
           </button>
         ))}
       </div>
 
-      <div className="mb-4 p-3 bg-[#6366f1]/5 border border-[#6366f1]/20 rounded-xl">
-        <p className="text-xs text-[#818cf8] font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
+      <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-xl">
+        <p className="text-xs text-primary font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
         <div className="flex gap-2">
-          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-white/[0.06] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#475569] outline-none min-h-[44px]"/>
-          <button onClick={() => generateSentences()} disabled={aiLoading}
-            className="px-3 py-2 bg-[#6366f1] hover:bg-[#5558e8] disabled:opacity-50 text-white rounded-lg text-xs font-medium min-h-[44px]">
+          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+          <button aria-label="Составить предложения" onClick={() => void generateSentences()} disabled={aiLoading}
+            className="px-3 py-2 bg-primary hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<Sparkles className="w-3.5 h-3.5"/>}
           </button>
-          {aiQueue.length>0&&<button onClick={()=>{const s=aiQueue[0];setAiQueue(q=>q.slice(1));setAvailable(shuffle(s.words.map((w,id)=>({word:w,id}))));setSelected([]);setChecked(null)}}
-            className="px-3 py-2 bg-white/[0.06] border border-white/10 text-white rounded-lg text-xs min-h-[44px]">
-            ▶ AI ({aiQueue.length})
-          </button>}
         </div>
       </div>
 
       <div className="flex gap-3">
         {checked === null ? (
           <>
-            <button onClick={resetSentence}
-              className="px-5 py-3 bg-white/[0.06] hover:bg-white/10 text-muted-foreground font-medium rounded-xl transition-colors border border-white/10">
+            <button onClick={() => load(current)}
+              className="px-5 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground font-medium rounded-xl transition-colors border border-border">
               ↺ Сброс
             </button>
             <button onClick={handleCheck} disabled={selected.length === 0}
-              className="flex-1 py-3 bg-primary hover:bg-[#5558e8] disabled:opacity-40 text-white font-semibold rounded-xl transition-colors">
+              className="flex-1 py-3 bg-primary hover:opacity-90 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors">
               Проверить
             </button>
           </>
         ) : (
           <button onClick={handleNext}
-            className="flex-1 py-3 bg-primary hover:bg-[#5558e8] text-white font-semibold rounded-xl transition-colors">
+            className="flex-1 py-3 bg-primary hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
             Следующее предложение →
           </button>
         )}

@@ -1,48 +1,29 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Trophy, BookOpen, ChevronRight, CheckCircle } from 'lucide-react'
+import { textTone } from '@/lib/utils'
 import { PageHero } from '@/components/ui/PageHero'
 import { MODULES } from '@/lib/modules-data'
 import type { ModuleMeta } from '@/lib/modules-data'
+import { LEVEL_COLORS, toLevel } from '@/lib/levels'
+import type { CompletedLessons } from '@/lib/lesson-progress'
+import { useLessonProgress } from '@/hooks/useLessonProgress'
+import { count, LESSONS_FORMS } from '@/lib/plural'
 
-const STORAGE_KEY = 'fluenta_lesson_progress'
-const PASS_THRESHOLD = 0.8
-
-function loadCompletedLessons(): Record<string, { score: number }> {
-  if (typeof window === 'undefined') return {}
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    return raw?.completedLessons ?? {}
-  } catch { return {} }
-}
-
-function getModuleProgress(module: ModuleMeta, completed: Record<string, { score: number }>) {
+function getModuleProgress(module: ModuleMeta, completed: CompletedLessons) {
   const total = module.lessons.length
-  const done = module.lessons.filter(l => {
-    const r = completed[l.id]
-    if (!r) return false
-    return r.score / l.quiz.length >= PASS_THRESHOLD
-  }).length
+  const done = module.lessons.filter(l => completed[l.id]).length
   return { done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0 }
 }
 
-const LEVEL_COLORS: Record<string, string> = {
-  A1: '#10b981', A2: '#3b82f6', B1: '#8b5cf6', B2: '#f59e0b', C1: '#ef4444',
-}
-
 export default function ModulesPage() {
-  const [completed, setCompleted] = useState<Record<string, { score: number }>>({})
-
-  useEffect(() => {
-    setCompleted(loadCompletedLessons())
-  }, [])
+  const { completed } = useLessonProgress()
 
   return (
-    <div className="min-h-screen bg-background text-white">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+    <div>
+      <div className="max-w-4xl mx-auto pb-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -51,7 +32,7 @@ export default function ModulesPage() {
         >
           <div className="flex items-center gap-3 mb-2">
             <PageHero className="flex-1" title="Специальные модули" icon={Trophy} accent="#8b5cf6" motif="bars"
-              subtitle="Business English, IELTS/TOEFL, Speaking Club, Grammar" />
+              subtitle="Деловой английский, IELTS и TOEFL, разговорный клуб, грамматика" />
           </div>
         </motion.div>
 
@@ -59,7 +40,6 @@ export default function ModulesPage() {
         <div className="grid gap-4">
           {MODULES.map((module, idx) => {
             const prog = getModuleProgress(module, completed)
-            const isStarted = prog.done > 0
             const isComplete = prog.done === prog.total
 
             return (
@@ -70,18 +50,18 @@ export default function ModulesPage() {
                 transition={{ delay: idx * 0.08 }}
               >
                 <Link href={`/lessons?module=${module.id}`}>
-                  <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 hover:bg-white/[0.07] hover:border-white/20 transition-all group cursor-pointer">
+                  <div className="bg-card border border-border rounded-2xl p-5 hover:bg-secondary/70 hover:border-primary/40 transition-all group cursor-pointer">
                     <div className="flex items-start gap-4">
                       {/* Icon */}
-                      <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-white/10">
-                        <module.icon className="w-6 h-6 text-indigo-300" strokeWidth={1.75} />
+                      <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-border">
+                        <module.icon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-1">
                           <div>
-                            <h2 className="text-lg font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                            <h2 className="text-lg font-semibold text-foreground group-hover:text-indigo-300 transition-colors">
                               {module.title}
                             </h2>
                             <p className="text-muted-foreground text-sm mt-0.5">{module.description}</p>
@@ -91,14 +71,14 @@ export default function ModulesPage() {
 
                         {/* Meta */}
                         <div className="flex items-center gap-3 mt-2 mb-3">
-                          <span className="text-xs text-muted-foreground bg-white/5 px-2 py-0.5 rounded-full">
+                          <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
                             {module.levels}
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            {module.lessonCount} уроков
+                            {count(module.lessons.length, LESSONS_FORMS)}
                           </span>
                           {isComplete && (
-                            <span className="flex items-center gap-1 text-xs text-emerald-400">
+                            <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
                               <CheckCircle className="w-3.5 h-3.5" />
                               Завершён
                             </span>
@@ -107,7 +87,7 @@ export default function ModulesPage() {
 
                         {/* Progress bar */}
                         <div className="flex items-center gap-3">
-                          <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                          <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${prog.pct}%` }}
@@ -116,7 +96,7 @@ export default function ModulesPage() {
                             />
                           </div>
                           <span className="text-xs text-muted-foreground shrink-0 w-16 text-right">
-                            {prog.done}/{prog.total} уроков
+                            {prog.done} из {prog.total}
                           </span>
                         </div>
 
@@ -131,8 +111,8 @@ export default function ModulesPage() {
                                 key={level}
                                 className="text-[10px] font-bold px-1.5 py-0.5 rounded"
                                 style={{
-                                  backgroundColor: `${LEVEL_COLORS[level] ?? '#6366f1'}25`,
-                                  color: LEVEL_COLORS[level] ?? '#6366f1',
+                                  backgroundColor: `${LEVEL_COLORS[toLevel(level)]}25`,
+                                  color: textTone(LEVEL_COLORS[toLevel(level)]),
                                 }}
                               >
                                 {level}
@@ -156,12 +136,12 @@ export default function ModulesPage() {
           className="mt-6"
         >
           <Link href="/lessons">
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 hover:bg-white/[0.06] transition-all flex items-center gap-3 group">
+            <div className="bg-muted border border-border rounded-2xl p-4 hover:bg-secondary/70 transition-all flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center shrink-0">
-                <BookOpen className="w-5 h-5 text-indigo-400" />
+                <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div className="flex-1">
-                <p className="text-white font-medium text-sm group-hover:text-indigo-300 transition-colors">
+                <p className="text-foreground font-medium text-sm group-hover:text-indigo-300 transition-colors">
                   Основной курс
                 </p>
                 <p className="text-muted-foreground text-xs mt-0.5">A1–C1 · Базовые навыки английского</p>

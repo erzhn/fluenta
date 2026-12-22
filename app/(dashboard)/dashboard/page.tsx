@@ -7,101 +7,96 @@ import {
   Flame, Trophy, Star, Loader2, Bot, Target,
 } from "lucide-react";
 import { useAIGenerate } from '@/hooks/useAIGenerate';
-import { supabase } from "@/lib/supabase";
-import { getLevelFromXP } from "@/lib/gamification";
-import { localDate } from "@/lib/date";
+import { useDueWords } from "@/hooks/useDueWords";
+import { useProfile } from "@/components/ProfileProvider";
+import { Spinner } from "@/components/ui/Spinner";
 import { WordOfDay } from "@/components/WordOfDay";
-import type { Profile } from "@/types";
+import { loadActivity } from "@/lib/activity";
+import { postJSON } from "@/lib/api-client";
+import { localDate } from "@/lib/date";
+import { getLevelFromXP } from "@/lib/gamification";
+import { toLevel } from "@/lib/levels";
+import { count, WORDS } from "@/lib/plural";
+import { weekDates } from "@/lib/streak";
 
 const WEEK_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня",
-  "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const TIP_KEY = "fluenta_daily_tip";
+
+interface Tip { tip: string; example?: string }
+
+function readTodaysTip(): Tip | null {
+  try {
+    const cached = JSON.parse(localStorage.getItem(TIP_KEY) ?? "null");
+    return cached?.date === localDate() ? cached.tip : null;
+  } catch {
+    return null;
+  }
+}
+
+function greeting(hour: number): string {
+  if (hour < 5) return "Доброй ночи";
+  if (hour < 12) return "Доброе утро";
+  if (hour < 17) return "Добрый день";
+  return "Добрый вечер";
+}
 
 export default function DashboardPage() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [completedToday, setCompletedToday] = useState(0);
-  const [vocabDue, setVocabDue] = useState(0);
-  const [emailName, setEmailName] = useState('');
+  const { profileLoaded } = useProfile();
+  return profileLoaded ? <Dashboard /> : <Spinner />;
+}
+
+function Dashboard() {
+  const { userId, profile, email } = useProfile();
+  const vocabDue = useDueWords();
+  const level = toLevel(profile?.cefr_level);
   const [todayMinutes, setTodayMinutes] = useState(0);
-  const [activeDays, setActiveDays] = useState<boolean[]>([false, false, false, false, false, false, false]);
-
+  const [activeDays, setActiveDays] = useState<boolean[]>(() => WEEK_LABELS.map(() => false));
   const { generate, loading: tipLoading } = useAIGenerate();
-  const [dailyTip, setDailyTip] = useState<{ tip: string; example: string; emoji: string } | null>(null);
+  const [dailyTip, setDailyTip] = useState<Tip | null>(readTodaysTip);
 
-  async function getTip(silent = false) {
-    const data = await generate<typeof dailyTip>('daily_tip', 'learning English', 'B1', { silent });
-    setDailyTip(data);
+  async function loadTip() {
+    const tip = await generate<Tip>("daily_tip", "learning English", level);
+    if (!tip) return;
+    setDailyTip(tip);
+    localStorage.setItem(TIP_KEY, JSON.stringify({ date: localDate(), tip }));
   }
 
+  // Совет обновляется сам один раз в день, дальше берётся сохранённый.
   useEffect(() => {
-    async function load() {
-      const { data: { session } } = await supabase.auth.getSession();
-      const user = session?.user;
-      if (!user) return;
-      setEmailName(user.email?.split('@')[0] ?? '');
+    if (readTodaysTip()) return;
+    let active = true;
+    postJSON<Tip>("/api/ai/generate", { type: "daily_tip", context: "learning English", level })
+      .then((tip) => {
+        localStorage.setItem(TIP_KEY, JSON.stringify({ date: localDate(), tip }));
+        if (active) setDailyTip(tip);
+      })
+      .catch((error) => console.warn("[dashboard] tip:", error.message));
+    return () => { active = false; };
+  }, [level]);
 
-      // Понедельник текущей недели
-      const now = new Date();
-      const dayIdx = (now.getDay() + 6) % 7; // 0=Пн … 6=Вс
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - dayIdx);
-      monday.setHours(0, 0, 0, 0);
-      const mondayStr = localDate(monday);
-      const weekDates = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
-        return localDate(d);
-      });
-      const todayStr = localDate();
-
-      const [{ data: p }, { count: today }, { count: due }, { data: activity }] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", user.id).single(),
-        supabase.from("lessons_progress").select("*", { count: "exact", head: true })
-          .eq("user_id", user.id).eq("completed", true).gte("completed_at", todayStr),
-        supabase.from("vocabulary").select("*", { count: "exact", head: true })
-          .eq("user_id", user.id).lte("next_review", todayStr),
-        supabase.from("daily_activity").select("date,minutes,xp_earned")
-          .eq("user_id", user.id).gte("date", mondayStr),
-      ]);
-
-      if (p) {
-        setProfile(p);
-      } else {
-        const { data: created } = await supabase.from("profiles").upsert({
-          id: user.id,
-          email: user.email ?? '',
-          xp: 0, streak: 0, current_level: 'A1', target_level: 'C1',
-          daily_goal_minutes: 20, goal_type: 'general',
-        }, { onConflict: 'id' }).select("*").single();
-        if (created) setProfile(created);
-      }
-      setCompletedToday(today ?? 0);
-      setVocabDue(due ?? 0);
-
-      if (activity) {
-        const byDate = new Map<string, { minutes: number; xp_earned: number }>();
-        for (const a of activity) byDate.set(a.date, a);
-        setActiveDays(weekDates.map((d) => {
-          const rec = byDate.get(d);
-          return !!rec && ((rec.minutes ?? 0) > 0 || (rec.xp_earned ?? 0) > 0);
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    const week = weekDates();
+    loadActivity(userId, week[0])
+      .then((byDate) => {
+        if (!active) return;
+        setActiveDays(week.map((date) => {
+          const day = byDate.get(date);
+          return Boolean(day && (day.minutes > 0 || day.xp > 0));
         }));
-        setTodayMinutes(byDate.get(todayStr)?.minutes ?? 0);
-      }
-    }
-    load();
-    getTip(true); // авто-загрузка совета — без тоста об ошибке
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+        setTodayMinutes(byDate.get(localDate())?.minutes ?? 0);
+      })
+      .catch((error) => console.error("[dashboard]", error));
+    return () => { active = false; };
+  }, [userId, profile?.xp]);
 
-  const levelInfo = profile ? getLevelFromXP(profile.xp ?? 0) : null;
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
-  const rawEmail = emailName ? emailName.charAt(0).toUpperCase() + emailName.slice(1) : '';
-  const firstName = profile?.name?.split(" ")[0] || rawEmail;
+  const levelInfo = getLevelFromXP(profile?.xp ?? 0);
+  const firstName = profile?.full_name?.split(" ")[0] || email.split("@")[0];
 
   const now = new Date();
   const todayIdx = (now.getDay() + 6) % 7;
-  const dateLabel = `${WEEK_LABELS[todayIdx]} · ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  const dateLabel = `${WEEK_LABELS[todayIdx]} · ${now.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`;
 
   const goalMinutes = profile?.daily_goal_minutes || 20;
   const ringPct = Math.min(100, Math.round((todayMinutes / goalMinutes) * 100));
@@ -125,10 +120,10 @@ export default function DashboardPage() {
           <div>
             <span className="q-eyebrow">{dateLabel}</span>
             <h1 className="q-display">
-              {firstName ? <>{greeting}, {firstName}!<br /><span>Готов к маленькой победе?</span></>
+              {firstName ? <>{greeting(now.getHours())}, {firstName}!<br /><span>Готов к маленькой победе?</span></>
                          : <>Добро пожаловать<br /><span>в Fluenta.</span></>}
             </h1>
-            <p>У тебя отличный темп. Сегодня достаточно {goalMinutes} минут, чтобы стать увереннее в английском.</p>
+            <p>Сегодня достаточно {goalMinutes} минут, чтобы стать увереннее в английском.</p>
           </div>
           <div className="q-orbit">
             <span className="q-planet"><Sparkles className="w-6 h-6" strokeWidth={2} /></span>
@@ -143,11 +138,11 @@ export default function DashboardPage() {
         <section className="q-focus-grid anim-up delay-1">
           <article className="q-card q-focus">
             <div className="flex items-center justify-between text-xs q-muted">
-              <span className="q-pill"><Sparkles className="w-3 h-3" /> ФОКУС ДНЯ</span>
+              <span className="q-pill"><Sparkles className="w-3 h-3" /> Фокус дня</span>
               <span>~12 мин</span>
             </div>
             <h2 className="q-display">Разговор<br />с Zhan AI</h2>
-            <p>Живая практика с AI-репетитором · {profile?.current_level ?? "A2"}</p>
+            <p>Живая практика с AI-репетитором · {level}</p>
             <div className="flex items-end justify-between mt-7">
               <div className="q-teacher">
                 <span>Z</span>
@@ -192,15 +187,13 @@ export default function DashboardPage() {
             <div className="q-path-icon"><Layers className="w-6 h-6" strokeWidth={1.75} /></div>
             <div className="q-path-info">
               <span className="q-eyebrow">
-                Уровень {levelInfo?.level ?? 0} · {profile?.current_level ?? "A1"}
+                Уровень {levelInfo.level} · {level}
               </span>
-              <h3 className="q-display">{levelInfo?.name ?? "Начало пути"}</h3>
+              <h3 className="q-display">{levelInfo.name}</h3>
               <p className="q-muted text-[13px]">
-                {levelInfo
-                  ? `${levelInfo.current.toLocaleString()} / ${levelInfo.next.toLocaleString()} XP до следующего уровня`
-                  : "Пройди первый урок, чтобы начать"}
+                {`${levelInfo.current.toLocaleString("ru-RU")} / ${levelInfo.next.toLocaleString("ru-RU")} XP до следующего уровня`}
               </p>
-              <div className="q-bar"><i style={{ width: `${levelInfo?.progress ?? 0}%` }} /></div>
+              <div className="q-bar"><i style={{ width: `${levelInfo.progress}%` }} /></div>
             </div>
             <span className="q-play"><Play className="w-4 h-4 fill-current" strokeWidth={0} /></span>
           </article>
@@ -212,7 +205,7 @@ export default function DashboardPage() {
             <span className="q-eyebrow">Быстрая практика</span>
             <h2 className="q-display">Прокачай навык</h2>
           </div>
-          <Link href="/vocabulary" className="q-link">Все навыки <ArrowRight className="w-3.5 h-3.5" /></Link>
+          <Link href="/grammar" className="q-link">Грамматика <ArrowRight className="w-3.5 h-3.5" /></Link>
         </div>
         <section className="q-skill-grid anim-up delay-2">
           <Link href="/pronunciation" className="q-card q-skill q-hoverable mint">
@@ -226,7 +219,7 @@ export default function DashboardPage() {
           <Link href="/vocabulary" className="q-card q-skill q-hoverable lilac">
             <span className="q-skill-icon"><Layers className="w-5 h-5" strokeWidth={1.75} /></span>
             <span className="q-eyebrow">Словарь · SRS</span>
-            <h3 className="q-display">{vocabDue > 0 ? `${vocabDue} слов ждут тебя` : "Словарь на повторение"}</h3>
+            <h3 className="q-display">{vocabDue > 0 ? `На повторение: ${count(vocabDue, WORDS)}` : "Словарь на повторение"}</h3>
             <p>Закрепи слова интервальным повторением</p>
             <span className="q-skill-cta">Повторить <ArrowRight className="w-3.5 h-3.5" /></span>
           </Link>
@@ -243,13 +236,13 @@ export default function DashboardPage() {
             </div>
             <div className="q-badges">
               {badges.map((b) => (
-                <span key={b.cls} className={`q-badge ${b.earned ? b.cls : "locked"}`} title={b.label}>
+                <span key={b.cls} className={`q-badge ${b.earned ? b.cls : "locked"}`} title={b.label} role="img" aria-label={`${b.label}: ${b.earned ? "получено" : "ещё не получено"}`}>
                   {b.earned ? <b.Icon className="w-5 h-5" strokeWidth={1.75} /> : <Target className="w-4 h-4" />}
                 </span>
               ))}
             </div>
             <p className="q-muted text-[11px]" style={{ marginTop: 18 }}>
-              {badgesLeft > 0 ? `Ещё ${badgesLeft} до новой награды` : "Все награды недели собраны! 🎯"}
+              {badgesLeft > 0 ? `Осталось собрать: ${badgesLeft}` : "Первые награды собраны"}
             </p>
           </article>
         </section>
@@ -269,10 +262,10 @@ export default function DashboardPage() {
             <p className="text-sm font-semibold flex items-center gap-2">
               <Bot className="w-4 h-4" style={{ color: "var(--q-lav)" }} strokeWidth={1.75} /> AI совет дня
             </p>
-            <button onClick={() => getTip()} disabled={tipLoading}
+            <button onClick={() => void loadTip()} disabled={tipLoading}
               className="q-btn-primary" style={{ padding: "8px 14px", fontSize: 12 }}>
               {tipLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              {tipLoading ? '...' : 'Обновить'}
+              {tipLoading ? 'Думаю...' : dailyTip ? 'Другой совет' : 'Получить совет'}
             </button>
           </div>
           {dailyTip ? (
@@ -284,7 +277,7 @@ export default function DashboardPage() {
                 </p>
               )}
             </div>
-          ) : <p className="text-sm q-muted">Получи персональный совет по изучению английского.</p>}
+          ) : <p className="text-sm q-muted">Короткий совет под твой уровень.</p>}
         </article>
 
       </div>

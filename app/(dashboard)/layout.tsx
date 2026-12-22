@@ -1,64 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { ToastContainer } from "@/components/ui/Toast";
-import { supabase } from "@/lib/supabase";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
+import { ProfileProvider, useProfile } from "@/components/ProfileProvider";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ProfileProvider>
+      <Shell>{children}</Shell>
+      <ToastContainer />
+    </ProfileProvider>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
+  const { status, profile } = useProfile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Первый урок доступен без входа, остальные разделы — только после него.
+  const guestAllowed = pathname.startsWith("/lessons");
+  const mustSignIn = status === "guest" && !guestAllowed;
 
   useEffect(() => {
-    async function checkAuth() {
-      // getSession() reads from localStorage and auto-refreshes the token —
-      // unlike getUser() which makes a network call and doesn't refresh.
-      const { data: { session } } = await supabase.auth.getSession();
-      const user = session?.user ?? null;
-      if (!user && !pathname.startsWith('/lessons')) {
-        router.replace("/auth/login");
-        return;
-      }
-      if (user) {
-        setUserId(user.id);
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('onboarding_completed')
-          .eq('id', user.id)
-          .single();
-        if (profile && 'onboarding_completed' in profile && !profile.onboarding_completed) {
-          setShowOnboarding(true);
-        }
-      }
-      setAuthChecked(true);
-    }
-    checkAuth();
+    if (mustSignIn) router.replace("/auth/login");
+  }, [mustSignIn, router]);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") router.replace("/auth/login");
-    });
-    return () => subscription.unsubscribe();
-  }, [router]);
-
-  // Close mobile drawer when route changes
-  useEffect(() => {
-    setMobileDrawerOpen(false);
-  }, [pathname]);
-
-  if (!authChecked) {
+  if (status === "loading" || mustSignIn) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
+      <div className="flex h-dvh items-center justify-center bg-background">
+        <div role="status" className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white font-bold text-xl animate-pulse">
             F
           </div>
@@ -69,22 +47,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden relative">
+    <div className="flex h-dvh bg-background overflow-hidden relative">
       <div className="app-aurora" aria-hidden>
         <span className="a1" /><span className="a2" /><span className="a3" />
       </div>
-      {showOnboarding && userId && (
-        <OnboardingWizard userId={userId} onComplete={() => setShowOnboarding(false)} />
-      )}
-      <Sidebar
-        mobileOpen={mobileDrawerOpen}
-        onMobileClose={() => setMobileDrawerOpen(false)}
-      />
+      {profile && !profile.onboarding_completed && <OnboardingWizard />}
+      <Sidebar mobileOpen={drawerOpen} onMobileClose={() => setDrawerOpen(false)} />
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative z-10">
-        <TopBar onMenuClick={() => setMobileDrawerOpen(true)} />
+        <TopBar onMenuClick={() => setDrawerOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto pb-20 md:pb-0 p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-24 md:pb-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
@@ -100,7 +73,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
         <MobileNav />
       </div>
-      <ToastContainer />
     </div>
   );
 }
