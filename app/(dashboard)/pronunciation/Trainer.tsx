@@ -181,7 +181,7 @@ function LevelTabs({ value, onChange }: { value: Level; onChange: (l: Level) => 
       {LEVELS.map((l) => (
         <button key={l} onClick={() => onChange(l)}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-            value === l ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground bg-muted'
+            value === l ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground bg-muted'
           }`}>{l}
         </button>
       ))}
@@ -678,7 +678,7 @@ function TongueTwistersTab() {
         {(['slow','normal','fast'] as const).map((s) => (
           <button key={s} onClick={() => setSpeed(s)}
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all border ${
-              speed === s ? 'bg-primary border-primary text-white' : 'bg-muted border-border text-muted-foreground hover:text-foreground'
+              speed === s ? 'bg-primary-solid border-primary-solid text-white' : 'bg-muted border-border text-muted-foreground hover:text-foreground'
             }`}>
             <span className="inline-flex items-center gap-1.5">
               {s === 'slow' ? <><Turtle className="w-4 h-4" strokeWidth={1.75} /> Медленно</> : s === 'normal' ? <><Footprints className="w-4 h-4" strokeWidth={1.75} /> Нормально</> : <><Rabbit className="w-4 h-4" strokeWidth={1.75} /> Быстро</>}
@@ -791,7 +791,7 @@ export function Trainer() {
             <button key={m.id} onClick={() => setMode(m.id)}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border ${
                 mode === m.id
-                  ? 'bg-primary border-primary text-white shadow-lg shadow-indigo-500/20'
+                  ? 'bg-primary-solid border-primary-solid text-white shadow-lg shadow-indigo-500/20'
                   : 'bg-muted border-border text-muted-foreground hover:text-foreground hover:border-primary/40'
               }`}>
               <span className="inline-flex items-center gap-1.5"><m.icon className="w-4 h-4" strokeWidth={1.75} /> {m.label}</span>

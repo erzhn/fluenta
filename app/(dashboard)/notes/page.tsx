@@ -59,7 +59,7 @@ function Notes() {
             Открой любой урок и нажми на иконку <StickyNote className="w-3.5 h-3.5 inline" strokeWidth={1.75} /> вверху
           </p>
           <Link href="/lessons"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition-opacity">
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-solid text-white text-sm font-semibold hover:opacity-90 transition-opacity">
             Перейти к урокам
           </Link>
         </div>

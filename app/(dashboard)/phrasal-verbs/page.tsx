@@ -86,7 +86,7 @@ export default function PhrasalVerbsPage() {
             onClick={() => setActiveCategory('all')}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
               activeCategory === 'all'
-                ? 'bg-primary border-primary text-white'
+                ? 'bg-primary-solid border-primary-solid text-white'
                 : 'bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
             }`}
           >
@@ -98,7 +98,7 @@ export default function PhrasalVerbsPage() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border flex items-center gap-1.5 ${
                 activeCategory === cat.id
-                  ? 'bg-primary border-primary text-white'
+                  ? 'bg-primary-solid border-primary-solid text-white'
                   : 'bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
               }`}
             >
@@ -134,7 +134,7 @@ export default function PhrasalVerbsPage() {
           <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="work, travel, relationships..."
             className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button onClick={generateVerbs} disabled={aiLoading}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}AI
           </button>
         </div>

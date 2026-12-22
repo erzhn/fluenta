@@ -185,7 +185,7 @@ export default function DictationPage() {
 
         <div className="flex gap-3">
           <button onClick={handleRestart}
-            className="flex-1 py-3 bg-primary hover:opacity-90 text-white font-medium rounded-xl transition-colors">
+            className="flex-1 py-3 bg-primary-solid hover:opacity-90 text-white font-medium rounded-xl transition-colors">
             Попробовать снова
           </button>
           <button onClick={() => {
@@ -214,7 +214,7 @@ export default function DictationPage() {
             <button key={l} onClick={() => { setLevel(l); setUsingAI(false); setAiWordList([]) }}
               className={`py-3 rounded-xl font-semibold transition-all border ${
                 level === l
-                  ? 'bg-primary border-primary text-white'
+                  ? 'bg-primary-solid border-primary-solid text-white'
                   : 'bg-card border-border text-muted-foreground hover:text-foreground'
               }`}>
               {l}
@@ -250,7 +250,7 @@ export default function DictationPage() {
           )}
           <div className="flex gap-2">
             <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="science, business..." className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
-            <button aria-label="Подобрать слова" onClick={() => void generateWords()} disabled={aiLoading} className="px-3 py-2 bg-primary hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs min-h-[44px]">
+            <button aria-label="Подобрать слова" onClick={() => void generateWords()} disabled={aiLoading} className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs min-h-[44px]">
               {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Sparkles className="w-3.5 h-3.5"/>}
             </button>
             {usingAI && <button onClick={() => {setUsingAI(false); setAiWordList([])}} aria-label="Вернуть обычный список" className="px-2 py-2 text-muted-foreground min-h-[44px]"><X className="w-4 h-4" /></button>}
@@ -258,7 +258,7 @@ export default function DictationPage() {
         </div>
 
         <button onClick={handleStart}
-          className="btn-glow w-full py-4 bg-primary hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
+          className="btn-glow w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
           Начать диктант ({count(sessionWords.length, WORDS)})
         </button>
       </div>
@@ -280,7 +280,7 @@ export default function DictationPage() {
       <div className="bg-card border border-border rounded-2xl p-8 mb-6 text-center">
         <div className="flex gap-3 justify-center mb-8">
           <button onClick={handlePlay} disabled={isPlaying}
-            className="flex items-center gap-2 px-6 py-3 bg-primary hover:opacity-90 disabled:opacity-50 text-white font-medium rounded-xl transition-all">
+            className="flex items-center gap-2 px-6 py-3 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-medium rounded-xl transition-all">
             {isPlaying ? (
               <span className="flex gap-1">
                 <span className="w-1 h-4 bg-white rounded animate-bounce" style={{animationDelay:'0ms'}}/>
@@ -332,7 +332,7 @@ export default function DictationPage() {
 
       {!showAnswer ? (
         <button onClick={handleCheck} disabled={!userInput.trim()}
-          className="w-full py-4 bg-primary hover:opacity-90 disabled:opacity-40 text-white font-semibold rounded-2xl transition-colors">
+          className="w-full py-4 bg-primary-solid hover:opacity-90 disabled:opacity-40 text-white font-semibold rounded-2xl transition-colors">
           Проверить
         </button>
       ) : (

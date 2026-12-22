@@ -83,7 +83,7 @@ function SessionComplete({
       <div className="flex flex-col gap-3 w-full max-w-xs">
         <button
           onClick={onExit}
-          className="py-3 rounded-xl bg-primary text-white text-sm font-bold"
+          className="py-3 rounded-xl bg-primary-solid text-white text-sm font-bold"
         >
           К моим словам
         </button>

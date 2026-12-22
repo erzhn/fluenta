@@ -44,7 +44,7 @@ export default function SpeakingExercise({ prompt, sampleAnswer, onComplete }: P
       <div className="flex gap-3 flex-wrap">
         {phase === 'ready' && (
           <button onClick={startListening}
-            className="flex items-center gap-2 px-5 py-3 bg-primary hover:opacity-90 text-white rounded-xl font-semibold transition-all disabled:opacity-40">
+            className="flex items-center gap-2 px-5 py-3 bg-primary-solid hover:opacity-90 text-white rounded-xl font-semibold transition-all disabled:opacity-40">
             <Mic className="w-4 h-4" /> Начать говорить
           </button>
         )}

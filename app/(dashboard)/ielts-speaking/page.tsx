@@ -473,7 +473,7 @@ function PrepCountdown({ onDone }: { onDone: () => void }) {
       <div className="w-full bg-secondary rounded-full h-1.5">
         <div className="bg-primary h-1.5 rounded-full transition-all" style={{ width: `${(left / PREP_SECONDS) * 100}%` }} />
       </div>
-      <button onClick={onDone} className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">Начать раньше</button>
+      <button onClick={onDone} className="px-5 py-2.5 rounded-xl bg-primary-solid text-white text-sm font-semibold">Начать раньше</button>
     </div>
   )
 }

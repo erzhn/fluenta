@@ -22,7 +22,7 @@ function Tabs({ tabs }: { tabs: Tab[] }) {
               scroll={false}
               aria-current={tab === current ? 'page' : undefined}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                tab === current ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'
+                tab === current ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab.label}

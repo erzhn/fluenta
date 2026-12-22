@@ -112,7 +112,7 @@ export default function WordFormationPage() {
                       className="w-full bg-secondary border border-border rounded-xl px-4 py-3
                         text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 mb-3" />
                     <button onClick={checkAnswer} disabled={!answer.trim()}
-                      className="w-full py-3 bg-primary hover:opacity-90 disabled:opacity-40 text-white font-medium rounded-xl transition-colors">
+                      className="w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-40 text-white font-medium rounded-xl transition-colors">
                       Проверить
                     </button>
                   </>

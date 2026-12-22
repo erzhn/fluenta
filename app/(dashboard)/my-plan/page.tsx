@@ -69,7 +69,7 @@ function Planner() {
             {LEVELS.map(l => (
               <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
                 className={`px-3 py-2 rounded-xl text-sm font-medium transition-all border ${
-                  level === l ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+                  level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
                 }`}>{l}</button>
             ))}
           </div>
@@ -91,7 +91,7 @@ function Planner() {
             className="w-full accent-[#6366f1]" />
         </div>
         <button onClick={generatePlan} disabled={loading}
-          className="w-full py-3 bg-primary hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors">
+          className="w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors">
           <span className="inline-flex items-center justify-center gap-2">{loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Создаю план...</> : <><Sparkles className="w-4 h-4" strokeWidth={1.75} /> Создать план с AI</>}</span>
         </button>
       </div>

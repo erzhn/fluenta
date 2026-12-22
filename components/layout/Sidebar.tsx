@@ -30,7 +30,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
       {/* Logo */}
       <div className="px-5 py-5 shrink-0">
         <Link href="/dashboard" onClick={onItemClick} className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[10px] bg-primary flex items-center justify-center text-white font-bold text-[15px]">
+          <div className="w-8 h-8 rounded-[10px] bg-primary-solid flex items-center justify-center text-white font-bold text-[15px]">
             F
           </div>
           <span className="text-[16px] font-bold tracking-tight text-foreground">Fluenta</span>
@@ -42,7 +42,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
         <div className="px-4 pb-4 shrink-0">
           <div className="rounded-xl p-3.5" style={{ background: "var(--lavender)" }}>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white text-sm font-bold shrink-0">
+              <div className="w-9 h-9 rounded-full bg-primary-solid flex items-center justify-center text-white text-sm font-bold shrink-0">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">

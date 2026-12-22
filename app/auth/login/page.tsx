@@ -68,7 +68,7 @@ function LoginForm() {
   return (
     <main className="min-h-dvh bg-background flex items-center justify-center p-4">
       <div className="card-clean w-full max-w-sm p-6 sm:p-8">
-        <div className="w-11 h-11 rounded-[12px] bg-primary flex items-center justify-center text-white font-bold text-xl mx-auto mb-6">
+        <div className="w-11 h-11 rounded-[12px] bg-primary-solid flex items-center justify-center text-white font-bold text-xl mx-auto mb-6">
           F
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground text-center mb-1">Войти в Fluenta</h1>

@@ -61,7 +61,7 @@ export function Practice() {
   }
 
   const chip = (active: boolean) => `px-3 py-2 rounded-xl text-sm font-medium transition-colors border disabled:opacity-50 ${
-    active ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+    active ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
   }`
 
   return (
@@ -94,7 +94,7 @@ export function Practice() {
 
       {!exercise && (
         <button onClick={() => void load()} disabled={loading}
-          className="w-full py-4 rounded-2xl bg-primary text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity">
+          className="w-full py-4 rounded-2xl bg-primary-solid text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity">
           {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : error ? <RotateCcw className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
           {loading ? 'Составляю упражнение...' : error ? 'Попробовать снова' : 'Начать упражнение'}
         </button>

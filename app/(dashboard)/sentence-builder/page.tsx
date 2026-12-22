@@ -120,7 +120,7 @@ export default function SentenceBuilderPage() {
         <CheckCircle2 className="w-9 h-9 mx-auto mb-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
         <p className="text-foreground font-semibold mb-2">Все предложения для уровня {level} пройдены!</p>
         <button onClick={() => show(0, 'A1', [])}
-          className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-medium mt-4">
+          className="px-5 py-2.5 bg-primary-solid text-white rounded-xl text-sm font-medium mt-4">
           Начать заново
         </button>
       </div>
@@ -142,7 +142,7 @@ export default function SentenceBuilderPage() {
         {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
           <button key={l} onClick={() => { setLevel(l); show(0, l, []) }}
             className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all border ${
-              level === l ? 'bg-primary border-primary text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+              level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}>
             {l}
           </button>
@@ -210,7 +210,7 @@ export default function SentenceBuilderPage() {
           </button>
         ) : (
           <button key="next" onClick={handleNext} autoFocus
-            className="w-full py-3 bg-primary hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
+            className="w-full py-3 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
             Следующее предложение →
           </button>
         )}
@@ -221,7 +221,7 @@ export default function SentenceBuilderPage() {
         <div className="flex gap-2">
           <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button aria-label="Составить предложения" onClick={() => void generateSentences()} disabled={aiLoading}
-            className="px-3 py-2 bg-primary hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs font-medium min-h-[44px]">
+            className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<Sparkles className="w-3.5 h-3.5"/>}
           </button>
         </div>

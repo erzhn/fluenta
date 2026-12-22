@@ -60,7 +60,7 @@ export function AddWordModal({ onClose, onAdded }: { onClose: () => void; onAdde
           <button type="button" onClick={onClose}
             className="flex-1 py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground transition-colors">Отмена</button>
           <button type="submit" disabled={saving || !word.trim() || !translation.trim()}
-            className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold disabled:opacity-50">
+            className="flex-1 py-3 rounded-xl bg-primary-solid text-white font-semibold disabled:opacity-50">
             {saving ? 'Сохраняем...' : 'Добавить'}
           </button>
         </div>

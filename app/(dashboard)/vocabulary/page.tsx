@@ -71,7 +71,7 @@ const MODES = [
 type Mode = (typeof MODES)[number]['id']
 
 const CARD = 'bg-card border border-border rounded-2xl'
-const PRIMARY = 'px-6 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition-opacity'
+const PRIMARY = 'px-6 py-3 rounded-xl bg-primary-solid text-white text-sm font-semibold hover:opacity-90 transition-opacity'
 
 function shuffle<T>(items: readonly T[]): T[] {
   const a = [...items]
@@ -160,7 +160,7 @@ function Vocabulary({ words, reload }: { words: SavedWord[]; reload: () => Promi
           </button>
         ))}
         <button onClick={() => setAdding(true)}
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm bg-primary text-white hover:opacity-90 transition-opacity">
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm bg-primary-solid text-white hover:opacity-90 transition-opacity">
           <Plus className="w-4 h-4" />Слово
         </button>
       </div>

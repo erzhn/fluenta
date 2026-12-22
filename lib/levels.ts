@@ -17,6 +17,15 @@ export const LEVEL_COLORS: Record<Level, string> = {
   C1: '#ef4444',
 }
 
+/** Те же цвета, но темнее: фон кнопок с белым текстом. */
+export const LEVEL_FILLS: Record<Level, string> = {
+  A1: '#047857',
+  A2: '#2563eb',
+  B1: '#7c3aed',
+  B2: '#b45309',
+  C1: '#dc2626',
+}
+
 /** В базе допустим ещё и C2, но уроков для него нет, поэтому показываем C1. */
 export function toLevel(value: string | null | undefined): Level {
   if (value === 'C2') return 'C1'

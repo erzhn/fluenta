@@ -46,6 +46,7 @@
   --color-secondary:            var(--secondary);
   --color-primary-foreground:   var(--primary-foreground);
   --color-primary:              var(--primary);
+  --color-primary-solid:        var(--primary-solid);
   --color-popover-foreground:   var(--popover-foreground);
   --color-popover:              var(--popover);
   --color-card-foreground:      var(--card-foreground);
@@ -71,6 +72,7 @@
   --popover:                #FFFFFF;
   --popover-foreground:     #0A0A0F;
   --primary:                #6366F1;
+  --primary-solid:          #6366F1; /* фон под белый текст */
   --primary-foreground:     #FFFFFF;
   --secondary:              #F4F4F9;
   --secondary-foreground:   #0A0A0F;
@@ -114,6 +116,7 @@
   --popover:                #18182A;
   --popover-foreground:     #F0F0F8;
   --primary:                #818CF8;
+  --primary-solid:          #5558E8; /* фон под белый текст */
   --primary-foreground:     #0F0F1A;
   --secondary:              #1E1E32;
   --secondary-foreground:   #F0F0F8;
@@ -205,7 +208,7 @@
   .btn-violet {
     @apply inline-flex items-center justify-center gap-2 font-semibold transition-all
            rounded-full px-5 py-2.5 text-sm cursor-pointer select-none text-white;
-    background: var(--primary);
+    background: var(--primary-solid);
     box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 32%, transparent);
   }
   .btn-violet:hover {

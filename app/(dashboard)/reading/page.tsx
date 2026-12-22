@@ -160,7 +160,7 @@ export default function ReadingPage() {
         {READING_TOPICS.map(t => (
           <button key={t} onClick={() => setSelectedTopic(t)}
             className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-              selectedTopic === t ? 'bg-primary text-white border-primary' : 'border-border text-muted-foreground hover:border-primary/40'
+              selectedTopic === t ? 'bg-primary-solid text-white border-primary-solid' : 'border-border text-muted-foreground hover:border-primary/40'
             }`}>{t}</button>
         ))}
       </div>

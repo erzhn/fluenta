@@ -10,7 +10,7 @@ import {
 import { textTone } from '@/lib/utils'
 import { NEXT_AFTER_CORRECT, sameAnswer } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
-import { LEVEL_COLORS } from '@/lib/levels'
+import { LEVEL_COLORS, LEVEL_FILLS } from '@/lib/levels'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { triggerConfetti } from '@/components/ui/Confetti'
@@ -34,7 +34,6 @@ function useDelay() {
 
 // ─── Шаг 1: теория ──────────────────────────────────────────
 function TheoryStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
-  const c = LEVEL_COLORS[lesson.level]
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto pb-4">
@@ -47,7 +46,7 @@ function TheoryStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) 
       <button
         onClick={onNext}
         className="btn-glow mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-[0.98]"
-        style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}
+        style={{ background: LEVEL_FILLS[lesson.level] }}
       >
         Далее — Примеры →
       </button>
@@ -164,7 +163,7 @@ function ExamplesStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }
         {allSeen && (
           <button onClick={onNext}
             className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
+            style={{ background: LEVEL_FILLS[lesson.level] }}>
             К упражнениям →
           </button>
         )}
@@ -338,14 +337,14 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
         {!answered && ex.type === 'fill_blank' && (
           <button onClick={checkInput} disabled={!input.trim()}
             className="w-full py-3.5 rounded-2xl text-white font-bold text-sm disabled:opacity-40 transition-all hover:opacity-90"
-            style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
+            style={{ background: LEVEL_FILLS[lesson.level] }}>
             Проверить
           </button>
         )}
         {answered && (
           <button onClick={next} autoFocus
             className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
+            style={{ background: LEVEL_FILLS[lesson.level] }}>
             {!isLast ? 'Следующее упражнение →' : 'К тесту →'}
           </button>
         )}
@@ -407,7 +406,7 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         )}
         {pass && (
           <button onClick={onBack}
-            className="px-6 py-3 rounded-2xl bg-primary text-white text-sm font-bold hover:opacity-90 transition-opacity">
+            className="px-6 py-3 rounded-2xl bg-primary-solid text-white text-sm font-bold hover:opacity-90 transition-opacity">
             К списку уроков
           </button>
         )}
@@ -453,7 +452,7 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
           <p role="status" className="sr-only">{picked === q.answer ? 'Правильно' : `Неправильно. Правильный ответ: ${q.answer}`}</p>
           <button onClick={next} autoFocus
             className="mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: `linear-gradient(135deg, ${c}, ${c}99)` }}>
+            style={{ background: LEVEL_FILLS[lesson.level] }}>
             {isLast ? 'Посмотреть результат' : 'Следующий вопрос →'}
           </button>
         </>
