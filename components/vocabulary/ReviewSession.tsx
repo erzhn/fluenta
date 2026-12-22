@@ -2,17 +2,18 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RotateCcw, Home, Plus, Frown, Meh, Smile, Zap, PartyPopper, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Home, Frown, Meh, Smile, Zap, PartyPopper, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { FlashCard } from "./FlashCard";
-import { ratingToWordUpdate } from "@/lib/srs";
-import { supabase } from "@/lib/supabase";
+import { toast } from "@/components/ui/Toast";
+import { reviewWord } from "@/lib/user-words";
+import { XP_REWARDS } from "@/lib/xp";
 import type { VocabWord } from "@/types";
 import type { Rating } from "@/lib/srs";
 
 interface ReviewSessionProps {
   words: VocabWord[];
-  onComplete: (results: { correct: number; xp: number }) => void;
+  onComplete: () => void;
   onExit: () => void;
 }
 
@@ -25,11 +26,11 @@ const RATINGS: { rating: Rating; icon: LucideIcon; label: string; color: string;
 
 // ─── Session Complete ─────────────────────────────────────────────────────────
 function SessionComplete({
-  total, correct, xp, ratingCounts, onRetry, onExit,
+  total, ratingCounts, onExit,
 }: {
-  total: number; correct: number; xp: number;
+  total: number;
   ratingCounts: Record<Rating, number>;
-  onRetry: () => void; onExit: () => void;
+  onExit: () => void;
 }) {
   return (
     <motion.div
@@ -43,18 +44,18 @@ function SessionComplete({
         transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
         className="mb-4 w-20 h-20 rounded-3xl flex items-center justify-center bg-gradient-to-br from-[#6366F1]/20 to-[#8B5CF6]/20 border border-primary/30"
       >
-        <PartyPopper className="w-10 h-10 text-[#a5b4fc]" strokeWidth={1.5} />
+        <PartyPopper className="w-10 h-10 text-primary" strokeWidth={1.5} />
       </motion.div>
 
-      <h2 className="text-2xl font-extrabold text-white mb-1">Отличная работа!</h2>
+      <h2 className="text-2xl font-extrabold text-foreground mb-1">Отличная работа!</h2>
       <p className="text-muted-foreground text-sm mb-6">Сессия повторения завершена</p>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 w-full max-w-xs mb-6">
         {[
           { label: "Всего", value: total, color: "#6366F1" },
-          { label: "Хорошо знал", value: correct, color: "#10B981" },
-          { label: "XP заработано", value: `+${xp}`, color: "#F59E0B" },
+          { label: "Хорошо знал", value: ratingCounts[3] + ratingCounts[4], color: "#10B981" },
+          { label: "XP", value: `+${XP_REWARDS.FLASHCARD_SESSION}`, color: "#F59E0B" },
         ].map((s) => (
           <div key={s.label} className="bg-card border border-border rounded-xl p-3">
             <div className="text-xl font-extrabold" style={{ color: s.color }}>{s.value}</div>
@@ -73,7 +74,7 @@ function SessionComplete({
             >
               {ratingCounts[r.rating] || 0}
             </div>
-            <r.icon className="w-3 h-3 text-[#334155]" strokeWidth={2} />
+            <r.icon className="w-3 h-3 text-muted-foreground" strokeWidth={2} />
           </div>
         ))}
       </div>
@@ -81,23 +82,14 @@ function SessionComplete({
       {/* Buttons */}
       <div className="flex flex-col gap-3 w-full max-w-xs">
         <button
-          onClick={onRetry}
-          className="flex items-center justify-center gap-2 py-3 rounded-xl bg-card border border-border text-white text-sm font-semibold hover:border-[#475569] transition-all"
+          onClick={onExit}
+          className="py-3 rounded-xl bg-primary text-white text-sm font-bold"
         >
-          <RotateCcw className="w-4 h-4" />
-          Ещё раз
+          К моим словам
         </button>
         <Link
-          href="/vocabulary"
-          onClick={onExit}
-          className="flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-sm font-bold"
-        >
-          Добавить слова
-          <Plus className="w-4 h-4" />
-        </Link>
-        <Link
           href="/dashboard"
-          className="flex items-center justify-center gap-2 py-2 text-muted-foreground text-sm hover:text-white transition-colors"
+          className="flex items-center justify-center gap-2 py-2 text-muted-foreground text-sm hover:text-foreground transition-colors"
         >
           <Home className="w-4 h-4" />
           На главную
@@ -113,8 +105,6 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
   const [flipped, setFlipped] = useState(false);
   const [ratingCounts, setRatingCounts] = useState<Record<Rating, number>>({ 1: 0, 2: 0, 3: 0, 4: 0 });
   const [done, setDone] = useState(false);
-  const [correct, setCorrect] = useState(0);
-  const [xp, setXp] = useState(0);
   const [saving, setSaving] = useState(false);
 
   const currentWord = words[currentIndex];
@@ -124,35 +114,33 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
     if (!flipped || saving) return;
     setSaving(true);
 
-    const update = ratingToWordUpdate(currentWord, rating);
-    // Save to Supabase (non-fatal)
     try {
-      await supabase.from("vocabulary").update(update).eq("id", currentWord.id);
-    } catch { /* ignore */ }
-
-    const gained = rating >= 3 ? (rating === 4 ? 10 : 5) : 0;
-    const isCorrect = rating >= 3;
+      await reviewWord(currentWord, rating);
+    } catch (error) {
+      console.error("[review]", error);
+      toast("Оценка не сохранилась. Проверь интернет и нажми ещё раз.", "error");
+      setSaving(false);
+      return;
+    }
 
     setRatingCounts((prev) => ({ ...prev, [rating]: prev[rating] + 1 }));
-    if (isCorrect) setCorrect((c) => c + 1);
-    setXp((x) => x + gained);
-
     if (isLast) {
       setDone(true);
-      onComplete({ correct: correct + (isCorrect ? 1 : 0), xp: xp + gained });
+      onComplete();
     } else {
       setCurrentIndex((i) => i + 1);
       setFlipped(false);
     }
     setSaving(false);
-  }, [flipped, saving, currentWord, isLast, correct, xp, onComplete]);
+  }, [flipped, saving, currentWord, isLast, onComplete]);
 
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === " " || e.key === "Enter") {
+      // На кнопках пробел и Enter должны нажимать саму кнопку.
+      if ((e.key === " " || e.key === "Enter") && !(e.target as HTMLElement).closest("button, a, [role=button]")) {
         e.preventDefault();
-        if (!flipped) setFlipped(true);
+        setFlipped(true);
       }
       if (flipped && ["1","2","3","4"].includes(e.key)) {
         handleRating(parseInt(e.key) as Rating);
@@ -166,10 +154,7 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
     return (
       <SessionComplete
         total={words.length}
-        correct={correct}
-        xp={xp}
         ratingCounts={ratingCounts}
-        onRetry={() => { setCurrentIndex(0); setFlipped(false); setRatingCounts({ 1:0,2:0,3:0,4:0 }); setDone(false); setCorrect(0); setXp(0); }}
         onExit={onExit}
       />
     );
@@ -183,7 +168,7 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
       <div className="flex items-center gap-3 mb-5">
         <button
           onClick={onExit}
-          className="flex items-center gap-1.5 text-muted-foreground hover:text-white transition-colors text-sm"
+          className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors text-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           Выйти
@@ -223,7 +208,7 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
               exit={{ opacity: 0, y: 8 }}
             >
               <p className="text-center text-muted-foreground text-xs mb-3">
-                Как хорошо ты знал это слово? <span className="text-[#334155]">(клавиши 1–4)</span>
+                Как хорошо ты знал это слово? <span className="text-muted-foreground">(клавиши 1–4)</span>
               </p>
               <div className="grid grid-cols-4 gap-2">
                 {RATINGS.map((r) => (
@@ -255,11 +240,11 @@ export function ReviewSession({ words, onComplete, onExit }: ReviewSessionProps)
             >
               <button
                 onClick={() => setFlipped(true)}
-                className="px-8 py-3 rounded-xl bg-card border border-border hover:border-primary/50 text-white text-sm font-semibold transition-all hover:scale-[1.02]"
+                className="px-8 py-3 rounded-xl bg-card border border-border hover:border-primary/50 text-foreground text-sm font-semibold transition-all hover:scale-[1.02]"
               >
                 Показать перевод ↓
               </button>
-              <p className="text-[#334155] text-xs mt-2">или нажми Пробел</p>
+              <p className="text-muted-foreground text-xs mt-2">или нажми Пробел</p>
             </motion.div>
           )}
         </AnimatePresence>

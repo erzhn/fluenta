@@ -1,5 +1,6 @@
 'use client'
 
+import { textTone } from '@/lib/utils'
 import { useState } from 'react'
 import { Check, PenLine, AlertTriangle, BookOpen, ChevronUp, ChevronDown } from 'lucide-react'
 
@@ -11,7 +12,7 @@ interface WritingError {
   severity: 'minor' | 'major'
 }
 
-interface FeedbackData {
+export interface FeedbackData {
   overallScore: number
   correctedText: string
   summary: string
@@ -43,7 +44,7 @@ function renderHighlightedText(
     <p className="text-foreground/80 leading-relaxed">
       {parts.map((part, i) => part.error ? (
         <span key={i} className="group relative inline">
-          <span className={`border-b-2 cursor-help ${part.error.severity === 'major' ? 'border-red-400 text-red-300' : 'border-yellow-400 text-yellow-300'}`}>
+          <span className={`border-b-2 cursor-help ${part.error.severity === 'major' ? 'border-red-400 text-red-600 dark:text-red-400' : 'border-yellow-400 text-amber-600 dark:text-amber-400'}`}>
             {part.text}
           </span>
           <span className="absolute bottom-full left-0 mb-1 hidden group-hover:block z-10 w-64 bg-card border border-border rounded-xl p-3 text-xs shadow-xl">
@@ -64,23 +65,23 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
   return (
     <div className="space-y-4">
       {/* Оценка */}
-      <div className="flex items-center gap-4 p-4 bg-white/[0.04] border border-white/10 rounded-2xl">
+      <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-2xl">
         <div className="text-4xl font-bold"
-          style={{ color: data.overallScore >= 80 ? '#10b981' : data.overallScore >= 60 ? '#f59e0b' : '#ef4444' }}>
+          style={{ color: textTone(data.overallScore >= 80 ? '#10b981' : data.overallScore >= 60 ? '#f59e0b' : '#ef4444') }}>
           {data.overallScore}
         </div>
         <div>
-          <p className="text-white font-semibold">из 100</p>
+          <p className="text-foreground font-semibold">из 100</p>
           <p className="text-muted-foreground text-sm">{data.summary}</p>
         </div>
       </div>
 
       {/* Ошибки в тексте — inline highlighting */}
       {originalText && data.errors?.length > 0 && (
-        <div className="bg-white/[0.04] border border-white/10 rounded-2xl overflow-hidden">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden">
           <button
             onClick={() => setShowHighlight(v => !v)}
-            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-white hover:bg-white/[0.04] transition-colors"
+            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-foreground hover:bg-secondary/70 transition-colors"
           >
             <span className="inline-flex items-center gap-1.5"><PenLine className="w-4 h-4" strokeWidth={1.75} /> Разбор ошибок в тексте</span>
             <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">{showHighlight ? <><ChevronUp className="w-3.5 h-3.5" /> Свернуть</> : <><ChevronDown className="w-3.5 h-3.5" /> Развернуть</>}</span>
@@ -89,8 +90,8 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
             <div className="px-4 pb-4 text-sm leading-loose">
               {renderHighlightedText(originalText, data.errors)}
               <p className="text-muted-foreground text-xs mt-2">
-                <span className="border-b-2 border-red-400 text-red-300">красное</span> — серьёзная ошибка &nbsp;
-                <span className="border-b-2 border-yellow-400 text-yellow-300">жёлтое</span> — незначительная · наведи мышь для пояснения
+                <span className="border-b-2 border-red-400 text-red-600 dark:text-red-400">красное</span> — серьёзная ошибка &nbsp;
+                <span className="border-b-2 border-yellow-400 text-amber-600 dark:text-amber-400">жёлтое</span> — незначительная · наведи мышь для пояснения
               </p>
             </div>
           )}
@@ -100,7 +101,7 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
       {/* Паттерны ошибок */}
       {data.patterns?.length > 0 && (
         <div className="p-4 bg-red-500/5 border border-red-500/20 rounded-2xl">
-          <p className="text-red-400 font-semibold text-sm mb-2 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" strokeWidth={2} /> Частые ошибки</p>
+          <p className="text-red-600 dark:text-red-400 font-semibold text-sm mb-2 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" strokeWidth={2} /> Частые ошибки</p>
           {data.patterns.map((p, i) => <p key={i} className="text-muted-foreground text-sm">· {p}</p>)}
         </div>
       )}
@@ -108,7 +109,7 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
       {/* Что хорошо */}
       {data.positives?.length > 0 && (
         <div className="p-4 bg-green-500/5 border border-green-500/20 rounded-2xl">
-          <p className="text-green-400 font-semibold text-sm mb-2 flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Что хорошо</p>
+          <p className="text-emerald-600 dark:text-emerald-400 font-semibold text-sm mb-2 flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Что хорошо</p>
           {data.positives.map((p, i) => <p key={i} className="text-muted-foreground text-sm">· {p}</p>)}
         </div>
       )}
@@ -116,16 +117,16 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
       {/* Детальный разбор ошибок */}
       {data.errors?.length > 0 && (
         <div>
-          <p className="text-white font-semibold text-sm mb-2">Разбор ошибок</p>
+          <p className="text-foreground font-semibold text-sm mb-2">Разбор ошибок</p>
           <div className="space-y-2">
             {data.errors.map((err, i) => (
               <div key={i} className={`p-4 rounded-xl border ${err.severity === 'major' ? 'bg-red-500/5 border-red-500/15' : 'bg-yellow-500/5 border-yellow-500/15'}`}>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${err.severity === 'major' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${err.severity === 'major' ? 'bg-red-500/20 text-red-600 dark:text-red-400' : 'bg-yellow-500/20 text-amber-600 dark:text-amber-400'}`}>
                     {err.category}
                   </span>
                 </div>
-                <p className="text-sm mb-1"><span className="text-red-400 line-through">{err.original}</span> → <span className="text-green-400 font-medium">{err.corrected}</span></p>
+                <p className="text-sm mb-1"><span className="text-red-600 dark:text-red-400 line-through">{err.original}</span> → <span className="text-emerald-600 dark:text-emerald-400 font-medium">{err.corrected}</span></p>
                 <p className="text-muted-foreground text-xs">{err.explanation}</p>
               </div>
             ))}

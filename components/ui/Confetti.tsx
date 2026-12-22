@@ -1,5 +1,4 @@
 'use client'
-import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
 
 export function triggerConfetti() {
@@ -25,10 +24,4 @@ export function triggerConfetti() {
       scalar: 1.5,
     })
   }, 250)
-}
-
-export function useConfettiOnMount() {
-  useEffect(() => {
-    triggerConfetti()
-  }, [])
 }
