@@ -162,7 +162,7 @@ export default function IELTSSpeakingPage() {
     setPart1Questions(pickPart1Questions()); setCardIdx(pickCard())
   }
 
-  const bandColor = !feedback ? '' : feedback.band >= 7 ? 'text-emerald-600 dark:text-emerald-400' : feedback.band >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'
+  const bandColor = !feedback ? '' : feedback.band >= 7 ? 'text-success' : feedback.band >= 5 ? 'text-warning' : 'text-destructive'
 
   // ─── Render ──────────────────────────────────────────────────────────
   return (
@@ -171,13 +171,12 @@ export default function IELTSSpeakingPage() {
 
         {/* Header */}
         <div className="flex items-center justify-between">
-          <PageHero className="flex-1" title="IELTS Speaking" icon={GraduationCap} accent="#f43f5e" motif="pulse"
+          <PageHero className="flex-1" title="IELTS Speaking"
             subtitle="Симуляция экзамена с AI-оценкой" />
           {part > 0 && part < 4 && (
             <div className="flex gap-1.5">
               {[1, 2, 3].map(p => (
-                <div key={p} className="w-8 h-1.5 rounded-full transition-all"
-                  style={{ backgroundColor: p < part ? '#10b981' : p === part ? 'var(--primary)' : 'var(--border)' }} />
+                <div key={p} className={`w-8 h-1.5 rounded-full ${p <= part ? 'bg-primary-solid' : 'bg-secondary'}`} />
               ))}
             </div>
           )}
@@ -188,7 +187,7 @@ export default function IELTSSpeakingPage() {
           {/* ── Start Screen ── */}
           {part === 0 && (
             <motion.div key="start" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
-              className="bg-card border border-border rounded-2xl p-6 space-y-5">
+              className="bg-card rounded-3xl p-6 space-y-5">
               <div className="text-center space-y-3">
                 <GraduationCap className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
                 <h2 className="text-foreground font-bold text-xl">Готовы к экзамену?</h2>
@@ -202,16 +201,15 @@ export default function IELTSSpeakingPage() {
                   { label: 'Часть 2', desc: 'Монолог по карточке (60 сек подготовка + 2 мин речь)', time: '~3 мин' },
                   { label: 'Часть 3', desc: 'Дискуссия — 3 развёрнутых вопроса', time: '~4 мин' },
                 ].map(item => (
-                  <div key={item.label} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-muted border border-border">
-                    <div className="w-16 text-xs font-bold text-primary shrink-0">{item.label}</div>
-                    <div className="flex-1 text-sm text-foreground/80">{item.desc}</div>
-                    <div className="text-xs text-muted-foreground shrink-0">{item.time}</div>
+                  <div key={item.label} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-background">
+                    <div className="w-16 text-sm font-bold text-primary shrink-0">{item.label}</div>
+                    <div className="flex-1 text-sm text-foreground">{item.desc}</div>
+                    <div className="text-sm text-muted-foreground shrink-0">{item.time}</div>
                   </div>
                 ))}
               </div>
               <button onClick={() => openPart(1)}
-                className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-                style={{ background: 'linear-gradient(135deg, var(--primary), #6d28d9)' }}>
+                className="btn-violet w-full">
                 Начать экзамен →
               </button>
             </motion.div>
@@ -222,14 +220,14 @@ export default function IELTSSpeakingPage() {
             <motion.div key={`p1-${questionIdx}-${phase}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
               className="space-y-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="px-2.5 py-1 rounded-lg bg-primary/15 text-primary font-semibold text-xs">Часть 1</span>
+                <span className="px-2.5 py-1 rounded-lg bg-tint-blue text-primary font-semibold text-sm">Часть 1</span>
                 <span>Вопрос {questionIdx + 1} из {part1Questions.length}</span>
               </div>
 
-              <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <div className="bg-card rounded-3xl p-6 space-y-4">
                 <p className="text-foreground font-bold text-lg leading-snug">{part1Questions[questionIdx]}</p>
                 <button onClick={() => void readQuestion(part1Questions[questionIdx])} disabled={ttsActive}
-                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-40">
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors disabled:opacity-40">
                   <Volume2 className="w-4 h-4" />
                   {ttsActive ? 'Читает...' : 'Озвучить вопрос'}
                 </button>
@@ -237,7 +235,7 @@ export default function IELTSSpeakingPage() {
 
               {phase === 'intro' && (
                 <button onClick={startRecording}
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-foreground font-bold text-sm transition-all hover:opacity-90 border border-border bg-card hover:bg-secondary/70">
+                  className="w-full flex items-center justify-center gap-2 py-4 rounded-3xl text-foreground font-bold text-sm transition-all hover:opacity-90 bg-card hover:bg-secondary/70">
                   <Mic className="w-5 h-5 text-primary" />
                   Начать ответ
                 </button>
@@ -262,15 +260,15 @@ export default function IELTSSpeakingPage() {
             <motion.div key={`p2-${phase}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
               className="space-y-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="px-2.5 py-1 rounded-lg bg-[#f59e0b]/15 text-amber-600 dark:text-amber-400 font-semibold text-xs">Часть 2</span>
+                <span className="px-2.5 py-1 rounded-lg bg-tint-yellow text-warning font-semibold text-sm">Часть 2</span>
                 <span>Монолог по карточке</span>
               </div>
 
-              <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <div className="bg-card rounded-3xl p-6 space-y-4">
                 <p className="text-foreground font-bold text-lg">{CUE_CARDS[cardIdx].title}</p>
                 <ul className="space-y-2">
                   {CUE_CARDS[cardIdx].bullets.map((b, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
+                    <li key={i} className="flex items-start gap-2 text-sm text-foreground">
                       <span className="text-primary mt-0.5">•</span>{b}
                     </li>
                   ))}
@@ -310,14 +308,14 @@ export default function IELTSSpeakingPage() {
             <motion.div key={`p3-${questionIdx}-${phase}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
               className="space-y-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="px-2.5 py-1 rounded-lg bg-[#ef4444]/15 text-red-600 dark:text-red-400 font-semibold text-xs">Часть 3</span>
+                <span className="px-2.5 py-1 rounded-lg bg-tint-coral text-destructive font-semibold text-sm">Часть 3</span>
                 <span>Дискуссия {questionIdx + 1} из {PART3_QUESTIONS[cardIdx].length}</span>
               </div>
 
-              <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <div className="bg-card rounded-3xl p-6 space-y-4">
                 <p className="text-foreground font-bold text-lg leading-snug">{PART3_QUESTIONS[cardIdx][questionIdx]}</p>
                 <button onClick={() => void readQuestion(PART3_QUESTIONS[cardIdx][questionIdx])} disabled={ttsActive}
-                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-40">
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors disabled:opacity-40">
                   <Volume2 className="w-4 h-4" />
                   {ttsActive ? 'Читает...' : 'Озвучить вопрос'}
                 </button>
@@ -325,7 +323,7 @@ export default function IELTSSpeakingPage() {
 
               {phase === 'intro' && (
                 <button onClick={startRecording}
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-foreground font-bold text-sm transition-all hover:opacity-90 border border-border bg-card hover:bg-secondary/70">
+                  className="w-full flex items-center justify-center gap-2 py-4 rounded-3xl text-foreground font-bold text-sm transition-all hover:opacity-90 bg-card hover:bg-secondary/70">
                   <Mic className="w-5 h-5 text-primary" />
                   Начать ответ
                 </button>
@@ -350,20 +348,19 @@ export default function IELTSSpeakingPage() {
             <motion.div key="done" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
               className="space-y-4">
               {!feedback && !feedbackLoading && (
-                <div className="bg-card border border-border rounded-2xl p-6 text-center space-y-4">
+                <div className="bg-card rounded-3xl p-6 text-center space-y-4">
                   <PartyPopper className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
                   <h2 className="text-foreground font-bold text-xl">Экзамен завершён!</h2>
                   <p className="text-muted-foreground text-sm">Нажмите кнопку ниже, чтобы получить оценку IELTS от AI-экзаменатора.</p>
                   <button onClick={getFeedback}
-                    className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-                    style={{ background: 'linear-gradient(135deg, var(--primary), #6d28d9)' }}>
+                    className="btn-violet w-full">
                     Получить оценку IELTS
                   </button>
                 </div>
               )}
 
               {feedbackLoading && (
-                <div className="bg-card border border-border rounded-2xl p-10 flex flex-col items-center gap-4">
+                <div className="bg-card rounded-3xl p-10 flex flex-col items-center gap-4">
                   <Loader2 className="w-8 h-8 text-primary animate-spin" />
                   <p className="text-muted-foreground text-sm">AI-экзаменатор анализирует ответы...</p>
                 </div>
@@ -371,13 +368,13 @@ export default function IELTSSpeakingPage() {
 
               {feedback && !feedbackLoading && (
                 <div className="space-y-4">
-                  <div className="bg-card border border-border rounded-2xl p-6 text-center space-y-2">
+                  <div className="bg-card rounded-3xl p-6 text-center space-y-2">
                     <p className="text-muted-foreground text-sm">Общий балл IELTS</p>
-                    <div className={`text-7xl font-black tabular-nums ${bandColor}`}>{feedback.band}</div>
-                    <p className="text-muted-foreground text-xs">из 9 возможных</p>
+                    <div className={`text-7xl font-bold tabular-nums ${bandColor}`}>{feedback.band}</div>
+                    <p className="text-muted-foreground text-sm">из 9 возможных</p>
                   </div>
 
-                  <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <div className="bg-card rounded-3xl p-5 space-y-4">
                     <h3 className="text-foreground font-bold text-sm">Критерии</h3>
                     {[
                       { label: 'Fluency & Coherence', score: feedback.fluency },
@@ -387,7 +384,7 @@ export default function IELTSSpeakingPage() {
                     ].map(({ label, score }) => (
                       <div key={label} className="space-y-1.5">
                         <div className="flex justify-between text-sm">
-                          <span className="text-foreground/80">{label}</span>
+                          <span className="text-foreground">{label}</span>
                           <span className="text-foreground font-bold">{score}/9</span>
                         </div>
                         <div className="w-full bg-secondary rounded-full h-2">
@@ -395,19 +392,18 @@ export default function IELTSSpeakingPage() {
                             initial={{ width: 0 }}
                             animate={{ width: `${(score / 9) * 100}%` }}
                             transition={{ duration: 0.8, ease: 'easeOut' }}
-                            className="h-2 rounded-full"
-                            style={{ background: 'linear-gradient(90deg, var(--primary), #6d28d9)' }}
+                            className="h-2 rounded-full bg-primary-solid"
                           />
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <div className="bg-card rounded-3xl p-5 space-y-3">
                     <h3 className="text-foreground font-bold text-sm">Советы по улучшению</h3>
                     <ul className="space-y-2.5">
                       {feedback.tips.map((tip, i) => (
-                        <li key={i} className="flex items-start gap-3 text-sm text-foreground/80">
+                        <li key={i} className="flex items-start gap-3 text-sm text-foreground">
                           <span className="text-primary font-bold shrink-0">{i + 1}.</span>
                           {tip}
                         </li>
@@ -416,7 +412,7 @@ export default function IELTSSpeakingPage() {
                   </div>
 
                   <button onClick={reset}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border text-foreground font-bold text-sm hover:border-primary/40 hover:bg-secondary/70 transition-all">
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-foreground font-bold text-sm hover:bg-secondary/70 transition-all bg-secondary">
                     <RotateCcw className="w-4 h-4" />
                     Попробовать снова
                   </button>
@@ -467,9 +463,9 @@ const PREP_SECONDS = 60
 function PrepCountdown({ onDone }: { onDone: () => void }) {
   const left = useCountdown(PREP_SECONDS, onDone)
   return (
-    <div className="bg-card border border-border rounded-2xl p-5 text-center space-y-3">
+    <div className="bg-card rounded-3xl p-5 text-center space-y-3">
       <p className="text-muted-foreground text-sm">Время на подготовку</p>
-      <div className="text-5xl font-black text-foreground tabular-nums">{left}</div>
+      <div className="text-5xl font-bold text-foreground tabular-nums">{left}</div>
       <div className="w-full bg-secondary rounded-full h-1.5">
         <div className="bg-primary h-1.5 rounded-full transition-all" style={{ width: `${(left / PREP_SECONDS) * 100}%` }} />
       </div>
@@ -482,14 +478,14 @@ function SpeakTimer({ seconds, onDone }: { seconds: number; onDone: () => void }
   const left = useCountdown(seconds, onDone)
   return (
     <>
-      <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20">
-        <span className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm font-semibold">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />Запись
+      <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-tint-coral">
+        <span className="flex items-center gap-2 text-destructive text-sm font-semibold">
+          <span className="w-2 h-2 rounded-full bg-tint-coral animate-pulse" />Запись
         </span>
         <span className="text-foreground font-bold tabular-nums text-sm">{left} с</span>
       </div>
       <div className="w-full bg-secondary rounded-full h-1">
-        <div className="bg-red-500 h-1 rounded-full transition-all" style={{ width: `${(left / seconds) * 100}%` }} />
+        <div className="bg-tint-coral h-1 rounded-full transition-all" style={{ width: `${(left / seconds) * 100}%` }} />
       </div>
     </>
   )
@@ -498,9 +494,9 @@ function SpeakTimer({ seconds, onDone }: { seconds: number; onDone: () => void }
 function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg, onStop, onSubmit }: RecordingPanelProps) {
   if (showDoneMsg) {
     return (
-      <div className="flex items-center justify-center gap-3 py-5 rounded-2xl bg-card border border-border">
-        <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-        <span className="text-foreground/80 text-sm">Хорошо, переходим к следующему вопросу...</span>
+      <div className="flex items-center justify-center gap-3 py-5 rounded-3xl bg-card">
+        <CheckCircle className="w-5 h-5 text-success" />
+        <span className="text-foreground text-sm">Хорошо, переходим к следующему вопросу...</span>
       </div>
     )
   }
@@ -510,7 +506,7 @@ function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg
       {phase === 'speaking' && <SpeakTimer seconds={maxTime} onDone={onStop} />}
 
       {partTranscript && (
-        <div className="px-4 py-3 rounded-xl bg-muted border border-border text-sm text-foreground/80 min-h-[60px] leading-relaxed">
+        <div className="px-4 py-3 rounded-xl bg-background text-sm text-foreground min-h-[60px] leading-relaxed">
           {partTranscript}
         </div>
       )}
@@ -518,15 +514,14 @@ function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg
       <div className="flex gap-3">
         {recording && (
           <button onClick={onStop}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-[#ef4444]/30 bg-[#ef4444]/10 text-red-600 dark:text-red-400 font-bold text-sm hover:bg-[#ef4444]/20 transition-all">
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-tint-coral text-destructive font-bold text-sm transition-all">
             <MicOff className="w-4 h-4" />
             Остановить
           </button>
         )}
         {phase === 'done' && (
           <button onClick={onSubmit}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, var(--primary), #6d28d9)' }}>
+            className="btn-violet flex-1">
             Следующий вопрос
             <ChevronRight className="w-4 h-4" />
           </button>

@@ -1,22 +1,24 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { pageTitle } from "@/lib/navigation";
+import { Flame, Menu } from "lucide-react";
+import { useProfile } from "@/components/ProfileProvider";
+import { count, DAYS } from "@/lib/plural";
 
+/** Шапка только для телефона: на компьютере её заменяет боковое меню. */
 export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
-  const pathname = usePathname();
+  const { profile } = useProfile();
 
   return (
-    <header className="h-14 shrink-0 flex items-center px-4 gap-3 bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-30">
-      <button
-        onClick={onMenuClick}
-        aria-label="Открыть меню"
-        className="md:hidden w-10 h-10 -ml-2 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors text-muted-foreground"
-      >
-        <Menu className="w-5 h-5" />
+    <header className="md:hidden h-14 shrink-0 flex items-center pl-5 pr-2 gap-2 bg-background">
+      <p className="flex-1 text-xl font-semibold tracking-tight">Fluenta</p>
+      {profile && profile.streak > 0 && (
+        <span className="flex items-center gap-1.5 text-sm font-medium">
+          <Flame className="w-4 h-4 text-primary" /> {count(profile.streak, DAYS)}
+        </span>
+      )}
+      <button onClick={onMenuClick} aria-label="Открыть меню" className="flex items-center justify-center rounded-xl">
+        <Menu className="w-6 h-6" />
       </button>
-      <p className="flex-1 text-[16px] font-bold tracking-tight text-foreground">{pageTitle(pathname)}</p>
     </header>
   );
 }

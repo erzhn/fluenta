@@ -1,45 +1,16 @@
 import Link from "next/link";
-import { Home, Search } from "lucide-react";
+import { Zhan } from "@/components/Zhan";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      {/* Logo */}
-      <div className="mb-8">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white font-bold text-2xl">
-          F
-        </div>
+    <main className="min-h-dvh bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-tint-blue text-on-blue rounded-[40px] p-8 text-center">
+        <Zhan className="w-16 mx-auto mb-6" />
+        <h1 className="text-foreground text-[32px] leading-tight">Страница не найдена</h1>
+        <p className="mt-2">Возможно, её переместили или удалили.</p>
+        <Link href="/dashboard" className="btn-violet w-full mt-7">На главную</Link>
+        <Link href="/lessons" className="mt-2 inline-flex items-center justify-center w-full font-medium">К урокам</Link>
       </div>
-
-      {/* 404 */}
-      <div className="text-center mb-8">
-        <p className="text-muted-foreground text-8xl font-black select-none mb-0 leading-none"
-           style={{ WebkitTextStroke: "2px #334155" }}>
-          404
-        </p>
-        <h1 className="text-2xl font-bold text-foreground mt-2 mb-2">Страница не найдена</h1>
-        <p className="text-muted-foreground max-w-sm mx-auto leading-relaxed">
-          Похоже, эта страница не существует. Возможно, она была перемещена или удалена.
-        </p>
-      </div>
-
-      {/* Actions */}
-      <div className="flex flex-col gap-3 w-full max-w-xs">
-        <Link
-          href="/dashboard"
-          className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white font-semibold hover:from-[#5558E3] hover:to-[#7C3AED] transition-all"
-        >
-          <Home className="w-4 h-4" />
-          На главную
-        </Link>
-        <Link
-          href="/lessons"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all"
-        >
-          <Search className="w-4 h-4" />
-          Перейти к урокам
-        </Link>
-      </div>
-    </div>
+    </main>
   );
 }

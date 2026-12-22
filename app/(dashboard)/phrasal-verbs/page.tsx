@@ -3,7 +3,8 @@ import { useState, useMemo } from 'react'
 import { PHRASAL_VERBS_DATA, searchPhrasalVerbs, getAllPhrasalVerbs } from '@/lib/phrasal-verbs-data'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { count, plural } from '@/lib/plural'
-import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Zap, Check, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Check, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { Chip, ChipRow } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 
@@ -40,23 +41,23 @@ export default function PhrasalVerbsPage() {
   return (
     <div className="max-w-6xl mx-auto pb-8">
       {/* Header */}
-      <PageHero title="Фразовые глаголы" icon={Zap} accent="#14b8a6" motif="letters"
+      <PageHero title="Фразовые глаголы"
         subtitle={<>{total} фразовых глаголов в {count(PHRASAL_VERBS_DATA.length, ['теме', 'темах', 'темах'])}</>} />
 
       {/* Stats bar */}
       <div className="flex gap-3 mb-6 flex-wrap">
-        <div className="bg-card border border-border rounded-xl px-4 py-3 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />
+        <div className="bg-card rounded-xl px-4 py-3 flex items-center gap-2">
+          <Check className="w-4 h-4 text-success" strokeWidth={2.5} />
           <div>
             <p className="text-foreground font-semibold text-sm">{saved}</p>
-            <p className="text-muted-foreground text-xs">В словаре</p>
+            <p className="text-muted-foreground text-sm">В словаре</p>
           </div>
         </div>
-        <div className="bg-card border border-border rounded-xl px-4 py-3 flex items-center gap-2">
+        <div className="bg-card rounded-xl px-4 py-3 flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-primary" strokeWidth={1.75} />
           <div>
             <p className="text-foreground font-semibold text-sm">{total - saved}</p>
-            <p className="text-muted-foreground text-xs">Осталось</p>
+            <p className="text-muted-foreground text-sm">Осталось</p>
           </div>
         </div>
       </div>
@@ -69,7 +70,7 @@ export default function PhrasalVerbsPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Поиск: turn on, включать, lights..."
-          className="w-full bg-card border border-border rounded-xl pl-10 pr-4 py-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
+          className="w-full bg-card rounded-xl pl-10 pr-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
         />
         {search && (
           <button onClick={() => setSearch('')} aria-label="Очистить поиск"
@@ -81,38 +82,19 @@ export default function PhrasalVerbsPage() {
 
       {/* Category tabs */}
       {!search && (
-        <div className="flex flex-wrap gap-2 mb-6">
-          <button
-            onClick={() => setActiveCategory('all')}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
-              activeCategory === 'all'
-                ? 'bg-primary-solid border-primary-solid text-white'
-                : 'bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
-            }`}
-          >
-            Все ({total})
-          </button>
-          {PHRASAL_VERBS_DATA.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border flex items-center gap-1.5 ${
-                activeCategory === cat.id
-                  ? 'bg-primary-solid border-primary-solid text-white'
-                  : 'bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
-              }`}
-            >
-              {(() => { const Icon = CATEGORY_ICONS[cat.id]; return Icon ? <Icon className="w-4 h-4" strokeWidth={1.75} /> : null })()}
-              <span>{cat.title}</span>
-              <span className="text-xs opacity-70">({cat.verbs.length})</span>
-            </button>
-          ))}
+        <div className="mb-6">
+          <ChipRow label="Тема">
+            <Chip active={activeCategory === 'all'} onClick={() => setActiveCategory('all')}>Все</Chip>
+            {PHRASAL_VERBS_DATA.map((cat) => (
+              <Chip key={cat.id} active={activeCategory === cat.id} onClick={() => setActiveCategory(cat.id)}>{cat.title}</Chip>
+            ))}
+          </ChipRow>
         </div>
       )}
 
       {/* Category description */}
       {!search && activeCategory !== 'all' && (
-        <div className="mb-5 px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl">
+        <div className="mb-5 px-4 py-3 bg-tint-blue rounded-xl">
           <p className="text-primary text-sm inline-flex items-center gap-1.5">
             {(() => { const Icon = CATEGORY_ICONS[activeCategory]; return Icon ? <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} /> : null })()}
             {PHRASAL_VERBS_DATA.find(c => c.id === activeCategory)?.description}
@@ -128,11 +110,11 @@ export default function PhrasalVerbsPage() {
         </p>
       )}
 
-      <div className="mb-4 p-4 bg-primary/5 border border-primary/20 rounded-2xl">
-        <p className="text-xs font-semibold text-primary mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5"/>AI фразовые глаголы</p>
+      <div className="mb-4 p-4 bg-tint-blue rounded-2xl">
+        <p className="text-sm font-semibold text-primary mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5"/>AI фразовые глаголы</p>
         <div className="flex gap-2">
           <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="work, travel, relationships..."
-            className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+            className="flex-1 bg-background rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button onClick={generateVerbs} disabled={aiLoading}
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}AI
@@ -140,10 +122,10 @@ export default function PhrasalVerbsPage() {
         </div>
         {aiVerbs.length>0&&<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {aiVerbs.map((v,i)=>(
-            <div key={i} className="p-3 rounded-xl border border-primary/20 bg-primary/5">
+            <div key={i} className="p-3 rounded-xl bg-tint-blue">
               <p className="text-foreground font-bold text-sm">{v.verb}</p>
-              <p className="text-primary text-xs">{v.meaning}</p>
-              <p className="text-muted-foreground text-xs italic mt-1">&quot;{v.example}&quot;</p>
+              <p className="text-primary text-sm">{v.meaning}</p>
+              <p className="text-muted-foreground text-sm italic mt-1">&quot;{v.example}&quot;</p>
             </div>
           ))}
         </div>}
@@ -159,8 +141,8 @@ export default function PhrasalVerbsPage() {
             <div
               key={verb.id}
               onClick={() => setExpandedVerb(isExpanded ? null : verb.id)}
-              className={`relative bg-card border rounded-2xl p-4 cursor-pointer transition-all hover:border-primary/40 ${
-                isLearned ? 'border-green-500/30 bg-green-500/[0.04]' : 'border-border'
+              className={`relative rounded-3xl p-4 cursor-pointer transition-all ${
+                isLearned ? 'bg-tint-green' : 'bg-card'
               }`}
             >
               {/* Learned toggle */}
@@ -169,7 +151,7 @@ export default function PhrasalVerbsPage() {
                 aria-label={isLearned ? 'Убрать из словаря' : 'Добавить в словарь'}
                 className={`absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-sm transition-all ${
                   isLearned
-                    ? 'bg-green-500/20 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-tint-green text-success'
                     : 'bg-secondary text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -192,7 +174,7 @@ export default function PhrasalVerbsPage() {
               )}
 
               {!isExpanded && (
-                <p className="text-muted-foreground text-xs mt-3">
+                <p className="text-muted-foreground text-sm mt-3">
                   {verb.examples.length} {plural(verb.examples.length, ['пример', 'примера', 'примеров'])} · нажми, чтобы открыть
                 </p>
               )}

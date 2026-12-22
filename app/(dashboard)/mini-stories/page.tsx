@@ -63,16 +63,16 @@ export default function MiniStoriesPage() {
       </button>
 
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">{selected.level}</span>
-        <span className="text-muted-foreground text-xs">{selected.topic}</span>
+        <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary">{selected.level}</span>
+        <span className="text-muted-foreground text-sm">{selected.topic}</span>
       </div>
       <h1 className="text-2xl font-bold text-foreground mb-6">{selected.title}</h1>
 
       {/* Текст истории */}
-      <div className="bg-card border border-border rounded-2xl p-6 mb-4">
+      <div className="bg-card rounded-3xl p-6 mb-4">
         <div className="flex justify-end mb-4">
           <button onClick={() => void speak(selected.text.replace(/\*\*/g, ''), { rate: 0.85 })}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/70 text-muted-foreground text-sm rounded-xl border border-border transition-colors">
+            className="inline-flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/70 text-muted-foreground text-sm rounded-xl transition-colors">
             <Volume2 className="w-4 h-4" strokeWidth={1.75} /> Прослушать
           </button>
         </div>
@@ -80,7 +80,7 @@ export default function MiniStoriesPage() {
       </div>
 
       {/* Словарь */}
-      <div className="bg-card border border-border rounded-2xl p-5 mb-4">
+      <div className="bg-card rounded-3xl p-5 mb-4">
         <button onClick={() => setShowVocab(!showVocab)}
           className="w-full flex items-center justify-between text-foreground font-semibold">
           <span className="inline-flex items-center gap-2"><BookOpen className="w-4 h-4" strokeWidth={1.75} /> Словарь ({selected.vocabWords.length})</span>
@@ -97,10 +97,10 @@ export default function MiniStoriesPage() {
               ))}
             </div>
             <button onClick={() => void handleAddWords()} disabled={added}
-              className={`w-full mt-4 py-2.5 rounded-xl text-sm font-medium transition-all border ${
+              className={`w-full mt-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 added
-                  ? 'bg-green-500/10 border-green-500/20 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-primary/10 border-primary/20 text-primary hover:bg-primary/20'
+                  ? 'bg-tint-green text-success'
+                  : 'bg-tint-blue text-primary'
               }`}>
               <span className="inline-flex items-center justify-center gap-1.5">{added ? <><Check className="w-4 h-4" strokeWidth={2.5} /> Слова в словаре</> : <><Plus className="w-4 h-4" strokeWidth={2} /> Добавить все слова в повторение (SR)</>}</span>
             </button>
@@ -109,7 +109,7 @@ export default function MiniStoriesPage() {
       </div>
 
       {/* Вопросы */}
-      <div className="bg-card border border-border rounded-2xl p-5">
+      <div className="bg-card rounded-3xl p-5">
         <button onClick={() => setShowQuestions(!showQuestions)}
           className="w-full flex items-center justify-between text-foreground font-semibold">
           <span className="inline-flex items-center gap-2"><HelpCircle className="w-4 h-4" strokeWidth={1.75} /> Вопросы к тексту</span>
@@ -127,10 +127,10 @@ export default function MiniStoriesPage() {
                       const n = [...answers]; n[i] = e.target.value; setAnswers(n)
                     }}
                     placeholder="Твой ответ..."
-                    className="w-full bg-secondary border border-border rounded-xl px-3 py-2
+                    className="w-full bg-background rounded-xl px-3 py-2
                       text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50" />
                 ) : (
-                  <div className="text-sm bg-primary/5 rounded-xl px-3 py-2 border border-primary/20 space-y-1">
+                  <div className="text-sm bg-tint-blue rounded-xl px-3 py-2 space-y-1">
                     {answers[i]?.trim() && <p className="text-muted-foreground">Твой ответ: <span className="text-foreground">{answers[i]}</span></p>}
                     <p className="text-muted-foreground">Пример ответа: <span className="text-primary font-medium">{q.a}</span></p>
                   </div>
@@ -151,18 +151,18 @@ export default function MiniStoriesPage() {
 
   return (
     <div className="max-w-4xl mx-auto pb-8">
-      <PageHero title="Мини-истории" icon={BookOpen} accent="#f59e0b" motif="lines"
-        subtitle="Читай историю · учи слова · отвечай на вопросы" />
+      <PageHero title="Мини-истории"
+        subtitle="Читай историю, учи слова и отвечай на вопросы" />
 
       <div className="flex items-center gap-2 mb-6 flex-wrap">
         {['A1','A2','B1','B2','C1'].map(l => (
           <button key={l} onClick={() => setLevel(l)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
-              level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
             }`}>{l}</button>
         ))}
         <button onClick={generateStory} disabled={aiLoading}
-          className="flex items-center gap-1.5 px-4 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary rounded-xl text-sm font-medium min-h-[44px] disabled:opacity-50">
+          className="flex items-center gap-1.5 px-4 py-2 bg-tint-blue text-primary rounded-xl text-sm font-medium min-h-[44px] disabled:opacity-50">
           {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}
           {aiLoading?'Генерирую...':'AI история'}
         </button>
@@ -171,12 +171,11 @@ export default function MiniStoriesPage() {
       <div className="grid gap-4">
         {filtered.map(story => (
           <button key={story.id} onClick={() => setSelected(story)}
-            className="w-full text-left bg-card border border-border hover:border-primary/40
-              rounded-2xl p-5 transition-all group">
+            className="w-full text-left bg-card rounded-3xl p-5 transition-all group">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">{story.level}</span>
-              <span className="text-muted-foreground text-xs">{story.topic}</span>
-              <span className="text-muted-foreground text-xs">· {count(story.vocabWords.length, WORDS)}</span>
+              <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary">{story.level}</span>
+              <span className="text-muted-foreground text-sm">{story.topic}</span>
+              <span className="text-muted-foreground text-sm">· {count(story.vocabWords.length, WORDS)}</span>
             </div>
             <p className="text-foreground font-semibold group-hover:text-primary transition-colors">{story.title}</p>
             <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
@@ -190,21 +189,21 @@ export default function MiniStoriesPage() {
       </div>
 
       {aiStory&&(
-        <div className="mt-4 p-5 rounded-2xl border border-primary/20 bg-primary/5">
+        <div className="mt-4 p-5 rounded-2xl bg-tint-blue">
           <div className="flex items-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-primary"/>
             <h3 className="text-foreground font-semibold">{aiStory.title}</h3>
-            <span className="ml-auto text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">AI</span>
+            <span className="ml-auto text-sm text-primary bg-tint-blue px-2 py-0.5 rounded-full">AI</span>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed mb-3">{aiStory.content}</p>
           {aiStory.vocabulary?.length>0&&(
             <div className="flex flex-wrap gap-2">
               {aiStory.vocabulary.map((v,i)=>(
-                <span key={i} className="px-2 py-1 bg-primary/10 text-primary rounded-lg text-xs"><b>{v.word}</b> — {v.meaning}</span>
+                <span key={i} className="px-2 py-1 bg-tint-blue text-primary rounded-lg text-sm"><b>{v.word}</b> — {v.meaning}</span>
               ))}
             </div>
           )}
-          <button onClick={()=>setAiStory(null)} className="mt-3 text-xs text-muted-foreground hover:text-foreground">Закрыть</button>
+          <button onClick={()=>setAiStory(null)} className="mt-3 text-sm text-muted-foreground hover:text-foreground">Закрыть</button>
         </div>
       )}
     </div>

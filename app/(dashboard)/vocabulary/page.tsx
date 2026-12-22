@@ -1,8 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BookOpen, Check, Layers, PartyPopper, PenLine, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Plus, RotateCcw, Trash2, Volume2 } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
+import { Chip, ChipRow } from '@/components/ui/Chip'
+import { Progress } from '@/components/ui/Progress'
+import { Zhan } from '@/components/Zhan'
+import { speak } from '@/lib/speech'
 import { Spinner } from '@/components/ui/Spinner'
 import { toast } from '@/components/ui/Toast'
 import { AddWordModal } from '@/components/vocabulary/AddWordModal'
@@ -12,7 +16,7 @@ import { WordCard } from '@/components/vocabulary/WordCard'
 import { useProfile } from '@/components/ProfileProvider'
 import { importLegacyWords } from '@/lib/legacy-words'
 import { grade, LAST_BOX, studyQueue, type SRSState } from '@/lib/leitner'
-import { count, WORDS } from '@/lib/plural'
+import { count, DAYS, plural, WORDS } from '@/lib/plural'
 import { addWords, listWords, removeWord, saveCardState, toCardState, wordKey } from '@/lib/user-words'
 import { VOCABULARY, type VocabWord } from '@/lib/vocabulary-data'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
@@ -22,14 +26,7 @@ const SESSION_SIZE = 20
 const LESSON_SIZE = 8
 const OWN_EXAMPLES_KEY = 'fluenta_vocab_own_examples'
 
-const BOXES = [
-  { label: 'Новые', color: '#ef4444' },
-  { label: '1 день', color: '#f59e0b' },
-  { label: '3 дня', color: '#3b82f6' },
-  { label: 'Неделя', color: '#8b5cf6' },
-  { label: '2 недели', color: '#06b6d4' },
-  { label: 'Выучены', color: '#10b981' },
-]
+const BOXES = ['Новые', '1 день', '3 дня', 'Неделя', '2 недели', 'Выучены']
 
 const LESSON_NAMES: Record<string, string> = {
   'a1-1-1': 'To Be',
@@ -70,8 +67,8 @@ const MODES = [
 ] as const
 type Mode = (typeof MODES)[number]['id']
 
-const CARD = 'bg-card border border-border rounded-2xl'
-const PRIMARY = 'px-6 py-3 rounded-xl bg-primary-solid text-white text-sm font-semibold hover:opacity-90 transition-opacity'
+const DONE = 'bg-tint-green text-on-green rounded-3xl text-center p-8'
+const GRADE = 'flex-1 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium min-h-14 transition-colors'
 
 function shuffle<T>(items: readonly T[]): T[] {
   const a = [...items]
@@ -147,29 +144,23 @@ function Vocabulary({ words, reload }: { words: SavedWord[]; reload: () => Promi
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8">
-      <PageHero title="Словарь" icon={Layers} accent="#10b981" motif="letters"
+      <PageHero title="Словарь"
         subtitle={`${count(VOCABULARY.length, WORDS)} по темам и твои собственные`} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {MODES.map((m) => (
-          <button key={m.id} onClick={() => openMode(m.id)} aria-pressed={mode === m.id}
-            className={`px-3 py-2 rounded-xl text-sm border transition-colors ${
-              mode === m.id ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-border text-muted-foreground hover:text-foreground'
-            }`}>
-            {m.label}
-          </button>
-        ))}
-        <button onClick={() => setAdding(true)}
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm bg-primary-solid text-white hover:opacity-90 transition-opacity">
-          <Plus className="w-4 h-4" />Слово
-        </button>
-      </div>
+      <ChipRow label="Режим">
+        {MODES.map((m) => <Chip key={m.id} tone="dark" active={mode === m.id} onClick={() => openMode(m.id)}>{m.label}</Chip>)}
+      </ChipRow>
 
       {mode === 'study' && <Study srs={srs} onAnswer={answer} />}
-      {mode === 'mywords' && <MyWords words={words} reload={reload} onAdd={() => setAdding(true)} />}
+      {mode === 'mywords' && <MyWords words={words} reload={reload} />}
       {mode === 'lessons' && <Topics srs={srs} onAnswer={answer} />}
       {mode === 'swipe' && <Swipe />}
       {mode === 'stats' && <Stats srs={srs} />}
+
+      <button onClick={() => setAdding(true)}
+        className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
+        <Plus className="w-5 h-5" />Добавить слово
+      </button>
 
       {adding && <AddWordModal onClose={() => setAdding(false)} onAdded={() => { setMode('mywords'); void reload() }} />}
     </div>
@@ -195,46 +186,34 @@ function Deck({ cards, srs, onAnswer, onFinish, onRestart }: CardsProps & {
 
   if (!card) {
     return (
-      <div className={`${CARD} text-center py-12 px-4`}>
-        <PartyPopper className="w-10 h-10 mx-auto mb-4 text-primary" strokeWidth={1.5} />
-        <h2 className="text-foreground font-bold text-xl mb-2">{cards.length ? 'Готово!' : 'На сегодня всё'}</h2>
-        <p className="text-muted-foreground mb-6">
-          {cards.length ? `Пройдено: ${count(cards.length, WORDS)}` : 'Слов на повторение нет. Возвращайся завтра.'}
-        </p>
-        {cards.length > 0 && <button onClick={onRestart} className={PRIMARY}>Ещё слова</button>}
+      <div className={DONE}>
+        <Zhan className="w-14 mx-auto mb-5" />
+        <h2 className="text-foreground text-2xl mb-1.5">{cards.length ? 'Готово!' : 'На сегодня всё'}</h2>
+        <p>{cards.length ? `Пройдено: ${count(cards.length, WORDS)}` : 'Слов на повторение нет. Возвращайся завтра.'}</p>
+        {cards.length > 0 && <button onClick={onRestart} className="btn-violet mt-6">Ещё слова</button>}
       </div>
     )
   }
 
-  const box = BOXES[srs[card.id]?.box ?? 0]
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(index / cards.length) * 100}%` }} />
-        </div>
-        <span className="text-muted-foreground text-sm">{index + 1} из {cards.length}</span>
-      </div>
-
-      <WordCard key={card.id} word={card} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
-      <p className="flex items-center justify-center gap-2 text-muted-foreground text-xs">
-        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: box.color }} />{box.label}
+      <Progress value={index / cards.length} label="Пройдено карточек" track="bg-card" />
+      <p className="flex justify-between text-sm text-muted-foreground">
+        <span>{index + 1} из {cards.length}</span><span>{BOXES[srs[card.id]?.box ?? 0]}</span>
       </p>
 
-      {flipped && (
+      <WordCard key={card.id} word={card} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
+
+      {flipped ? (
         <>
-          <OwnExample key={card.id} cardId={card.id} />
           <div className="flex gap-3">
-            <button onClick={() => next(false)}
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 font-semibold hover:bg-red-500/20 transition-colors">
-              <X className="w-5 h-5" />Не знаю
-            </button>
-            <button onClick={() => next(true)}
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-emerald-500/20 transition-colors">
-              <Check className="w-5 h-5" />Знаю
-            </button>
+            <button onClick={() => next(false)} className={GRADE}><RotateCcw className="w-5 h-5" />Не знаю</button>
+            <button onClick={() => next(true)} className={GRADE}><Check className="w-5 h-5" />Знаю</button>
           </div>
+          <OwnExample key={card.id} cardId={card.id} />
         </>
+      ) : (
+        <button onClick={() => setFlipped(true)} className="btn-violet w-full">Показать перевод</button>
       )}
     </div>
   )
@@ -248,16 +227,13 @@ function readOwnExamples(): Record<string, string> {
 function OwnExample({ cardId }: { cardId: string }) {
   const [text, setText] = useState(() => readOwnExamples()[cardId] ?? '')
   return (
-    <div className="relative">
-      <PenLine className="absolute left-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
-      <textarea aria-label="Своё предложение с этим словом" value={text} rows={2}
-        onChange={(e) => {
-          setText(e.target.value)
-          localStorage.setItem(OWN_EXAMPLES_KEY, JSON.stringify({ ...readOwnExamples(), [cardId]: e.target.value }))
-        }}
-        placeholder="Составь своё предложение с этим словом"
-        className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-none" />
-    </div>
+    <textarea aria-label="Своё предложение с этим словом" value={text} rows={2}
+      onChange={(e) => {
+        setText(e.target.value)
+        localStorage.setItem(OWN_EXAMPLES_KEY, JSON.stringify({ ...readOwnExamples(), [cardId]: e.target.value }))
+      }}
+      placeholder="Составь своё предложение с этим словом"
+      className="w-full bg-card rounded-2xl px-4 py-3 text-base placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" />
   )
 }
 
@@ -290,7 +266,7 @@ function Topics(props: CardsProps) {
           <button onClick={() => setTopic(null)} className="flex items-center gap-1 py-1 text-muted-foreground hover:text-foreground text-sm transition-colors">
             <ArrowLeft className="w-4 h-4" />Все темы
           </button>
-          <h2 className="text-foreground font-bold">{LESSON_NAMES[topic]}</h2>
+          <h2 className="text-2xl">{LESSON_NAMES[topic]}</h2>
         </div>
         <Deck key={session.id} cards={session.cards} {...props} onRestart={() => open(topic)} />
       </div>
@@ -298,23 +274,23 @@ function Topics(props: CardsProps) {
   }
 
   return (
-    <div className="space-y-2">
-      {Object.entries(LESSON_NAMES).map(([id, name], i) => {
+    <ul>
+      {Object.entries(LESSON_NAMES).map(([id, name]) => {
         const cards = VOCABULARY.filter((w) => w.lessonId === id)
         const learned = cards.filter((w) => (props.srs[w.id]?.box ?? 0) >= LAST_BOX).length
         return (
-          <button key={id} onClick={() => open(id)}
-            className={`${CARD} w-full flex items-center gap-3 px-4 py-3.5 hover:border-primary/40 transition-colors text-left`}>
-            <span className="w-8 h-8 rounded-xl bg-primary/15 flex items-center justify-center text-primary text-sm font-bold">{i + 1}</span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-foreground font-medium text-sm">{name}</span>
-              <span className="block text-muted-foreground text-xs">Выучено {learned} из {cards.length}</span>
-            </span>
-            <BookOpen className="w-4 h-4 text-muted-foreground" />
-          </button>
+          <li key={id} className="border-t border-border first:border-t-0">
+            <button onClick={() => open(id)} className="w-full flex items-center gap-4 py-3.5 text-left hover:text-primary">
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold">{name}</span>
+                <span className="block text-sm text-muted-foreground mt-0.5">Выучено {learned} из {cards.length}</span>
+              </span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }
 
@@ -339,11 +315,11 @@ function Swipe() {
 
   if (!card) {
     return (
-      <div className={`${CARD} text-center py-12 px-4`}>
-        <PartyPopper className="w-10 h-10 mx-auto mb-4 text-primary" strokeWidth={1.5} />
-        <h2 className="text-foreground font-bold text-xl mb-2">Все карточки разобраны</h2>
-        <p className="text-muted-foreground mb-6">Добавлено в «Мои слова»: {added}</p>
-        <button onClick={restart} className={PRIMARY}>Ещё карточки</button>
+      <div className={DONE}>
+        <Zhan className="w-14 mx-auto mb-5" />
+        <h2 className="text-foreground text-2xl mb-1.5">Все карточки разобраны</h2>
+        <p>Добавлено в «Мои слова»: {added}</p>
+        <button onClick={restart} className="btn-violet mt-6">Ещё карточки</button>
       </div>
     )
   }
@@ -360,7 +336,12 @@ function Swipe() {
   )
 }
 
-function MyWords({ words, reload, onAdd }: { words: SavedWord[]; reload: () => Promise<void>; onAdd: () => void }) {
+function dueLabel(nextReview: string, now: string): string {
+  const days = Math.ceil((Date.parse(nextReview) - Date.parse(now)) / 86_400_000)
+  return days <= 0 ? 'сегодня' : `через ${count(days, DAYS)}`
+}
+
+function MyWords({ words, reload }: { words: SavedWord[]; reload: () => Promise<void> }) {
   const [now] = useState(() => new Date().toISOString())
   const [session, setSession] = useState<SavedWord[] | null>(null)
   const due = words.filter((w) => new Date(w.next_review).toISOString() <= now)
@@ -385,73 +366,70 @@ function MyWords({ words, reload, onAdd }: { words: SavedWord[]; reload: () => P
 
   if (words.length === 0) {
     return (
-      <div className={`${CARD} text-center py-12 px-4`}>
-        <Layers className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
-        <h2 className="text-foreground font-bold mb-2">Пока нет слов</h2>
-        <p className="text-muted-foreground text-sm mb-4">Добавляй их здесь, в чате с Zhan, в текстах, идиомах и историях.</p>
-        <button onClick={onAdd} className={PRIMARY}>Добавить слово</button>
+      <div className="py-6">
+        <h2 className="text-xl mb-1.5">Пока нет слов</h2>
+        <p className="text-muted-foreground">Добавляй их здесь, в чате с Zhan, в текстах, идиомах и историях.</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
-      <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 px-4 py-3.5`}>
-        <p className="text-foreground text-sm">
-          {due.length ? `На повторение: ${count(due.length, WORDS)}` : 'Все слова повторены'}
-        </p>
-        {due.length > 0 && (
-          <button onClick={() => setSession(shuffle(due).slice(0, SESSION_SIZE))} className={PRIMARY}>Повторить</button>
-        )}
-      </div>
-      {words.map((w) => (
-        <div key={w.id} className={`${CARD} flex items-start justify-between gap-3 px-4 py-3.5`}>
-          <div className="min-w-0">
-            <p className="text-foreground font-medium">{w.word}</p>
-            <p className="text-muted-foreground text-sm">{w.translation}</p>
-            {w.context && <p className="text-muted-foreground text-xs italic mt-0.5">«{w.context}»</p>}
-          </div>
-          <button onClick={() => void remove(w.word)} aria-label={`Удалить ${w.word}`}
-            className="w-10 h-10 -mr-2 shrink-0 flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive transition-colors">
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      ))}
+    <div className="space-y-5">
+      {due.length > 0 ? (
+        <section className="bg-tint-yellow text-on-yellow rounded-3xl p-5 sm:p-6">
+          <p className="text-[52px] leading-none font-bold text-foreground">{due.length}</p>
+          <p className="text-xl font-semibold mt-1.5">{plural(due.length, WORDS)} на сегодня</p>
+          <button onClick={() => setSession(shuffle(due).slice(0, SESSION_SIZE))} className="btn-violet w-full mt-5">Повторить</button>
+        </section>
+      ) : (
+        <p className="bg-tint-green text-on-green font-medium rounded-3xl p-5">Все слова повторены</p>
+      )}
+      <ul>
+        {words.map((w) => (
+          <li key={w.id} className="flex items-center gap-1 border-t border-border first:border-t-0 py-3">
+            <div className="flex-1 min-w-0 break-words">
+              <p><strong className="font-semibold">{w.word}</strong> <span className="text-muted-foreground">{w.translation}</span></p>
+              {w.context && <p className="text-sm text-muted-foreground mt-0.5">{w.context}</p>}
+              <p className="text-sm text-muted-foreground mt-0.5">{dueLabel(w.next_review, now)}</p>
+            </div>
+            <button onClick={() => void speak(w.word, { rate: 0.9 })} aria-label={`Послушать ${w.word}`} className={ROW_ICON}>
+              <Volume2 className="w-5 h-5" />
+            </button>
+            <button onClick={() => void remove(w.word)} aria-label={`Удалить ${w.word}`} className={`${ROW_ICON} -mr-3 hover:text-destructive`}>
+              <Trash2 className="w-5 h-5" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
+
+const ROW_ICON = 'shrink-0 flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground transition-colors'
 
 function Stats({ srs }: { srs: SRSState }) {
   const counts = BOXES.map((_, box) => VOCABULARY.filter((w) => (srs[w.id]?.box ?? 0) === box).length)
   const learned = counts[LAST_BOX]
   return (
-    <div className="space-y-4">
-      <div className={`${CARD} p-5`}>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-foreground font-semibold">Всего выучено</h2>
-          <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {learned} <span className="text-muted-foreground text-base font-normal">из {VOCABULARY.length}</span>
-          </span>
-        </div>
-        <div className="h-2 bg-secondary rounded-full overflow-hidden">
-          <div className="h-full rounded-full bg-[#10b981]" style={{ width: `${(learned / VOCABULARY.length) * 100}%` }} />
-        </div>
-      </div>
-      <div className={`${CARD} p-5`}>
-        <h2 className="text-foreground font-semibold mb-1">Когда повторять</h2>
-        <p className="text-muted-foreground text-xs mb-4">Верный ответ отодвигает следующее повторение, ошибка возвращает слово в начало.</p>
-        <div className="space-y-2">
-          {BOXES.map(({ label, color }, box) => (
-            <div key={label} className="flex items-center gap-3">
-              <span className="w-20 text-xs font-medium text-muted-foreground">{label}</span>
-              <div className="flex-1 h-5 bg-secondary rounded-lg overflow-hidden">
-                <div className="h-full rounded-lg" style={{ width: `${(counts[box] / VOCABULARY.length) * 100}%`, backgroundColor: color }} />
-              </div>
-              <span className="text-muted-foreground text-xs w-8 text-right">{counts[box]}</span>
-            </div>
+    <div className="space-y-8">
+      <section className="bg-tint-green text-on-green rounded-3xl p-5 sm:p-6">
+        <p className="text-[52px] leading-none font-bold text-foreground">{learned}</p>
+        <p className="mt-2 mb-4">выучено из {VOCABULARY.length}</p>
+        <Progress value={learned / VOCABULARY.length} label="Выучено слов" />
+      </section>
+      <section>
+        <h2 className="text-xl">Когда повторять</h2>
+        <p className="text-muted-foreground mt-1 mb-5">Верный ответ отодвигает следующее повторение, ошибка возвращает слово в начало.</p>
+        <ul className="space-y-3.5">
+          {BOXES.map((label, box) => (
+            <li key={label} className="flex items-center gap-4">
+              <span className="w-20">{label}</span>
+              <Progress value={counts[box] / VOCABULARY.length} label={label} track="bg-secondary" className="flex-1" />
+              <span className="text-sm text-muted-foreground w-8 text-right">{counts[box]}</span>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   )
 }

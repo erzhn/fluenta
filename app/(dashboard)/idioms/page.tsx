@@ -1,7 +1,8 @@
 'use client'
 import { useState } from 'react'
 import { IDIOMS, IDIOM_CATEGORIES } from '@/lib/idioms-data'
-import { Sparkles, Loader2, Check, Plus, Volume2, MessageSquare } from 'lucide-react'
+import { Sparkles, Loader2, Check, Plus, Volume2 } from 'lucide-react'
+import { Chip, ChipRow } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useSavedWords } from '@/hooks/useSavedWords'
@@ -34,31 +35,28 @@ export default function IdiomsPage() {
   return (
     <div className="max-w-5xl mx-auto pb-8">
       <PageHero
-        title="Идиомы" icon={MessageSquare} accent="#f59e0b" motif="letters"
+        title="Идиомы"
         subtitle={<>{IDIOMS.length} идиом · {IDIOMS.filter(i => savedWords.has(i.idiom)).length} в словаре</>}
       />
 
       <input type="text" value={search} onChange={e => setSearch(e.target.value)}
         placeholder="Поиск идиомы..."
-        className="w-full bg-secondary border border-border rounded-xl px-4 py-3 text-foreground
+        className="w-full bg-card rounded-xl px-4 py-3 text-foreground
           placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors mb-4" />
 
-      <div className="flex gap-2 flex-wrap mb-6">
-        {['Все', ...IDIOM_CATEGORIES].map(cat => (
-          <button key={cat} onClick={() => setCategory(cat)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all border ${
-              category === cat ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
-            }`}>
-            {cat}
-          </button>
-        ))}
+      <div className="mb-6">
+        <ChipRow label="Тема">
+          {['Все', ...IDIOM_CATEGORIES].map(cat => (
+            <Chip key={cat} active={category === cat} onClick={() => setCategory(cat)}>{cat}</Chip>
+          ))}
+        </ChipRow>
       </div>
 
-      <div className="mb-5 p-4 bg-primary/5 border border-primary/20 rounded-2xl">
-        <p className="text-xs font-semibold text-primary mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5"/>AI идиомы по теме</p>
+      <div className="mb-5 p-4 bg-tint-blue rounded-2xl">
+        <p className="text-sm font-semibold text-primary mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5"/>AI идиомы по теме</p>
         <div className="flex gap-2">
           <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="time, money, success..."
-            className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+            className="flex-1 bg-background rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button onClick={generateIdioms} disabled={aiLoading}
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}AI
@@ -66,13 +64,13 @@ export default function IdiomsPage() {
         </div>
         {aiIdioms.length>0&&<div className="mt-3 space-y-2">
           {aiIdioms.map((item,i)=>(
-            <div key={i} className="p-3 rounded-xl border border-primary/20 bg-primary/5">
+            <div key={i} className="p-3 rounded-xl bg-tint-blue">
               <div className="flex justify-between items-center">
                 <p className="text-foreground font-semibold text-sm">&quot;{item.idiom}&quot;</p>
-                <span className="text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">{item.level}</span>
+                <span className="text-sm text-primary bg-tint-blue px-2 py-0.5 rounded-full">{item.level}</span>
               </div>
-              <p className="text-primary text-xs mt-0.5">{item.meaning}</p>
-              <p className="text-muted-foreground text-xs italic mt-1">{item.example}</p>
+              <p className="text-primary text-sm mt-0.5">{item.meaning}</p>
+              <p className="text-muted-foreground text-sm italic mt-1">{item.example}</p>
             </div>
           ))}
         </div>}
@@ -81,21 +79,21 @@ export default function IdiomsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map(idiom => (
           <div key={idiom.id}
-            className={`rounded-2xl border p-5 transition-all cursor-pointer ${
+            className={`rounded-2xl p-5 transition-all cursor-pointer ${
               savedWords.has(idiom.idiom)
-                ? 'bg-green-500/5 border-green-500/15'
-                : 'bg-card border-border hover:border-primary/40'
+                ? 'bg-tint-green'
+                : 'bg-card'
             }`}
             onClick={() => toggleFlip(idiom.id)}>
 
             <div className="flex items-start justify-between mb-3">
               <div className="flex-1">
-                <span className="text-xs text-muted-foreground">{idiom.category} · {idiom.level}</span>
+                <span className="text-sm text-muted-foreground">{idiom.category} · {idiom.level}</span>
               </div>
               <button onClick={e => { e.stopPropagation(); void savedWords.toggle({ word: idiom.idiom, translation: idiom.meaning, context: idiom.example }) }}
                 aria-label={savedWords.has(idiom.idiom) ? 'Убрать из словаря' : 'Добавить в словарь'}
                 className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
-                  savedWords.has(idiom.idiom) ? 'bg-green-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-secondary text-muted-foreground hover:text-foreground'
+                  savedWords.has(idiom.idiom) ? 'bg-tint-green text-success' : 'bg-secondary text-muted-foreground hover:text-foreground'
                 }`}>
                 {savedWords.has(idiom.idiom) ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <Plus className="w-3.5 h-3.5" strokeWidth={2} />}
               </button>
@@ -114,7 +112,7 @@ export default function IdiomsPage() {
                 <p className="text-muted-foreground text-sm italic">&ldquo;{idiom.example}&rdquo;</p>
               </div>
             ) : (
-              <button className="text-muted-foreground text-xs">Показать значение</button>
+              <button className="text-muted-foreground text-sm">Показать значение</button>
             )}
           </div>
         ))}

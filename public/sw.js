@@ -1,6 +1,6 @@
 // Сервис-воркер только показывает страницу «Нет подключения».
 // Личные страницы и ответы API в кэш не попадают.
-const CACHE = "fluenta-v2";
+const CACHE = "fluenta-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

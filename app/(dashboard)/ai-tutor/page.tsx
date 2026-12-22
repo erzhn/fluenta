@@ -4,12 +4,12 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
-  BookOpen, Drama, GraduationCap, History, MessageCircle, Mic, MicOff, PenLine, Plus, RotateCcw, Send, X,
-  type LucideIcon,
+  ArrowUp, BookOpen, History, MessageCircle, Mic, MicOff, PenLine, RotateCcw, SquarePen, X, type LucideIcon,
 } from 'lucide-react'
 import { ChatMessage } from '@/components/ai-tutor/ChatMessage'
 import { ChatHistory } from '@/components/ai-tutor/ChatHistory'
 import { ScenarioPicker } from '@/components/ai-tutor/ScenarioPicker'
+import { Zhan } from '@/components/Zhan'
 import { useProfile } from '@/components/ProfileProvider'
 import { toast } from '@/components/ui/Toast'
 import { useSavedWords } from '@/hooks/useSavedWords'
@@ -24,11 +24,13 @@ type ChatMode = 'tutor' | 'conversation' | 'roleplay'
 
 const MAX_INPUT = 2000
 
-const MODES: { id: ChatMode; label: string; icon: LucideIcon }[] = [
-  { id: 'tutor',        label: 'Учёба',        icon: GraduationCap },
-  { id: 'conversation', label: 'Разговор',     icon: MessageCircle },
-  { id: 'roleplay',     label: 'Ролевая игра', icon: Drama },
+const MODES: { id: ChatMode; label: string }[] = [
+  { id: 'tutor', label: 'Учёба' },
+  { id: 'conversation', label: 'Разговор' },
+  { id: 'roleplay', label: 'Ролевая игра' },
 ]
+
+const ICON_BUTTON = 'w-11 h-11 flex items-center justify-center rounded-xl hover:bg-card transition-colors'
 
 const STARTERS: Record<Exclude<ChatMode, 'roleplay'>, string[]> = {
   tutor: [
@@ -203,98 +205,92 @@ function Chat() {
   return (
     <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 flex flex-col overflow-hidden bg-background h-[calc(100%+3rem)] sm:h-[calc(100%+3.5rem)] md:h-[calc(100%+3rem)]">
       {/* ── Шапка ── */}
-      <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 sm:px-6 py-3 bg-card border-b border-border">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white">
-            <GraduationCap className="w-5 h-5" strokeWidth={1.75} />
+      <header className="shrink-0 px-4 sm:px-6 pt-3 pb-4 border-b border-border">
+        <div className="max-w-3xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <Zhan className="w-11 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-lg leading-tight">Zhan</h1>
+              <p className="text-muted-foreground text-sm truncate">{scenario ? scenario.title : 'AI-репетитор'}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-foreground font-semibold text-sm">Zhan</h1>
-            <p className="text-muted-foreground text-xs truncate">{scenario ? scenario.title : 'AI-репетитор'}</p>
+
+          <div role="group" aria-label="Режим" className="order-last md:order-none w-full md:w-auto grid grid-cols-3 bg-card rounded-2xl p-1">
+            {MODES.map(({ id, label }) => (
+              <button key={id} onClick={() => startChat(id)} aria-pressed={mode === id}
+                className={`px-2 md:px-4 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                  mode === id ? 'bg-background' : 'text-muted-foreground hover:text-foreground'
+                }`}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center -mr-2.5">
+            {scenario && (
+              <button onClick={() => startChat('roleplay')} aria-label="Выбрать другой сценарий" title="Выбрать другой сценарий" className={ICON_BUTTON}>
+                <X className="w-5 h-5" />
+              </button>
+            )}
+            <button onClick={() => setHistoryOpen(true)} aria-label="История диалогов" title="История диалогов" className={ICON_BUTTON}>
+              <History className="w-5 h-5" />
+            </button>
+            <button onClick={() => startChat(mode, scenario)} aria-label="Новый чат" title="Новый чат" className={ICON_BUTTON}>
+              <SquarePen className="w-5 h-5" />
+            </button>
           </div>
         </div>
-
-        <div className="order-last sm:order-none w-full sm:w-auto grid grid-cols-3 sm:flex bg-secondary rounded-xl p-1 gap-1">
-          {MODES.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => startChat(id)} aria-pressed={mode === id}
-              className={`flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                mode === id ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground'
-              }`}>
-              <Icon className="w-3.5 h-3.5 shrink-0" />{label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center">
-          <button onClick={() => setHistoryOpen(true)} aria-label="История диалогов" title="История диалогов"
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
-            <History className="w-4 h-4" />
-          </button>
-          <button onClick={() => startChat(mode, scenario)} aria-label="Новый чат" title="Новый чат"
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
-            <Plus className="w-5 h-5" />
-          </button>
-          {scenario && (
-            <button onClick={() => startChat('roleplay')} aria-label="Выбрать другой сценарий" title="Выбрать другой сценарий"
-              className="w-10 h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
+      </header>
 
       {choosingScenario ? (
         <ScenarioPicker onPick={(s) => startChat('roleplay', s)} />
       ) : (
         <>
           {/* ── Сообщения ── */}
-          <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 min-h-0">
+          <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 min-h-0">
+            <div className="max-w-3xl mx-auto space-y-4">
             {messages.map((msg) => (
               <ChatMessage key={msg.id} message={msg} isSaved={savedWords.has}
                 onToggleWord={(word, translation) => void savedWords.toggle({ word, translation })} />
             ))}
 
             {untouched && (
-              <div className="grid grid-cols-2 gap-2 max-w-md sm:ml-11">
+              <div className="grid grid-cols-2 gap-2 max-w-lg">
                 {QUICK_STARTS.map(({ icon: Icon, label, text }) => (
                   <button key={text} onClick={() => send(text)}
-                    className="flex items-center gap-2 text-left px-3.5 py-3 rounded-xl bg-card border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground text-xs transition-colors">
-                    <Icon className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />{label}
+                    className="flex items-center gap-2.5 text-left px-4 py-3 rounded-2xl bg-tint-blue text-sm font-medium">
+                    <Icon className="w-5 h-5 shrink-0 text-primary" />{label}
                   </button>
                 ))}
               </div>
             )}
 
             {loading && (
-              <div role="status" className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-4 h-4" strokeWidth={1.75} />
-                </div>
-                <div className="bg-card border border-border rounded-2xl rounded-tl-sm px-4 py-3.5 flex gap-1.5 items-center">
+              <div role="status" className="w-fit bg-card rounded-3xl rounded-bl-md px-5 py-4 flex gap-1.5 items-center">
                   <span className="sr-only">Zhan печатает</span>
                   {[0, 1, 2].map((i) => (
                     <motion.span key={i} animate={{ y: [0, -5, 0] }}
                       transition={{ repeat: Infinity, duration: 0.7, delay: i * 0.15, ease: 'easeInOut' }}
                       className="w-2 h-2 bg-muted-foreground rounded-full" />
                   ))}
-                </div>
               </div>
             )}
 
             {error && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-destructive/10 text-destructive text-sm">
+              <div role="alert" className="flex flex-wrap items-center gap-3 px-5 py-2.5 rounded-3xl bg-tint-coral text-on-coral">
                 <span className="flex-1 min-w-40">{error}</span>
                 <button onClick={() => void requestReply(messages)} className="flex items-center gap-1.5 font-semibold hover:underline">
                   <RotateCcw className="w-3.5 h-3.5" />Повторить
                 </button>
               </div>
             )}
+            </div>
           </div>
 
           {/* ── Ввод ── */}
           <form onSubmit={(e) => { e.preventDefault(); send(input) }}
-            className="shrink-0 border-t border-border bg-card px-4 sm:px-6 pt-3 pb-3">
-            <div className="flex items-end gap-2">
+            className="shrink-0 border-t border-border px-4 sm:px-6 py-3">
+            <div className="max-w-3xl mx-auto flex items-end gap-2">
               <textarea
                 ref={textareaRef}
                 aria-label="Сообщение"
@@ -313,21 +309,21 @@ function Chat() {
                 placeholder={listening ? 'Слушаю...' : 'Напиши по-английски...'}
                 rows={1}
                 maxLength={MAX_INPUT}
-                className="flex-1 min-w-0 bg-background border border-border focus:border-primary rounded-xl px-4 py-2.5 text-foreground placeholder:text-muted-foreground text-base sm:text-sm outline-none resize-none leading-relaxed transition-colors"
+                className="flex-1 min-w-0 bg-card rounded-2xl px-4 py-2.5 placeholder:text-muted-foreground text-base outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none leading-relaxed"
               />
               <button type="button" onClick={toggleListening} disabled={loading}
                 aria-label={listening ? 'Остановить запись' : 'Сказать голосом'} aria-pressed={listening}
-                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-colors disabled:opacity-40 ${
-                  listening ? 'bg-red-500/15 border-red-500/60 text-red-500 animate-pulse' : 'bg-background border-border text-muted-foreground hover:text-foreground'
+                className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-colors disabled:opacity-40 ${
+                  listening ? 'bg-tint-coral text-on-coral animate-pulse' : 'hover:bg-card'
                 }`}>
-                {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
               <button type="submit" disabled={!input.trim() || loading} aria-label="Отправить"
-                className="w-11 h-11 rounded-xl bg-primary-solid text-white flex items-center justify-center shrink-0 hover:opacity-90 disabled:opacity-40 transition-opacity">
-                <Send className="w-4 h-4" />
+                className="w-11 h-11 rounded-full bg-primary-solid text-white flex items-center justify-center shrink-0 hover:opacity-90 disabled:opacity-40 transition-opacity">
+                <ArrowUp className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground text-center mt-2">
+            <p className="text-xs text-muted-foreground text-center mt-2">
               <span className="hidden sm:inline">Shift+Enter — новая строка. </span>Zhan может ошибаться.
             </p>
           </form>

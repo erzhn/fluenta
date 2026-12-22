@@ -1,19 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  Check, CheckCircle, ChevronLeft, Dumbbell, FlipHorizontal, Lightbulb, MessageSquare,
-  PartyPopper, RotateCcw, Volume2, VolumeX, X, Zap,
-} from 'lucide-react'
-import { textTone } from '@/lib/utils'
+import { ArrowLeft, Lightbulb, MessageSquare, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { NEXT_AFTER_CORRECT, sameAnswer } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
-import { LEVEL_COLORS, LEVEL_FILLS } from '@/lib/levels'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { triggerConfetti } from '@/components/ui/Confetti'
+import { AnswerOption, Feedback } from '@/components/ui/Answer'
+import { Progress } from '@/components/ui/Progress'
+import { Zhan } from '@/components/Zhan'
 import { LessonNotes } from '@/components/LessonNotes'
 import SpeakingExercise from './SpeakingExercise'
 
@@ -32,25 +30,42 @@ function useDelay() {
   }
 }
 
+const STEPS = ['Теория', 'Примеры', 'Упражнения', 'Тест'] as const
+type Step = typeof STEPS[number]
+
+/** Каркас шага: прогресс сверху, задание в середине, кнопка внизу. */
+function StepFrame({ step, label, value, footer, children }: {
+  step: Step
+  label: string
+  value: number
+  footer?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col h-full">
+      <Progress value={value} label={label} track="bg-card" />
+      <p className="flex justify-between text-sm text-muted-foreground mt-2.5 mb-6">
+        <span>{label}</span><span>Шаг {STEPS.indexOf(step) + 1} из {STEPS.length}</span>
+      </p>
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-1 -m-1">{children}</div>
+      {footer && <div className="shrink-0 pt-4">{footer}</div>}
+    </div>
+  )
+}
+
+const QUESTION = 'text-2xl sm:text-[26px] font-bold leading-snug tracking-tight mb-6'
+
 // ─── Шаг 1: теория ──────────────────────────────────────────
 function TheoryStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto pb-4">
-        <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
-          {lesson.theory.explanation.split('\n').filter(Boolean).map((para, i) => (
-            <p key={i} className="text-foreground text-sm leading-relaxed">{para}</p>
-          ))}
-        </div>
+    <StepFrame step="Теория" label={`Теория, ${lesson.level}, ${lesson.duration}`} value={1 / STEPS.length}
+      footer={<button onClick={onNext} className="btn-violet w-full">К примерам</button>}>
+      <div className="space-y-4">
+        {lesson.theory.explanation.split('\n').filter(Boolean).map((para, i) => (
+          <p key={i} className="text-[17px] leading-relaxed">{para}</p>
+        ))}
       </div>
-      <button
-        onClick={onNext}
-        className="btn-glow mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-[0.98]"
-        style={{ background: LEVEL_FILLS[lesson.level] }}
-      >
-        Далее — Примеры →
-      </button>
-    </div>
+    </StepFrame>
   )
 }
 
@@ -61,7 +76,6 @@ function ExamplesStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }
   const [seen, setSeen] = useState<Set<number>>(new Set())
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const shouldStopRef = useRef(false)
-  const c = LEVEL_COLORS[lesson.level]
   const ex = lesson.theory.examples[cur]
   const allSeen = seen.size === lesson.theory.examples.length
 
@@ -104,71 +118,35 @@ function ExamplesStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }
     }
   }
 
+  const total = lesson.theory.examples.length
+  const FACE = 'absolute inset-0 rounded-3xl flex items-center justify-center p-8 text-center'
   return (
-    <div className="flex flex-col h-full">
-      {/* Progress dots + Play all */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex gap-1.5 flex-1 mr-3">
-          {lesson.theory.examples.map((_, i) => (
-            <div key={i} className="h-1.5 flex-1 rounded-full transition-all"
-              style={{ backgroundColor: seen.has(i) ? c : i === cur ? `${c}60` : 'var(--border)' }} />
-          ))}
-        </div>
-        <button onClick={playAll} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors whitespace-nowrap">
-          {speakingId === 'all' ? <><VolumeX className="w-3.5 h-3.5" /> Стоп</> : <><Volume2 className="w-3.5 h-3.5" /> Озвучить всё</>}
+    <StepFrame step="Примеры" label={`Пример ${cur + 1} из ${total}`} value={seen.size / total}
+      footer={allSeen
+        ? <button onClick={onNext} className="btn-violet w-full">К упражнениям</button>
+        : <button onClick={markSeen} disabled={seen.has(cur)} className="btn-violet w-full">Понятно</button>}>
+      <div className="h-56 cursor-pointer select-none" style={{ perspective: 1000 }} onClick={() => setFlipped((f) => !f)}>
+        <motion.div animate={{ rotateY: flipped ? 180 : 0 }} transition={{ duration: 0.4 }}
+          className="relative h-full" style={{ transformStyle: 'preserve-3d' }}>
+          <div inert={flipped} className={`${FACE} bg-tint-green`} style={{ backfaceVisibility: 'hidden' }}>
+            <p className="text-2xl font-bold leading-snug">{ex.english}</p>
+            <button onClick={(e) => { e.stopPropagation(); speakExample(`ex-${cur}`, ex.english) }} aria-label="Озвучить пример"
+              className="absolute top-2 right-2 w-11 h-11 rounded-xl flex items-center justify-center text-on-green">
+              {speakingId === `ex-${cur}` ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+          </div>
+          <div inert={!flipped} className={`${FACE} bg-card`} style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+            <p className="text-2xl font-bold leading-snug">{ex.russian}</p>
+          </div>
+        </motion.div>
+      </div>
+      <div className="flex justify-center gap-6 mt-3 text-sm font-medium text-primary">
+        <button onClick={() => setFlipped((f) => !f)}>{flipped ? 'Показать английский' : 'Показать перевод'}</button>
+        <button onClick={playAll} className="inline-flex items-center gap-1.5">
+          {speakingId === 'all' ? <><VolumeX className="w-4 h-4" />Стоп</> : <><Volume2 className="w-4 h-4" />Озвучить всё</>}
         </button>
       </div>
-
-      <div className="flex-1 flex flex-col items-center justify-center gap-6">
-        {/* Flip card */}
-        <div className="w-full max-w-sm cursor-pointer select-none" style={{ perspective: 1000 }} onClick={() => setFlipped(f => !f)}>
-          <motion.div animate={{ rotateY: flipped ? 180 : 0 }} transition={{ duration: 0.4 }}
-            style={{ transformStyle: 'preserve-3d', position: 'relative', height: 160 }}>
-            {/* Front — English */}
-            <div className="absolute inset-0 bg-secondary border border-border rounded-2xl flex flex-col items-center justify-center p-6 text-center"
-              style={{ backfaceVisibility: 'hidden' }}>
-              <button
-                onClick={(e) => { e.stopPropagation(); speakExample(`ex-${cur}`, ex.english) }} aria-label="Озвучить пример"
-                className="absolute top-2 right-2 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
-              >
-                {speakingId === `ex-${cur}` ? <VolumeX className="w-4 h-4 text-primary animate-pulse" /> : <Volume2 className="w-4 h-4" />}
-              </button>
-              <div className="text-muted-foreground text-[10px] uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                <FlipHorizontal className="w-3 h-3" />English
-              </div>
-              <div className="text-foreground font-bold text-lg leading-snug">{ex.english}</div>
-              <div className="text-primary text-xs mt-4 opacity-60">нажми чтобы перевернуть</div>
-            </div>
-            {/* Back — Russian */}
-            <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center"
-              style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', backgroundColor: `${c}12`, border: `1px solid ${c}30` }}>
-              <div className="text-[10px] uppercase tracking-widest mb-3" style={{ color: textTone(c) }}>Русский</div>
-              <div className="text-foreground font-bold text-lg">{ex.russian}</div>
-            </div>
-          </motion.div>
-        </div>
-
-        <p className="text-muted-foreground text-xs">
-          {cur + 1} / {lesson.theory.examples.length}
-        </p>
-      </div>
-
-      <div className="mt-4 space-y-2">
-        {!seen.has(cur) && (
-          <button onClick={markSeen}
-            className="w-full py-3 rounded-2xl border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 text-sm font-medium transition-all">
-            Понятно
-          </button>
-        )}
-        {allSeen && (
-          <button onClick={onNext}
-            className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: LEVEL_FILLS[lesson.level] }}>
-            К упражнениям →
-          </button>
-        )}
-      </div>
-    </div>
+    </StepFrame>
   )
 }
 
@@ -182,7 +160,6 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
   const [selected, setSelected] = useState<string | null>(null)
   const [built, setBuilt] = useState<string[]>([])
   const [avail, setAvail] = useState<string[]>(() => shuffledWords(lesson.exercises[0]))
-  const c = LEVEL_COLORS[lesson.level]
   const ex = lesson.exercises[cur]
   const isLast = cur >= lesson.exercises.length - 1
   const delay = useDelay()
@@ -219,6 +196,11 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
     if (avail.length === 1) grade(sentence.join(' ') === ex.answer)
   }
 
+  function resetWords() {
+    setBuilt([])
+    setAvail(shuffledWords(ex))
+  }
+
   const parts = ex.type === 'fill_blank' ? ex.question.split('___') : []
 
   if (mod === 'speaking' && !speakingDone) {
@@ -230,126 +212,92 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
           sampleAnswer={sampleAnswer}
           onComplete={() => setSpeakingDone(true)}
         />
-        <button onClick={() => setSpeakingDone(true)}
-          className="text-muted-foreground hover:text-foreground text-sm text-center transition-colors">
-          Пропустить → к упражнениям
+        <button onClick={() => setSpeakingDone(true)} className="text-muted-foreground hover:text-foreground transition-colors">
+          Пропустить и перейти к упражнениям
         </button>
       </div>
     )
   }
 
+  const total = lesson.exercises.length
+  const footer = answered
+    ? <Feedback key={cur} correct={correct} answer={ex.answer} nextLabel={isLast ? 'К тесту' : 'Дальше'} onNext={next} />
+    : ex.type === 'fill_blank'
+      ? <button onClick={checkInput} disabled={!input.trim()} className="btn-violet w-full">Проверить</button>
+      : ex.type === 'build_sentence' && built.length > 0 && (
+        <button onClick={resetWords} className="w-full flex items-center justify-center gap-2 font-medium text-muted-foreground hover:text-foreground">
+          <RotateCcw className="w-4 h-4" />Собрать заново
+        </button>
+      )
+
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-muted-foreground text-xs">Упражнение {cur + 1} из {lesson.exercises.length}</span>
-        <div className="flex gap-1">
-          {lesson.exercises.map((_, i) => (
-            <div key={i} className="w-5 h-1.5 rounded-full transition-all"
-              style={{ backgroundColor: i < cur ? c : i === cur ? `${c}80` : 'var(--border)' }} />
-          ))}
-        </div>
-      </div>
+    <StepFrame step="Упражнения" label={`Упражнение ${cur + 1} из ${total}`} value={(cur + 1) / total} footer={footer}>
+      <AnimatePresence mode="wait">
+        <motion.div key={cur} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
 
-      <div className="flex-1 overflow-y-auto px-1 -mx-1 py-1">
-        <AnimatePresence mode="wait">
-          <motion.div key={cur} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          {ex.type === 'fill_blank' && (
+            <>
+              <p className={`${QUESTION} !leading-relaxed !mb-4`}>
+                {parts.map((part, i) => (
+                  <span key={i}>
+                    {part}
+                    {i < parts.length - 1 && (
+                      <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
+                        autoFocus autoCapitalize="none" autoComplete="off" spellCheck={false}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); checkInput() } }}
+                        disabled={answered} aria-label="Пропущенное слово"
+                        className={`w-32 h-9 !text-[length:inherit] border-b-2 bg-transparent text-center outline-none ${
+                          !answered ? 'border-primary text-primary' : correct ? 'border-success text-success' : 'border-destructive text-destructive line-through'
+                        }`} />
+                    )}
+                  </span>
+                ))}
+              </p>
+              {ex.hint && !answered && (
+                <p className="flex items-start gap-2 text-muted-foreground"><Lightbulb className="w-5 h-5 mt-0.5 text-primary" /> {ex.hint}</p>
+              )}
+            </>
+          )}
 
-            {ex.type === 'fill_blank' && (
-              <div className="space-y-4">
-                <div className="text-foreground font-medium text-base leading-loose flex flex-wrap items-center gap-x-1">
-                  {parts.map((part, i) => (
-                    <span key={i} className="flex items-center gap-1 flex-wrap">
-                      <span>{part}</span>
-                      {i < parts.length - 1 && (
-                        <input type="text" value={input} onChange={e => !answered && setInput(e.target.value)}
-                          autoFocus autoCapitalize="none" autoComplete="off" spellCheck={false}
-                          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); checkInput() } }}
-                          disabled={answered} placeholder="______" aria-label="Пропущенное слово"
-                          className={`w-28 border-b-2 bg-transparent text-center font-bold outline-none px-1 transition-colors ${
-                            answered ? (correct ? 'border-[#10b981] text-emerald-600 dark:text-emerald-400' : 'border-[#ef4444] text-red-600 dark:text-red-400') : 'border-primary text-primary'
-                          }`} />
-                      )}
-                    </span>
-                  ))}
-                </div>
-                {ex.hint && !answered && <p className="text-muted-foreground text-xs flex items-start gap-1.5"><Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" strokeWidth={1.75} /> {ex.hint}</p>}
+          {ex.type === 'multiple_choice' && (
+            <>
+              <p className={QUESTION}>{ex.question}</p>
+              <div className="space-y-3">
+                {ex.options.map((opt) => (
+                  <AnswerOption key={opt} option={opt} answer={ex.answer} picked={selected ?? undefined} onPick={pickOption} />
+                ))}
               </div>
-            )}
+            </>
+          )}
 
-            {ex.type === 'multiple_choice' && (
-              <div className="space-y-2.5">
-                <p className="text-foreground font-medium text-sm mb-4">{ex.question}</p>
-                {ex.options?.map(opt => (
-                  <button key={opt} onClick={() => pickOption(opt)} disabled={answered}
-                    className={`w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
-                      answered
-                        ? opt === ex.answer ? 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
-                          : opt === selected ? 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
-                          : 'border-border text-muted-foreground'
-                        : 'border-border text-foreground hover:border-primary/40'
-                    }`}>
-                    {opt}
+          {ex.type === 'build_sentence' && (
+            <>
+              <p className={QUESTION}>{ex.question || 'Собери предложение'}</p>
+              <div className={`min-h-36 flex flex-wrap content-start gap-2.5 p-4 rounded-3xl transition-colors ${
+                !answered ? 'bg-card' : correct ? 'bg-tint-green' : 'bg-tint-coral'
+              }`}>
+                {built.length === 0 && <span className="text-muted-foreground">Нажимай на слова по порядку</span>}
+                {built.map((w, i) => (
+                  <button key={`b${i}`} disabled={answered}
+                    onClick={() => { setBuilt((b) => b.filter((_, j) => j !== i)); setAvail((a) => [...a, w]) }}
+                    className="px-4 rounded-xl font-medium bg-background">
+                    {w}
                   </button>
                 ))}
               </div>
-            )}
-
-            {ex.type === 'build_sentence' && (
-              <div className="space-y-4">
-                <p className="text-muted-foreground text-sm">{ex.question || 'Собери предложение:'}</p>
-                <div className="min-h-12 flex flex-wrap gap-2 p-3 rounded-xl border-2 border-dashed border-border bg-muted">
-                  {built.length === 0 && <span className="text-muted-foreground text-sm self-center">Нажми на слова снизу...</span>}
-                  {built.map((w, i) => (
-                    <button key={`b${i}`} onClick={() => { if (answered) return; setBuilt(b => b.filter((_, j) => j !== i)); setAvail(a => [...a, w]) }} disabled={answered}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${
-                        answered ? (correct ? 'bg-[#10b981]/15 border-[#10b981]/40 text-emerald-600 dark:text-emerald-400' : 'bg-[#ef4444]/15 border-[#ef4444]/40 text-red-600 dark:text-red-400')
-                          : 'bg-primary/15 border-primary/40 text-primary hover:bg-primary/25'
-                      }`}>
-                      {w}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {avail.map((w, i) => (
-                    <button key={`a${i}`} onClick={() => addWord(w, i)} disabled={answered}
-                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary border border-border text-foreground hover:bg-secondary/70 transition-all">
-                      {w}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-2.5 mt-5">
+                {avail.map((w, i) => (
+                  <button key={`a${i}`} onClick={() => addWord(w, i)} disabled={answered} className="px-4 rounded-xl font-medium bg-tint-blue">
+                    {w}
+                  </button>
+                ))}
               </div>
-            )}
+            </>
+          )}
 
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {answered && (
-        <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          className={`mt-3 px-4 py-3 rounded-xl text-sm font-medium ${
-            correct ? 'bg-[#10b981]/10 border border-[#10b981]/30 text-emerald-600 dark:text-emerald-400' : 'bg-[#ef4444]/10 border border-[#ef4444]/30 text-red-600 dark:text-red-400'
-          }`}>
-          <span className="inline-flex items-center gap-1.5">{correct ? <><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</> : <><X className="w-4 h-4" strokeWidth={2.5} /> Правильный ответ: {ex.answer}</>}</span>
         </motion.div>
-      )}
-
-      <div className="mt-3">
-        {!answered && ex.type === 'fill_blank' && (
-          <button onClick={checkInput} disabled={!input.trim()}
-            className="w-full py-3.5 rounded-2xl text-white font-bold text-sm disabled:opacity-40 transition-all hover:opacity-90"
-            style={{ background: LEVEL_FILLS[lesson.level] }}>
-            Проверить
-          </button>
-        )}
-        {answered && (
-          <button onClick={next} autoFocus
-            className="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: LEVEL_FILLS[lesson.level] }}>
-            {!isLast ? 'Следующее упражнение →' : 'К тесту →'}
-          </button>
-        )}
-      </div>
-    </div>
+      </AnimatePresence>
+    </StepFrame>
   )
 }
 
@@ -365,7 +313,6 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
   const [cur, setCur] = useState(0)
   const [chosen, setChosen] = useState<string[]>([])
   const [finalScore, setFinalScore] = useState<number | null>(null)
-  const c = LEVEL_COLORS[lesson.level]
   const q = lesson.quiz[cur]
   const picked = chosen.at(cur)
   const isLast = cur >= lesson.quiz.length - 1
@@ -390,81 +337,44 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
     }
   }
 
+  const total = lesson.quiz.length
   if (finalScore !== null) {
-    const pass = finalScore / lesson.quiz.length >= PASS_THRESHOLD
+    const pass = finalScore / total >= PASS_THRESHOLD
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center px-4">
-        <div className="mb-4">{pass ? <PartyPopper className="w-14 h-14 text-emerald-600 dark:text-emerald-400" strokeWidth={1.25} /> : <Dumbbell className="w-14 h-14 text-amber-600 dark:text-amber-400" strokeWidth={1.25} />}</div>
-        <h2 className="text-foreground font-black text-xl mb-2">{pass ? 'Урок завершён!' : 'Попробуй снова'}</h2>
-        <p className="text-muted-foreground text-sm mb-2">{finalScore} из {lesson.quiz.length} правильно</p>
-        {pass && (
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm mb-6">
-            {repeat
-              ? <span className="text-muted-foreground font-medium">Урок уже был пройден, XP за него начислены раньше</span>
-              : <><Zap className="w-4 h-4" />+{xpForLesson(lesson.level)} XP</>}
-          </div>
-        )}
-        {pass && (
-          <button onClick={onBack}
-            className="px-6 py-3 rounded-2xl bg-primary-solid text-white text-sm font-bold hover:opacity-90 transition-opacity">
-            К списку уроков
-          </button>
-        )}
-        {!pass && (
-          <button onClick={() => { setCur(0); setChosen([]); setFinalScore(null) }}
-            className="flex items-center gap-2 mt-4 px-6 py-3 rounded-2xl border border-border text-foreground text-sm font-bold hover:border-primary/40 transition-all">
-            <RotateCcw className="w-4 h-4" />Пройти тест снова
-          </button>
-        )}
+      <div className={`rounded-3xl p-8 text-center ${pass ? 'bg-tint-green text-on-green' : 'bg-tint-yellow text-on-yellow'}`}>
+        <Zhan className="w-16 mx-auto mb-5" />
+        <h2 className="text-foreground text-[28px] leading-tight mb-2">{pass ? 'Урок завершён!' : 'Почти получилось'}</h2>
+        <p>{finalScore} из {total} правильно</p>
+        <p className="mt-1">
+          {!pass ? `Чтобы засчитать урок, ответь верно на ${Math.ceil(total * PASS_THRESHOLD)} из ${total}`
+            : repeat ? 'Урок уже был пройден, XP за него начислены раньше'
+            : <strong className="text-foreground">+{xpForLesson(lesson.level)} XP</strong>}
+        </p>
+        {pass
+          ? <button onClick={onBack} className="btn-violet w-full sm:w-auto mt-6">К списку уроков</button>
+          : <button onClick={() => { setCur(0); setChosen([]); setFinalScore(null) }} className="btn-violet w-full sm:w-auto mt-6">
+              <RotateCcw className="w-4 h-4" />Пройти тест снова
+            </button>}
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-muted-foreground text-xs">Вопрос {cur + 1} из {lesson.quiz.length}</span>
-        <div className="flex gap-1">
-          {lesson.quiz.map((_, i) => (
-            <div key={i} className="w-4 h-1.5 rounded-full transition-all"
-              style={{ backgroundColor: i < cur ? c : i === cur ? `${c}80` : 'var(--border)' }} />
-          ))}
-        </div>
-      </div>
-
-      <div className="flex-1 space-y-2.5 overflow-y-auto px-1 -mx-1 py-1">
-        <p className="text-foreground font-medium text-sm mb-4">{q.question}</p>
-        {q.options.map(opt => (
-          <button key={`${cur}-${opt}`} onClick={() => pick(opt)} disabled={picked !== undefined}
-            className={`w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
-              picked === undefined ? 'border-border text-foreground hover:border-primary/40'
-                : opt === q.answer ? 'border-[#10b981] bg-[#10b981]/15 text-emerald-600 dark:text-emerald-400'
-                : opt === picked ? 'border-[#ef4444] bg-[#ef4444]/15 text-red-600 dark:text-red-400'
-                : 'border-border text-muted-foreground'
-            }`}>
-            {opt}
-          </button>
+    <StepFrame step="Тест" label={`Вопрос ${cur + 1} из ${total}`} value={(cur + 1) / total}
+      footer={picked !== undefined && (
+        <Feedback key={cur} correct={picked === q.answer} answer={q.answer} nextLabel={isLast ? 'Посмотреть результат' : 'Дальше'} onNext={next} />
+      )}>
+      <p className={QUESTION}>{q.question}</p>
+      <div className="space-y-3">
+        {q.options.map((opt) => (
+          <AnswerOption key={`${cur}-${opt}`} option={opt} answer={q.answer} picked={picked} onPick={pick} />
         ))}
       </div>
-
-      {picked !== undefined && (
-        <>
-          <p role="status" className="sr-only">{picked === q.answer ? 'Правильно' : `Неправильно. Правильный ответ: ${q.answer}`}</p>
-          <button onClick={next} autoFocus
-            className="mt-4 w-full py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:opacity-90"
-            style={{ background: LEVEL_FILLS[lesson.level] }}>
-            {isLast ? 'Посмотреть результат' : 'Следующий вопрос →'}
-          </button>
-        </>
-      )}
-    </div>
+    </StepFrame>
   )
 }
 
 // ─── Плеер урока ────────────────────────────────────────────
-const STEPS = ['Теория', 'Примеры', 'Упражнения', 'Тест'] as const
-type Step = typeof STEPS[number]
-
 export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
   lesson: Lesson
   alreadyCompleted: boolean
@@ -472,50 +382,22 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
   onComplete: (score: number) => void
 }) {
   const [step, setStep] = useState<Step>('Теория')
-  const stepIdx = STEPS.indexOf(step)
-  const c = LEVEL_COLORS[lesson.level]
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-10.5rem)] md:h-[calc(100dvh-8rem)] max-h-[800px]">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-5 shrink-0">
-        <button onClick={onBack}
-          className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-sm transition-colors">
-          <ChevronLeft className="w-4 h-4" />Назад
+    <div className="flex flex-col h-[calc(100dvh-10.5rem)] md:h-[calc(100dvh-4rem)] max-h-[860px]">
+      <header className="flex items-center gap-1 mb-4 shrink-0">
+        <button onClick={onBack} aria-label="Назад к урокам" className="w-11 -ml-2.5 flex items-center justify-center rounded-xl hover:bg-card">
+          <ArrowLeft className="w-6 h-6" />
         </button>
-        <div className="flex-1" />
-        <Link href={`/ai-tutor?topic=${encodeURIComponent(lesson.title)}`}
-          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
-          <MessageSquare className="w-3.5 h-3.5" />Спросить Zhan
+        <h1 className="flex-1 min-w-0 truncate text-xl text-center sm:text-left sm:px-2">{lesson.title}</h1>
+        <Link href={`/ai-tutor?topic=${encodeURIComponent(lesson.title)}`} aria-label="Спросить Zhan" title="Спросить Zhan"
+          className="w-11 flex items-center justify-center rounded-xl hover:bg-card">
+          <MessageSquare className="w-5 h-5" />
         </Link>
         <LessonNotes key={lesson.id} lessonId={lesson.id} />
-        <span className="text-xs font-black px-2.5 py-1 rounded-lg"
-          style={{ backgroundColor: `${c}20`, color: textTone(c) }}>
-          {lesson.level}
-        </span>
-        <span className="text-muted-foreground text-xs hidden sm:inline">{lesson.duration}</span>
-      </div>
+      </header>
 
-      <h1 className="text-foreground font-black text-lg mb-4 shrink-0">{lesson.title}</h1>
-
-      {/* Step indicator */}
-      <div className="flex items-center gap-1 mb-6 shrink-0">
-        {STEPS.map((s, i) => (
-          <div key={s} className="flex items-center gap-1 flex-1">
-            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex-1 justify-center ${
-              i < stepIdx ? 'text-emerald-600 dark:text-emerald-400' : i === stepIdx ? 'text-foreground' : 'text-muted-foreground'
-            }`} style={i === stepIdx ? { backgroundColor: `${c}20`, color: textTone(c) } : {}}>
-              {i < stepIdx && <CheckCircle className="w-3 h-3 shrink-0" />}
-              <span className="hidden sm:inline">{s}</span>
-              <span className="sm:hidden">{i + 1}</span>
-            </div>
-            {i < STEPS.length - 1 && <div className="w-3 h-px bg-secondary shrink-0" />}
-          </div>
-        ))}
-      </div>
-
-      {/* Step content */}
-      <div className="flex-1 min-h-0 overflow-hidden p-1 -m-1">
+      <div className="flex-1 min-h-0">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }} className="h-full">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AnswerOption, Feedback } from '@/components/ui/Answer'
 
 export interface Choice { question: string; options: string[]; answer: string; explanation?: string }
 
@@ -9,40 +10,23 @@ export function ChoiceExercise({ exercise, onAnswer, onNext }: {
   onAnswer: (correct: boolean) => void
   onNext: () => void
 }) {
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string>()
 
   function pick(option: string) {
     setPicked(option)
     onAnswer(option === exercise.answer)
   }
 
-  function style(option: string) {
-    if (picked === null) return 'border-border text-foreground hover:border-primary/50'
-    if (option === exercise.answer) return 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-    if (option === picked) return 'border-red-500 bg-red-500/10 text-red-600 dark:text-red-400'
-    return 'border-border text-muted-foreground'
-  }
-
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-      <p className="text-foreground text-lg leading-relaxed">{exercise.question}</p>
-      <div className="grid sm:grid-cols-2 gap-2">
+    <div className="space-y-5">
+      <p className="text-2xl font-semibold leading-snug">{exercise.question}</p>
+      <div className="grid sm:grid-cols-2 gap-3">
         {exercise.options.map((option) => (
-          <button key={option} onClick={() => pick(option)} disabled={picked !== null}
-            className={`px-4 py-3 rounded-xl border text-left transition-colors ${style(option)}`}>
-            {option}
-          </button>
+          <AnswerOption key={option} option={option} answer={exercise.answer} picked={picked} onPick={pick} />
         ))}
       </div>
-      {picked !== null && (
-        <>
-          <p role="status" className="text-muted-foreground text-sm">
-            <b className="text-foreground">{picked === exercise.answer ? 'Правильно.' : `Правильный ответ: ${exercise.answer}.`}</b> {exercise.explanation}
-          </p>
-          <button onClick={onNext} autoFocus className="w-full py-3 rounded-xl bg-primary-solid text-white font-semibold hover:opacity-90 transition-opacity">
-            Следующее упражнение
-          </button>
-        </>
+      {picked !== undefined && (
+        <Feedback correct={picked === exercise.answer} answer={exercise.answer} note={exercise.explanation} onNext={onNext} />
       )}
     </div>
   )

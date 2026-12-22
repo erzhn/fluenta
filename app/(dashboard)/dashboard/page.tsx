@@ -1,25 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  Sparkles, ArrowRight, Play, Mic, Layers, Award,
-  Flame, Trophy, Star, Loader2, Bot, Target,
-} from "lucide-react";
-import { useAIGenerate } from '@/hooks/useAIGenerate';
+import { ArrowRight, Check, Clock, Flame, Loader2, Layers } from "lucide-react";
+import { useAIGenerate } from "@/hooks/useAIGenerate";
 import { useDueWords } from "@/hooks/useDueWords";
+import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useProfile } from "@/components/ProfileProvider";
+import { Progress } from "@/components/ui/Progress";
 import { Spinner } from "@/components/ui/Spinner";
 import { WordOfDay } from "@/components/WordOfDay";
+import { Zhan } from "@/components/Zhan";
 import { loadActivity } from "@/lib/activity";
 import { postJSON } from "@/lib/api-client";
 import { localDate } from "@/lib/date";
-import { getLevelFromXP } from "@/lib/gamification";
-import { toLevel } from "@/lib/levels";
-import { count, WORDS } from "@/lib/plural";
+import { nextLesson } from "@/lib/lesson-progress";
+import type { Lesson } from "@/lib/lessons-data";
+import { toLevel, type Level } from "@/lib/levels";
+import { count, DAYS, plural, WORDS } from "@/lib/plural";
 import { weekDates } from "@/lib/streak";
 
-const WEEK_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const WEEK = [
+  ["Пн", "Понедельник"], ["Вт", "Вторник"], ["Ср", "Среда"], ["Чт", "Четверг"],
+  ["Пт", "Пятница"], ["Сб", "Суббота"], ["Вс", "Воскресенье"],
+] as const;
+const MINUTES = ["минута", "минуты", "минут"] as const;
 const TIP_KEY = "fluenta_daily_tip";
 
 interface Tip { tip: string; example?: string }
@@ -33,13 +38,6 @@ function readTodaysTip(): Tip | null {
   }
 }
 
-function greeting(hour: number): string {
-  if (hour < 5) return "Доброй ночи";
-  if (hour < 12) return "Доброе утро";
-  if (hour < 17) return "Добрый день";
-  return "Добрый вечер";
-}
-
 export default function DashboardPage() {
   const { profileLoaded } = useProfile();
   return profileLoaded ? <Dashboard /> : <Spinner />;
@@ -47,32 +45,10 @@ export default function DashboardPage() {
 
 function Dashboard() {
   const { userId, profile, email } = useProfile();
-  const vocabDue = useDueWords();
+  const dueWords = useDueWords();
   const level = toLevel(profile?.cefr_level);
   const [todayMinutes, setTodayMinutes] = useState(0);
-  const [activeDays, setActiveDays] = useState<boolean[]>(() => WEEK_LABELS.map(() => false));
-  const { generate, loading: tipLoading } = useAIGenerate();
-  const [dailyTip, setDailyTip] = useState<Tip | null>(readTodaysTip);
-
-  async function loadTip() {
-    const tip = await generate<Tip>("daily_tip", "learning English", level);
-    if (!tip) return;
-    setDailyTip(tip);
-    localStorage.setItem(TIP_KEY, JSON.stringify({ date: localDate(), tip }));
-  }
-
-  // Совет обновляется сам один раз в день, дальше берётся сохранённый.
-  useEffect(() => {
-    if (readTodaysTip()) return;
-    let active = true;
-    postJSON<Tip>("/api/ai/generate", { type: "daily_tip", context: "learning English", level })
-      .then((tip) => {
-        localStorage.setItem(TIP_KEY, JSON.stringify({ date: localDate(), tip }));
-        if (active) setDailyTip(tip);
-      })
-      .catch((error) => console.warn("[dashboard] tip:", error.message));
-    return () => { active = false; };
-  }, [level]);
+  const [activeDays, setActiveDays] = useState<boolean[]>(() => WEEK.map(() => false));
 
   useEffect(() => {
     if (!userId) return;
@@ -91,196 +67,202 @@ function Dashboard() {
     return () => { active = false; };
   }, [userId, profile?.xp]);
 
-  const levelInfo = getLevelFromXP(profile?.xp ?? 0);
   const firstName = profile?.full_name?.split(" ")[0] || email.split("@")[0];
-
-  const now = new Date();
-  const todayIdx = (now.getDay() + 6) % 7;
-  const dateLabel = `${WEEK_LABELS[todayIdx]} · ${now.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`;
-
-  const goalMinutes = profile?.daily_goal_minutes || 20;
-  const ringPct = Math.min(100, Math.round((todayMinutes / goalMinutes) * 100));
-  const minutesLeft = Math.max(0, goalMinutes - todayMinutes);
-
-  const xp = profile?.xp ?? 0;
   const streak = profile?.streak ?? 0;
-  const badges = [
-    { earned: xp > 0,       cls: "b1", Icon: Star,   label: "Первые шаги" },
-    { earned: streak >= 3,  cls: "b2", Icon: Flame,  label: "Стрик 3 дня" },
-    { earned: xp >= 500,    cls: "b3", Icon: Trophy, label: "500 XP" },
-  ];
-  const badgesLeft = badges.filter((b) => !b.earned).length;
+  const goal = profile?.daily_goal_minutes || 20;
+  const left = Math.max(0, goal - todayMinutes);
 
   return (
-    <div className="quest">
-      <div className="q-inner space-y-1">
-
-        {/* ── Hero ── */}
-        <section className="q-hero anim-up">
-          <div>
-            <span className="q-eyebrow">{dateLabel}</span>
-            <h1 className="q-display">
-              {firstName ? <>{greeting(now.getHours())}, {firstName}!<br /><span>Готов к маленькой победе?</span></>
-                         : <>Добро пожаловать<br /><span>в Fluenta.</span></>}
-            </h1>
-            <p>Сегодня достаточно {goalMinutes} минут, чтобы стать увереннее в английском.</p>
-          </div>
-          <div className="q-orbit">
-            <span className="q-planet"><Sparkles className="w-6 h-6" strokeWidth={2} /></span>
-            <div className="q-orbit-ring" style={{ position: "absolute", inset: 0 }}>
-              <span className="q-dot q-dot-1" />
-              <span className="q-dot q-dot-2" />
-            </div>
-          </div>
-        </section>
-
-        {/* ── Фокус дня + Цель ── */}
-        <section className="q-focus-grid anim-up delay-1">
-          <article className="q-card q-focus">
-            <div className="flex items-center justify-between text-xs q-muted">
-              <span className="q-pill"><Sparkles className="w-3 h-3" /> Фокус дня</span>
-              <span>~12 мин</span>
-            </div>
-            <h2 className="q-display">Разговор<br />с Zhan AI</h2>
-            <p>Живая практика с AI-репетитором · {level}</p>
-            <div className="flex items-end justify-between mt-7">
-              <div className="q-teacher">
-                <span>Z</span>
-                <small className="q-muted">с Zhan AI</small>
-              </div>
-              <Link href="/ai-tutor" className="q-btn-primary">
-                Начать <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </article>
-
-          <article className="q-card q-daily">
-            <span className="q-eyebrow">Твоя цель на сегодня</span>
-            <h3 className="q-display">{todayMinutes} <small>/ {goalMinutes} минут</small></h3>
-            <p className="q-muted text-sm">
-              {ringPct >= 100 ? "Цель на сегодня выполнена!" : `Осталось ${minutesLeft} мин`}
-            </p>
-            <div className="q-ring" style={{
-              background: `radial-gradient(closest-side, #191a30 76%, transparent 77%), conic-gradient(var(--q-violet) ${ringPct}%, #363756 0)`,
-            }}>
-              <strong className="q-display">{ringPct}%</strong>
-              <span>выполнено</span>
-            </div>
-            <div className="q-days">
-              {WEEK_LABELS.map((d, i) => (
-                <span key={d} className={i === todayIdx ? "today" : activeDays[i] ? "done" : ""}>{d}</span>
-              ))}
-            </div>
-          </article>
-        </section>
-
-        {/* ── Продолжить путь ── */}
-        <div className="q-section-head anim-up delay-1">
-          <div>
-            <span className="q-eyebrow">Твоя траектория</span>
-            <h2 className="q-display">Продолжить путь</h2>
-          </div>
-          <Link href="/my-plan" className="q-link">Весь план <ArrowRight className="w-3.5 h-3.5" /></Link>
+    <div className="max-w-[1100px] mx-auto px-1 md:px-4 md:py-2">
+      <header className="flex items-start justify-between gap-4 mb-7">
+        <div className="min-w-0">
+          <h1 className="text-[32px] leading-[1.12] break-words">{firstName ? `Привет, ${firstName}!` : "Привет!"}</h1>
+          <p className="text-muted-foreground mt-1.5">
+            {left === 0
+              ? "Цель на сегодня выполнена"
+              : `${plural(left, ["Осталась", "Осталось", "Осталось"])} ${count(left, MINUTES)} до цели на сегодня`}
+          </p>
         </div>
-        <Link href="/lessons" className="block">
-          <article className="q-card q-path q-hoverable">
-            <div className="q-path-icon"><Layers className="w-6 h-6" strokeWidth={1.75} /></div>
-            <div className="q-path-info">
-              <span className="q-eyebrow">
-                Уровень {levelInfo.level} · {level}
+        {streak > 0 && (
+          <span className="hidden md:flex shrink-0 items-center gap-2 bg-card rounded-2xl px-4 py-2.5 font-semibold">
+            <Flame className="w-5 h-5 text-primary" /> {count(streak, DAYS)}
+          </span>
+        )}
+      </header>
+
+      <div className="grid lg:grid-cols-[2fr_1fr] gap-3 lg:gap-6 items-start">
+        {/* На телефоне колонки распадаются, и блоки идут в порядке order. */}
+        <div className="contents lg:grid lg:gap-6">
+          <TalkBlock level={level} />
+          <div className="order-3 mt-4 lg:mt-0"><LessonBlock level={level} /></div>
+          <div className="order-4 mt-4 lg:mt-0"><Week activeDays={activeDays} /></div>
+          <div className="order-6 mt-4 lg:mt-0"><TipBlock level={level} /></div>
+        </div>
+        <div className="contents lg:grid lg:gap-6">
+          <div className="order-2 grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6">
+            <Link href="/vocabulary" className="flex flex-col bg-tint-yellow rounded-3xl p-5">
+              <span className="flex items-start justify-between">
+                <strong className="text-[44px] leading-none font-bold tracking-tight">{dueWords}</strong>
+                <Layers className="hidden lg:block w-6 h-6 text-on-yellow" />
               </span>
-              <h3 className="q-display">{levelInfo.name}</h3>
-              <p className="q-muted text-[13px]">
-                {`${levelInfo.current.toLocaleString("ru-RU")} / ${levelInfo.next.toLocaleString("ru-RU")} XP до следующего уровня`}
-              </p>
-              <div className="q-bar"><i style={{ width: `${levelInfo.progress}%` }} /></div>
-            </div>
-            <span className="q-play"><Play className="w-4 h-4 fill-current" strokeWidth={0} /></span>
-          </article>
-        </Link>
-
-        {/* ── Быстрая практика ── */}
-        <div className="q-section-head anim-up delay-2">
-          <div>
-            <span className="q-eyebrow">Быстрая практика</span>
-            <h2 className="q-display">Прокачай навык</h2>
-          </div>
-          <Link href="/grammar" className="q-link">Грамматика <ArrowRight className="w-3.5 h-3.5" /></Link>
-        </div>
-        <section className="q-skill-grid anim-up delay-2">
-          <Link href="/pronunciation" className="q-card q-skill q-hoverable mint">
-            <span className="q-skill-icon"><Mic className="w-5 h-5" strokeWidth={1.75} /></span>
-            <span className="q-eyebrow">Произношение</span>
-            <h3 className="q-display">Скажи правильно</h3>
-            <p>Короткие фразы с мгновенной обратной связью</p>
-            <span className="q-skill-cta">Попробовать <ArrowRight className="w-3.5 h-3.5" /></span>
-          </Link>
-
-          <Link href="/vocabulary" className="q-card q-skill q-hoverable lilac">
-            <span className="q-skill-icon"><Layers className="w-5 h-5" strokeWidth={1.75} /></span>
-            <span className="q-eyebrow">Словарь · SRS</span>
-            <h3 className="q-display">{vocabDue > 0 ? `На повторение: ${count(vocabDue, WORDS)}` : "Словарь на повторение"}</h3>
-            <p>Закрепи слова интервальным повторением</p>
-            <span className="q-skill-cta">Повторить <ArrowRight className="w-3.5 h-3.5" /></span>
-          </Link>
-
-          <article className="q-card q-skill" style={{ minHeight: 200 }}>
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <span className="q-eyebrow">Твой прогресс</span>
-                <h3 className="q-display" style={{ marginTop: 4 }}>Коллекция</h3>
+              <span className="mt-auto pt-3 flex items-baseline justify-between text-on-yellow">
+                {plural(dueWords, WORDS)} на сегодня
+                <span className="hidden lg:inline text-primary font-medium">{dueWords > 0 ? "Повторить" : "Открыть"}</span>
+              </span>
+            </Link>
+            <div className="bg-tint-green rounded-3xl p-5">
+              <div className="flex items-start justify-between">
+                <strong className="text-[44px] leading-none font-bold tracking-tight">{todayMinutes}</strong>
+                <Clock className="hidden lg:block w-6 h-6 text-on-green" />
               </div>
-              <Link href="/achievements" className="q-link" aria-label="Все достижения">
-                <Award className="w-4 h-4" />
-              </Link>
+              <p className="pt-3 text-on-green">из {count(goal, ["минуты", "минут", "минут"])}</p>
+              <Progress value={todayMinutes / goal} label="Цель на день" className="mt-3" />
             </div>
-            <div className="q-badges">
-              {badges.map((b) => (
-                <span key={b.cls} className={`q-badge ${b.earned ? b.cls : "locked"}`} title={b.label} role="img" aria-label={`${b.label}: ${b.earned ? "получено" : "ещё не получено"}`}>
-                  {b.earned ? <b.Icon className="w-5 h-5" strokeWidth={1.75} /> : <Target className="w-4 h-4" />}
-                </span>
-              ))}
-            </div>
-            <p className="q-muted text-[11px]" style={{ marginTop: 18 }}>
-              {badgesLeft > 0 ? `Осталось собрать: ${badgesLeft}` : "Первые награды собраны"}
-            </p>
-          </article>
-        </section>
-
-        {/* ── Слово дня ── */}
-        <div className="q-section-head anim-up delay-3">
-          <div>
-            <span className="q-eyebrow">Новое слово</span>
-            <h2 className="q-display">Слово дня</h2>
           </div>
+          <div className="order-5 mt-4 lg:mt-0"><WordOfDay /></div>
         </div>
-        <div className="anim-up delay-3"><WordOfDay /></div>
-
-        {/* ── AI совет дня ── */}
-        <article className="q-card anim-up delay-3" style={{ padding: 22, marginTop: 18 }}>
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-semibold flex items-center gap-2">
-              <Bot className="w-4 h-4" style={{ color: "var(--q-lav)" }} strokeWidth={1.75} /> AI совет дня
-            </p>
-            <button onClick={() => void loadTip()} disabled={tipLoading}
-              className="q-btn-primary" style={{ padding: "8px 14px", fontSize: 12 }}>
-              {tipLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              {tipLoading ? 'Думаю...' : dailyTip ? 'Другой совет' : 'Получить совет'}
-            </button>
-          </div>
-          {dailyTip ? (
-            <div>
-              <p className="text-sm" style={{ color: "#dcdcf0" }}>{dailyTip.tip}</p>
-              {dailyTip.example && (
-                <p className="text-xs q-muted italic mt-2" style={{ borderLeft: "2px solid var(--q-violet)", paddingLeft: 12 }}>
-                  {dailyTip.example}
-                </p>
-              )}
-            </div>
-          ) : <p className="text-sm q-muted">Короткий совет под твой уровень.</p>}
-        </article>
-
       </div>
     </div>
+  );
+}
+
+function TalkBlock({ level }: { level: Level }) {
+  return (
+    <section className="order-1 bg-tint-blue rounded-3xl p-5 lg:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl lg:text-[28px] leading-tight">Поговорим на английском?</h2>
+          <p className="text-on-blue mt-1 lg:mt-2">12 минут с Zhan, уровень {level}</p>
+        </div>
+        <Zhan className="w-12 lg:w-14" />
+      </div>
+      <Link href="/ai-tutor" className="btn-violet w-full lg:w-auto min-h-[54px] mt-5 lg:mt-6">Начать разговор</Link>
+    </section>
+  );
+}
+
+/** Следующий урок и сколько уроков уровня уже пройдено. */
+function LessonBlock({ level }: { level: Level }) {
+  const { completed, loading } = useLessonProgress();
+  // Тексты уроков весят около 480 КБ, поэтому грузим их отдельно от главной.
+  const [lessons, setLessons] = useState<Lesson[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    import("@/lib/lessons-data")
+      .then((module) => { if (active) setLessons(module.LESSONS); })
+      .catch((error) => console.error("[dashboard] lessons:", error));
+    return () => { active = false; };
+  }, []);
+
+  if (!lessons || loading) return <div className="bg-card rounded-3xl h-[148px] animate-pulse" />;
+
+  const lesson = nextLesson(lessons, completed, level);
+  if (!lesson) {
+    return (
+      <Link href="/modules" className="flex items-center justify-between gap-4 bg-card rounded-3xl p-5">
+        <span>
+          <span className="block text-xl font-semibold">Все уроки пройдены</span>
+          <span className="block text-muted-foreground mt-1">Продолжай в модулях</span>
+        </span>
+        <ArrowRight className="w-6 h-6" />
+      </Link>
+    );
+  }
+
+  const sameLevel = lessons.filter((l) => l.level === lesson.level);
+  const done = sameLevel.filter((l) => completed[l.id]).length;
+  return (
+    <Link href={`/lessons?open=${lesson.id}`} className="block bg-card rounded-3xl p-5 lg:px-6">
+      <span className="flex items-center justify-between gap-4">
+        <span className="min-w-0">
+          <span className="block text-sm text-muted-foreground">
+            {Object.keys(completed).length > 0 ? "Продолжить урок" : "Начать урок"}
+          </span>
+          <span className="block text-xl font-semibold mt-1">{lesson.title}</span>
+          <span className="block text-sm text-muted-foreground mt-1">{lesson.level}, {lesson.duration}</span>
+        </span>
+        <ArrowRight className="w-6 h-6" />
+      </span>
+      <span className="flex items-center gap-3 mt-4">
+        <Progress value={done / sameLevel.length} label={`Уроки уровня ${lesson.level}`} className="flex-1" />
+        <span className="text-sm text-muted-foreground">{done} из {sameLevel.length}</span>
+      </span>
+    </Link>
+  );
+}
+
+function Week({ activeDays }: { activeDays: boolean[] }) {
+  const today = (new Date().getDay() + 6) % 7;
+  return (
+    <section aria-label="Эта неделя">
+      <h2 className="hidden lg:block text-xl mb-4">Эта неделя</h2>
+      <ul className="grid grid-cols-7">
+        {WEEK.map(([short, full], i) => {
+          const done = activeDays[i];
+          const isToday = i === today;
+          const circle = isToday ? "border-2 border-primary-solid text-primary"
+            : done ? "bg-primary-solid text-white" : "bg-card";
+          return (
+            <li key={short} className="flex flex-col items-center gap-2 text-sm">
+              <span aria-hidden className={`w-9 h-9 lg:w-11 lg:h-11 rounded-full grid place-items-center ${circle}`}>
+                {done ? <Check className="w-4 h-4" strokeWidth={2.5} />
+                  : isToday && <span className="w-2 h-2 rounded-full bg-primary-solid" />}
+              </span>
+              <span aria-hidden className={isToday ? "text-primary font-medium" : done ? "" : "text-muted-foreground"}>{short}</span>
+              <span className="sr-only">{full}{isToday && ", сегодня"}: {done ? "есть занятия" : "занятий нет"}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function TipBlock({ level }: { level: Level }) {
+  const { generate, loading } = useAIGenerate();
+  const [tip, setTip] = useState<Tip | null>(readTodaysTip);
+
+  function keep(next: Tip) {
+    localStorage.setItem(TIP_KEY, JSON.stringify({ date: localDate(), tip: next }));
+    setTip(next);
+  }
+
+  // Совет обновляется сам один раз в день, дальше берётся сохранённый.
+  useEffect(() => {
+    if (readTodaysTip()) return;
+    let active = true;
+    postJSON<Tip>("/api/ai/generate", { type: "daily_tip", context: "learning English", level })
+      .then((next) => { if (active) keep(next); })
+      .catch((error) => console.warn("[dashboard] tip:", error.message));
+    return () => { active = false; };
+  }, [level]);
+
+  async function another() {
+    const next = await generate<Tip>("daily_tip", "learning English", level);
+    if (next) keep(next);
+  }
+
+  let body: ReactNode = <p className="text-muted-foreground">Короткий совет под твой уровень.</p>;
+  if (tip) {
+    body = (
+      <>
+        <p>{tip.tip}</p>
+        {tip.example && <p className="text-muted-foreground mt-2">{tip.example}</p>}
+      </>
+    );
+  }
+  return (
+    <section className="bg-card rounded-3xl p-5 lg:px-6">
+      <div className="flex items-center justify-between gap-3 -mt-2 mb-1">
+        <h2 className="text-sm font-normal tracking-normal text-muted-foreground">Совет дня</h2>
+        <button onClick={() => void another()} disabled={loading}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary disabled:text-muted-foreground">
+          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+          {loading ? "Думаю..." : tip ? "Другой совет" : "Получить совет"}
+        </button>
+      </div>
+      {body}
+    </section>
   );
 }

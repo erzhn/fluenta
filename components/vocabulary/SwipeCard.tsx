@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useAnimation, useMotionValue, useTransform } from 'framer-motion'
-import { Check, X } from 'lucide-react'
+import { BookmarkPlus, Check } from 'lucide-react'
 import type { VocabWord } from '@/lib/vocabulary-data'
 
 const SWIPE_DISTANCE = 100
@@ -29,20 +29,20 @@ export function SwipeCard({ word, onKnow, onLearn }: { word: VocabWord; onKnow: 
         }}
         animate={controls}
         style={{ x, rotate }}
-        className="max-w-sm mx-auto bg-card border border-border rounded-2xl p-8 cursor-grab active:cursor-grabbing select-none text-center touch-pan-y"
+        className="bg-tint-yellow rounded-3xl px-6 py-14 cursor-grab active:cursor-grabbing select-none text-center touch-pan-y"
       >
-        <p className="text-3xl font-bold text-foreground mb-3">{word.word}</p>
-        <p className="text-primary text-lg">{word.translation}</p>
-        <p className="text-muted-foreground text-sm mt-4 italic">«{word.example}»</p>
+        <p className="text-4xl font-bold mb-3 break-words">{word.word}</p>
+        <p className="text-xl font-semibold">{word.translation}</p>
+        <p className="text-on-yellow mt-3">{word.example}</p>
       </motion.div>
-      <div className="flex gap-3 max-w-sm mx-auto mt-4">
+      <div className="flex gap-3 mt-4">
         <button onClick={() => void leave(-1)}
-          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary/10 border border-primary/30 text-primary font-semibold">
-          <X className="w-4 h-4" />Буду учить
+          className="flex-1 min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
+          <BookmarkPlus className="w-5 h-5" />Буду учить
         </button>
         <button onClick={() => void leave(1)}
-          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold">
-          <Check className="w-4 h-4" />Знаю
+          className="flex-1 min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
+          <Check className="w-5 h-5" />Знаю
         </button>
       </div>
     </div>

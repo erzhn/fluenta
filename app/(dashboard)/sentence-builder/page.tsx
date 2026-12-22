@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Sparkles, Loader2, CheckCircle2, Check, X, AlignLeft, RotateCcw } from 'lucide-react'
+import { Sparkles, Loader2, CheckCircle2, Check, X, RotateCcw } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
@@ -117,7 +117,7 @@ export default function SentenceBuilderPage() {
   if (!current) {
     return (
       <div className="max-w-3xl mx-auto text-center py-20 pb-8">
-        <CheckCircle2 className="w-9 h-9 mx-auto mb-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+        <CheckCircle2 className="w-9 h-9 mx-auto mb-3 text-success" strokeWidth={1.5} />
         <p className="text-foreground font-semibold mb-2">Все предложения для уровня {level} пройдены!</p>
         <button onClick={() => show(0, 'A1', [])}
           className="px-5 py-2.5 bg-primary-solid text-white rounded-xl text-sm font-medium mt-4">
@@ -130,36 +130,36 @@ export default function SentenceBuilderPage() {
   return (
     <div className="max-w-3xl mx-auto pb-8">
       <div className="flex items-start justify-between gap-3">
-        <PageHero className="flex-1" title="Собери предложение" icon={AlignLeft} accent="#7c3aed" motif="grid"
+        <PageHero className="flex-1" title="Собери предложение"
           subtitle="Нажимай на слова в правильном порядке" />
         <div className="text-right shrink-0 mt-4">
           <p className="text-foreground font-semibold">{score.correct}/{score.total}</p>
-          <p className="text-muted-foreground text-xs">правильно</p>
+          <p className="text-muted-foreground text-sm">правильно</p>
         </div>
       </div>
 
       <div className="flex gap-2 mb-6">
         {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
           <button key={l} onClick={() => { setLevel(l); show(0, l, []) }}
-            className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all border ${
-              level === l ? 'bg-primary-solid border-primary-solid text-white' : 'bg-card border-border text-muted-foreground hover:text-foreground'
+            className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
+              level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
             }`}>
             {l}
           </button>
         ))}
       </div>
 
-      <div className="bg-card border border-border rounded-2xl p-5 mb-6">
-        <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">Переведи на английский:</p>
+      <div className="bg-card rounded-3xl p-5 mb-6">
+        <p className="text-muted-foreground text-sm mb-2">Переведи на английский:</p>
         <p className="text-foreground text-xl font-semibold">{current.translation}</p>
       </div>
 
-      <div className={`min-h-[72px] border-2 border-dashed rounded-2xl p-4 mb-4 flex flex-wrap gap-2 items-center transition-colors ${
+      <div className={`min-h-32 rounded-3xl p-4 mb-4 flex flex-wrap content-start gap-2.5 transition-colors ${
         checked === null
-          ? 'border-border bg-muted'
+          ? 'bg-card'
           : checked
-          ? 'border-green-500/40 bg-green-500/5'
-          : 'border-red-500/40 bg-red-500/5'
+          ? 'bg-tint-green'
+          : 'bg-tint-coral'
       }`}>
         {selected.length === 0 && (
           <p className="text-muted-foreground text-sm">Нажимай на слова снизу...</p>
@@ -167,8 +167,7 @@ export default function SentenceBuilderPage() {
         {selected.map(item => (
           <button key={item.id}
             onClick={() => deselectWord(item)}
-            className="px-4 py-2 bg-primary/20 border border-primary/40 text-foreground
-              rounded-xl text-sm font-medium hover:bg-primary/30 transition-all active:scale-95">
+            className="px-4 rounded-xl bg-background font-medium">
             {item.word}
           </button>
         ))}
@@ -176,13 +175,13 @@ export default function SentenceBuilderPage() {
 
       {checked !== null && (
         <div role="status" className={`rounded-xl p-3 mb-4 text-center ${
-          checked ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'
+          checked ? 'bg-tint-green' : 'bg-tint-coral'
         }`}>
           {checked ? (
-            <p className="text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</p>
+            <p className="text-success font-semibold inline-flex items-center gap-1.5"><Check className="w-4 h-4" strokeWidth={2.5} /> Правильно!</p>
           ) : (
             <>
-              <p className="text-red-600 dark:text-red-400 font-semibold mb-1 inline-flex items-center gap-1.5"><X className="w-4 h-4" strokeWidth={2.5} /> Неправильно</p>
+              <p className="text-destructive font-semibold mb-1 inline-flex items-center gap-1.5"><X className="w-4 h-4" strokeWidth={2.5} /> Неправильно</p>
               <p className="text-muted-foreground text-sm">
                 Правильно: <span className="text-foreground font-medium">{current.words.join(' ')}</span>
               </p>
@@ -195,8 +194,7 @@ export default function SentenceBuilderPage() {
         {available.map(item => (
           <button key={item.id}
             onClick={() => selectWord(item)}
-            className="px-4 py-2 bg-secondary border border-border text-foreground
-              rounded-xl text-sm font-medium hover:bg-secondary/70 hover:border-primary/40 transition-all active:scale-95">
+            className="px-4 rounded-xl bg-tint-blue font-medium">
             {item.word}
           </button>
         ))}
@@ -205,7 +203,7 @@ export default function SentenceBuilderPage() {
       <div className="mb-6">
         {checked === null ? (
           <button onClick={() => load(current)} disabled={selected.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-3 bg-secondary hover:bg-secondary/70 disabled:opacity-40 text-muted-foreground font-medium rounded-xl transition-colors border border-border">
+            className="inline-flex items-center gap-2 px-5 py-3 bg-secondary hover:bg-secondary/70 disabled:opacity-40 text-muted-foreground font-medium rounded-xl transition-colors">
             <RotateCcw className="w-4 h-4" />Собрать заново
           </button>
         ) : (
@@ -216,12 +214,12 @@ export default function SentenceBuilderPage() {
         )}
       </div>
 
-      <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-xl">
-        <p className="text-xs text-primary font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
+      <div className="mb-4 p-3 bg-tint-blue rounded-xl">
+        <p className="text-sm text-primary font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
         <div className="flex gap-2">
-          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button aria-label="Составить предложения" onClick={() => void generateSentences()} disabled={aiLoading}
-            className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-xs font-medium min-h-[44px]">
+            className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<Sparkles className="w-3.5 h-3.5"/>}
           </button>
         </div>

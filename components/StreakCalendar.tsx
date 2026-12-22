@@ -15,17 +15,17 @@ export function StreakCalendar({ activity }: { activity: Map<string, DayActivity
     return { date, minutes, level }
   })
 
-  const colors = ['var(--border)', '#6366f140', '#6366f180', '#6366f1c0', '#6366f1']
+  const colors = ['var(--secondary)', ...[35, 55, 75, 100].map((n) => `color-mix(in srgb, var(--primary-solid) ${n}%, var(--background))`)]
   const labels = ['Пн', '', 'Ср', '', 'Пт', '', 'Вс']
 
   const weeks: typeof days[] = []
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-5">
+    <section>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-foreground font-semibold text-sm">Активность</p>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <h2 className="text-xl">Активность</h2>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>меньше</span>
           {colors.map((c, i) => (
             <div key={i} className="w-3 h-3 rounded-sm" style={{ background: c }} />
@@ -38,7 +38,7 @@ export function StreakCalendar({ activity }: { activity: Map<string, DayActivity
         <div className="flex gap-1 min-w-max">
           <div className="flex flex-col gap-1 mr-1">
             {labels.map((l, i) => (
-              <div key={i} className="h-3 text-[10px] text-muted-foreground flex items-center w-4">{l}</div>
+              <div key={i} className="h-3 text-xs text-muted-foreground flex items-center w-4">{l}</div>
             ))}
           </div>
           {weeks.map((week, wi) => (
@@ -46,13 +46,13 @@ export function StreakCalendar({ activity }: { activity: Map<string, DayActivity
               {week.map((day, di) => (
                 <div key={di}
                   title={`${parseLocalDate(day.date).toLocaleDateString('ru-RU')}: ${day.minutes} мин`}
-                  className="w-3 h-3 rounded-sm "
+                  className="w-3 h-3 rounded-sm"
                   style={{ background: colors[day.level] }} />
               ))}
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -12,6 +12,7 @@ export function plural(n: number, [one, few, many]: readonly [string, string, st
 export const DAYS = ['день', 'дня', 'дней'] as const
 export const WORDS = ['слово', 'слова', 'слов'] as const
 export const LESSONS_FORMS = ['урок', 'урока', 'уроков'] as const
+export const MINUTES = ['минута', 'минуты', 'минут'] as const
 
 export function count(n: number, forms: readonly [string, string, string]): string {
   return `${n.toLocaleString('ru-RU')} ${plural(n, forms)}`

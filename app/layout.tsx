@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Onest } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-const inter = Inter({
+const onest = Onest({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
 });
 
 const TITLE = "Fluenta: английский с AI-репетитором";
@@ -25,13 +19,13 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ["английский онлайн", "учить английский", "AI репетитор английского", "IELTS подготовка", "fluenta"],
   icons: { icon: "/logo-icon.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Fluenta" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Fluenta" },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Fluenta", locale: "ru_RU", type: "website" },
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#6366F1",
+  themeColor: "#2C56D8",
   width: "device-width",
   initialScale: 1,
 };
@@ -39,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // Класс темы ставит ThemeProvider до первой отрисовки.
-    <html lang="ru" className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="ru" className={`${onest.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>{children}</ThemeProvider>
         {process.env.NODE_ENV === "production" && (
