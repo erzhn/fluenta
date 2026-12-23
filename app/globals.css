@@ -128,44 +128,44 @@
 
 /* ── Dark theme ── */
 .dark {
-  --background:             #15111F;
-  --foreground:             #F4F1FB;
-  --card:                   #211B31;
-  --card-foreground:        #F4F1FB;
-  --popover:                #211B31;
-  --popover-foreground:     #F4F1FB;
+  --background:             #1A1724;
+  --foreground:             #E6E1F0;
+  --card:                   #24202F;
+  --card-foreground:        #E6E1F0;
+  --popover:                #24202F;
+  --popover-foreground:     #E6E1F0;
   --primary:                #CFC6F2;
-  --primary-solid:          #5A4C94; /* фон под белый текст */
-  --primary-foreground:     #15111F;
-  --secondary:              #2F2745;
-  --secondary-foreground:   #F4F1FB;
-  --muted:                  #211B31;
+  --primary-solid:          #4F476E; /* фон под белый текст */
+  --primary-foreground:     #1A1724;
+  --secondary:              #302B40;
+  --secondary-foreground:   #E6E1F0;
+  --muted:                  #24202F;
   --muted-foreground:       #B5ADC9;
   --accent:                 #CFC6F2;
-  --accent-foreground:      #15111F;
+  --accent-foreground:      #1A1724;
   --destructive:            #FFA58F;
-  --border:                 #3A3152;
-  --input:                  #211B31;
+  --border:                 #3B354C;
+  --input:                  #24202F;
   --ring:                   #CFC6F2;
-  --success:                #F4F1FB;
+  --success:                #E6E1F0;
   --warning:                #E8C266;
   --chart-1:                #CFC6F2;
   --chart-2:                #A78BFA;
   --chart-3:                #34D399;
   --chart-4:                #FBBF24;
   --chart-5:                #F87171;
-  --sidebar:                #1C1729;
-  --sidebar-foreground:     #F4F1FB;
+  --sidebar:                #1F1B2A;
+  --sidebar-foreground:     #E6E1F0;
   --sidebar-primary:        #CFC6F2;
-  --sidebar-primary-foreground: #15111F;
-  --sidebar-accent:         #2F2745;
-  --sidebar-accent-foreground: #F4F1FB;
-  --sidebar-border:         #3A3152;
+  --sidebar-primary-foreground: #1A1724;
+  --sidebar-accent:         #302B40;
+  --sidebar-accent-foreground: #E6E1F0;
+  --sidebar-border:         #3B354C;
   --sidebar-ring:           #CFC6F2;
-  --pen:                    #FF7A52;
-  --marker:                 #FFE14A;
+  --pen:                    #F08A68;
+  --marker:                 #F0D668;
   --struck:                 #9A91B3;
-  --tint-blue:              #2A2340;
+  --tint-blue:              #2A2637;
   --tint-yellow:            #4A3F14;
   --tint-green:             #4A3F14;
   --tint-coral:             #45231A;

@@ -24,7 +24,7 @@ const TOPICS: Topic[] = [
 export function ZhanDemo() {
   const [topic, setTopic] = useState(TOPICS[0])
   return (
-    <div className="grid lg:grid-cols-[330px_1fr] gap-x-12 gap-y-6 items-center">
+    <div className="grid lg:grid-cols-[330px_1fr] gap-x-10 gap-y-6 items-center">
       <div>
         <div role="group" aria-label="Тема диалога" className="flex flex-wrap gap-2">
           {TOPICS.map((t) => (
@@ -33,8 +33,8 @@ export function ZhanDemo() {
         </div>
       </div>
       <div key={topic.label} aria-live="polite" className="anim-in">
-        <p lang="en" className="text-lg text-muted-foreground mb-4">{topic.question}</p>
-        <p lang="en" className="text-[28px] sm:text-[40px] xl:text-[46px] font-medium leading-[1.9] sm:leading-[1.75] tracking-[-0.035em]">
+        <p lang="en" className="text-muted-foreground mb-3">{topic.question}</p>
+        <p lang="en" className="text-[23px] sm:text-[32px] font-medium leading-[1.9] sm:leading-[1.75] tracking-[-0.035em]">
           {topic.before}{' '}
           <span className="relative inline-block">
             {topic.wrong
@@ -44,7 +44,7 @@ export function ZhanDemo() {
           </span>{' '}
           {topic.after}
         </p>
-        <p className="hand text-[26px] sm:text-[30px] mt-1">{topic.note}</p>
+        <p className="hand text-[22px] sm:text-[25px] mt-1">{topic.note}</p>
       </div>
     </div>
   )
