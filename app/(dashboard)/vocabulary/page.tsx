@@ -67,7 +67,7 @@ const MODES = [
 ] as const
 type Mode = (typeof MODES)[number]['id']
 
-const DONE = 'bg-tint-green text-on-green rounded-3xl text-center p-8'
+const DONE = 'bg-tint-blue text-on-blue rounded-2xl text-center p-8'
 const GRADE = 'flex-1 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium min-h-14 transition-colors'
 
 function shuffle<T>(items: readonly T[]): T[] {
@@ -376,13 +376,13 @@ function MyWords({ words, reload }: { words: SavedWord[]; reload: () => Promise<
   return (
     <div className="space-y-5">
       {due.length > 0 ? (
-        <section className="bg-tint-yellow text-on-yellow rounded-3xl p-5 sm:p-6">
-          <p className="text-[52px] leading-none font-bold text-foreground">{due.length}</p>
+        <section className="bg-tint-blue text-on-blue rounded-2xl p-6 sm:p-7">
+          <p className="text-[52px] leading-none font-bold text-foreground"><span className="marked">{due.length}</span></p>
           <p className="text-xl font-semibold mt-1.5">{plural(due.length, WORDS)} на сегодня</p>
           <button onClick={() => setSession(shuffle(due).slice(0, SESSION_SIZE))} className="btn-violet w-full mt-5">Повторить</button>
         </section>
       ) : (
-        <p className="bg-tint-green text-on-green font-medium rounded-3xl p-5">Все слова повторены</p>
+        <p className="hand text-[30px]">Все слова повторены</p>
       )}
       <ul>
         {words.map((w) => (
@@ -412,7 +412,7 @@ function Stats({ srs }: { srs: SRSState }) {
   const learned = counts[LAST_BOX]
   return (
     <div className="space-y-8">
-      <section className="bg-tint-green text-on-green rounded-3xl p-5 sm:p-6">
+      <section className="bg-tint-blue text-on-blue rounded-2xl p-6 sm:p-7">
         <p className="text-[52px] leading-none font-bold text-foreground">{learned}</p>
         <p className="mt-2 mb-4">выучено из {VOCABULARY.length}</p>
         <Progress value={learned / VOCABULARY.length} label="Выучено слов" />

@@ -480,12 +480,12 @@ function SpeakTimer({ seconds, onDone }: { seconds: number; onDone: () => void }
     <>
       <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-tint-coral">
         <span className="flex items-center gap-2 text-destructive text-sm font-semibold">
-          <span className="w-2 h-2 rounded-full bg-tint-coral animate-pulse" />Запись
+          <span className="w-2 h-2 rounded-full bg-pen animate-pulse" />Запись
         </span>
         <span className="text-foreground font-bold tabular-nums text-sm">{left} с</span>
       </div>
       <div className="w-full bg-secondary rounded-full h-1">
-        <div className="bg-tint-coral h-1 rounded-full transition-all" style={{ width: `${(left / seconds) * 100}%` }} />
+        <div className="bg-pen h-1 rounded-full transition-all" style={{ width: `${(left / seconds) * 100}%` }} />
       </div>
     </>
   )

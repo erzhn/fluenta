@@ -88,32 +88,32 @@ export function Overview() {
     ))
   }
 
-  const achievements: { icon: LucideIcon; title: string; unlocked: boolean; look: string }[] = [
-    { icon: MessageSquare, title: 'Первый диалог', unlocked: stats.dialogs >= 1, look: 'bg-tint-blue text-on-blue' },
-    { icon: BookOpen, title: '10 слов', unlocked: stats.words >= 10, look: 'bg-tint-yellow text-on-yellow' },
-    { icon: Flame, title: '7 дней подряд', unlocked: streak >= 7, look: 'bg-tint-coral text-on-coral' },
-    { icon: GraduationCap, title: '5 уроков', unlocked: lessonsCount >= 5, look: 'bg-tint-green text-on-green' },
+  const achievements: { icon: LucideIcon; title: string; unlocked: boolean }[] = [
+    { icon: MessageSquare, title: 'Первый диалог', unlocked: stats.dialogs >= 1 },
+    { icon: BookOpen, title: '10 слов', unlocked: stats.words >= 10 },
+    { icon: Flame, title: '7 дней подряд', unlocked: streak >= 7 },
+    { icon: GraduationCap, title: '5 уроков', unlocked: lessonsCount >= 5 },
   ]
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-8">
       <PageHero title="Мой прогресс" />
 
-      <div className="grid grid-cols-2 gap-3 !mt-0">
-        <section aria-label="Опыт" className="col-span-2 bg-tint-blue rounded-3xl p-5 sm:p-6">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 !mt-0">
+        <section aria-label="Опыт" className="col-span-full border-t-2 border-foreground pt-5 pb-6">
           <div className="flex items-start justify-between">
-            <p className="text-[40px] leading-none font-bold"><CountUp value={xp} /> XP</p>
+            <p className="text-[52px] leading-none font-bold tracking-tight"><CountUp value={xp} /> XP</p>
             <Zap className="w-6 h-6 text-primary" />
           </div>
-          <p className="text-on-blue mt-2 mb-4">
+          <p className="text-muted-foreground mt-2 mb-4">
             Уровень {xpLevel.level}, {xpLevel.name}. Ещё {(xpLevel.next - xpLevel.current).toLocaleString('ru-RU')} XP до следующего
           </p>
-          <Progress value={xpLevel.current / xpLevel.next} label="До следующего уровня" />
+          <Progress value={xpLevel.current / xpLevel.next} label="До следующего уровня" track="bg-secondary" />
         </section>
-        <Tile icon={Flame} value={streak} label={`${plural(streak, DAYS)} подряд`} look="bg-tint-yellow text-on-yellow" />
-        <Tile icon={BookOpen} value={lessonsCount} label={plural(lessonsCount, LESSONS_FORMS)} look="bg-tint-green text-on-green" />
-        <Tile icon={Bookmark} value={stats.words} label={`${plural(stats.words, WORDS)} в словаре`} look="bg-card text-muted-foreground" />
-        <Tile icon={MessageSquare} value={stats.dialogs} label={`${plural(stats.dialogs, ['диалог', 'диалога', 'диалогов'])} с Zhan`} look="bg-card text-muted-foreground" />
+        <Tile icon={Flame} value={streak} label={`${plural(streak, DAYS)} подряд`} />
+        <Tile icon={BookOpen} value={lessonsCount} label={plural(lessonsCount, LESSONS_FORMS)} />
+        <Tile icon={Bookmark} value={stats.words} label={`${plural(stats.words, WORDS)} в словаре`} />
+        <Tile icon={MessageSquare} value={stats.dialogs} label={`${plural(stats.dialogs, ['диалог', 'диалога', 'диалогов'])} с Zhan`} />
       </div>
 
       <MinutesChart days={week} />
@@ -147,7 +147,7 @@ export function Overview() {
         <ul className="grid grid-cols-4 gap-2 text-center text-sm">
           {achievements.map((a) => (
             <li key={a.title} className={a.unlocked ? '' : 'text-muted-foreground'}>
-              <span className={`w-14 h-14 rounded-2xl mx-auto mb-2 flex items-center justify-center ${a.unlocked ? a.look : 'bg-card'}`}>
+              <span className={`w-14 h-14 rounded-2xl mx-auto mb-2 flex items-center justify-center ${a.unlocked ? 'bg-marker text-[#1C1633]' : 'bg-card'}`}>
                 {a.unlocked ? <a.icon className="w-6 h-6" /> : <Lock className="w-5 h-5" />}
               </span>
               {a.title}<span className="sr-only">{a.unlocked ? ', получено' : ', ещё не получено'}</span>
@@ -184,14 +184,14 @@ export function Overview() {
   )
 }
 
-function Tile({ icon: Icon, value, label, look }: { icon: LucideIcon; value: number; label: string; look: string }) {
+function Tile({ icon: Icon, value, label }: { icon: LucideIcon; value: number; label: string }) {
   return (
-    <div className={`rounded-3xl p-5 ${look}`}>
+    <div className="border-t border-border py-5">
       <div className="flex items-start justify-between">
         <span className="text-[40px] leading-none font-bold text-foreground"><CountUp value={value} /></span>
-        <Icon className="w-6 h-6" />
+        <Icon className="w-5 h-5 text-muted-foreground" />
       </div>
-      <p className="mt-2">{label}</p>
+      <p className="mt-2 text-muted-foreground">{label}</p>
     </div>
   )
 }

@@ -38,19 +38,19 @@ export function WordCard({ word, flipped, onFlip }: { word: VocabWord; flipped: 
         initial={false} animate={{ rotateY: flipped ? 180 : 0 }} transition={{ duration: 0.4 }}>
         {/* Слово */}
         <div inert={flipped} onClick={onFlip}
-          className="absolute inset-0 cursor-pointer bg-tint-yellow text-on-yellow rounded-3xl flex flex-col items-center justify-center px-6 text-center"
+          className="absolute inset-0 cursor-pointer bg-tint-blue text-on-blue rounded-3xl flex flex-col items-center justify-center px-6 text-center"
           style={{ backfaceVisibility: 'hidden' }}>
           <button onClick={(e) => { e.stopPropagation(); void listen() }} aria-label={speaking ? 'Остановить' : 'Послушать'}
             className="absolute top-3 right-3 flex items-center justify-center rounded-xl">
             {speaking ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
           </button>
-          <p className="text-foreground text-4xl font-bold break-words max-w-full">{word.word}</p>
+          <p className="text-foreground text-4xl font-bold break-words max-w-full"><span className="marked">{word.word}</span></p>
           {word.partOfSpeech && <p className="mt-2">{word.partOfSpeech}</p>}
         </div>
 
         {/* Перевод */}
         <div inert={!flipped}
-          className="absolute inset-0 bg-tint-yellow text-on-yellow rounded-3xl overflow-y-auto p-6 text-center space-y-2.5"
+          className="absolute inset-0 bg-tint-blue text-on-blue rounded-3xl overflow-y-auto p-6 text-center space-y-2.5"
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
           <p className="text-foreground text-2xl font-bold">{word.translation}</p>
           {word.definition && <p className="text-sm">{word.definition}</p>}

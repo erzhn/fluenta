@@ -168,16 +168,16 @@ export default function MiniStoriesPage() {
         </button>
       </div>
 
-      <div className="grid gap-4">
+      <div>
         {filtered.map(story => (
           <button key={story.id} onClick={() => setSelected(story)}
-            className="w-full text-left bg-card rounded-3xl p-5 transition-all group">
+            className="w-full text-left border-t border-border py-6 group">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary">{story.level}</span>
+              <span className="text-sm font-semibold">{story.level}</span>
               <span className="text-muted-foreground text-sm">{story.topic}</span>
               <span className="text-muted-foreground text-sm">· {count(story.vocabWords.length, WORDS)}</span>
             </div>
-            <p className="text-foreground font-semibold group-hover:text-primary transition-colors">{story.title}</p>
+            <p className="text-xl font-semibold group-hover:text-primary transition-colors">{story.title}</p>
             <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
               {story.text.replace(/\*\*/g, '').slice(0, 120)}...
             </p>

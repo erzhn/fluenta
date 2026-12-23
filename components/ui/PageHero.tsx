@@ -10,7 +10,7 @@ export function PageHero({ title, subtitle, action, className = '' }: {
   return (
     <div className={`flex items-start gap-4 mb-6 ${className}`}>
       <div className="min-w-0 flex-1">
-        <h1 className="text-[28px] sm:text-[32px] leading-[1.12]">{title}</h1>
+        <h1 className="text-[32px] sm:text-[40px] leading-[1.08]">{title}</h1>
         {subtitle != null && <p className="text-muted-foreground mt-1.5">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

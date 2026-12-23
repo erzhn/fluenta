@@ -51,6 +51,10 @@
   --color-popover:              var(--popover);
   --color-card-foreground:      var(--card-foreground);
   --color-card:                 var(--card);
+  --font-hand: var(--font-pen);
+  --color-pen: var(--pen);
+  --color-marker: var(--marker);
+  --color-struck: var(--struck);
   --color-tint-blue: var(--tint-blue);
   --color-tint-yellow: var(--tint-yellow);
   --color-tint-green: var(--tint-green);
@@ -73,95 +77,101 @@
 /* ── Light theme (DEFAULT) ── */
 :root {
   --background:             #FFFFFF;
-  --foreground:             #1B2433;
-  --card:                   #F2F4F8;
-  --card-foreground:        #1B2433;
+  --foreground:             #1C1633;
+  --card:                   #F5F3FA;
+  --card-foreground:        #1C1633;
   --popover:                #FFFFFF;
-  --popover-foreground:     #1B2433;
-  --primary:                #2C56D8;
-  --primary-solid:          #2C56D8; /* фон под белый текст */
+  --popover-foreground:     #1C1633;
+  --primary:                #1C1633;
+  --primary-solid:          #1C1633; /* фон под белый текст */
   --primary-foreground:     #FFFFFF;
-  --secondary:              #E6EAF2;
-  --secondary-foreground:   #1B2433;
-  --muted:                  #F2F4F8;
-  --muted-foreground:       #525C70;
-  --accent:                 #2C56D8;
+  --secondary:              #E9E5F3;
+  --secondary-foreground:   #1C1633;
+  --muted:                  #F5F3FA;
+  --muted-foreground:       #5D5675;
+  --accent:                 #1C1633;
   --accent-foreground:      #FFFFFF;
-  --destructive:            #B23A22;
-  --border:                 rgba(27, 36, 51, 0.08);
-  --input:                  #F2F4F8;
-  --ring:                   #2C56D8;
-  --success:                #1B6B47;
-  --warning:                #855600;
-  --chart-1:                #2C56D8;
+  --destructive:            #B8290A;
+  --border:                 #D9D5E6;
+  --input:                  #F5F3FA;
+  --ring:                   #1C1633;
+  --success:                #1C1633;
+  --warning:                #7A5200;
+  --chart-1:                #1C1633;
   --chart-2:                #8B5CF6;
   --chart-3:                #10B981;
   --chart-4:                #F59E0B;
   --chart-5:                #EF4444;
-  --radius:                 0.75rem;
+  --radius:                 0.5rem;
   /* sidebar */
-  --sidebar:                #F2F4F8;
-  --sidebar-foreground:     #1B2433;
-  --sidebar-primary:        #2C56D8;
+  --sidebar:                #F5F3FA;
+  --sidebar-foreground:     #1C1633;
+  --sidebar-primary:        #1C1633;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent:         #FFFFFF;
-  --sidebar-accent-foreground: #2C56D8;
-  --sidebar-border:         rgba(27, 36, 51, 0.08);
-  --sidebar-ring:           #2C56D8;
+  --sidebar-accent-foreground: #1C1633;
+  --sidebar-border:         #D9D5E6;
+  --sidebar-ring:           #1C1633;
   /* мягкие блоки: у каждого цвета одно значение, on-* — второстепенный текст на них */
-  --tint-blue:              #DDE8FF; /* разговор */
-  --tint-yellow:            #FFEFC2; /* слова */
-  --tint-green:             #D9F2E4; /* уроки, цели, верно */
-  --tint-coral:             #FFE3DB; /* аудирование, ошибки */
-  --on-blue:                #3F4C66;
-  --on-yellow:              #5C4A17;
-  --on-green:               #23543D;
-  --on-coral:               #6B3324;
+  --pen:                    #D9360F; /* ручка Zhan: только его правки и пометки */
+  --marker:                 #FFE14A; /* маркер: слова и верные ответы, текст на нём всегда тёмный */
+  --struck:                 #746D8C; /* зачёркнутый текст */
+  --tint-blue:              #EFEDF6; /* разговор */
+  --tint-yellow:            #FFF0A3; /* слова */
+  --tint-green:             #FFF0A3; /* верно, готово: тот же маркер */
+  --tint-coral:             #FFE9E2; /* ошибки */
+  --on-blue:                #4F4868;
+  --on-yellow:              #574812;
+  --on-green:               #574812;
+  --on-coral:               #7A2A14;
 }
 
 /* ── Dark theme ── */
 .dark {
-  --background:             #12161F;
-  --foreground:             #F1F4FA;
-  --card:                   #1D2330;
-  --card-foreground:        #F1F4FA;
-  --popover:                #1D2330;
-  --popover-foreground:     #F1F4FA;
-  --primary:                #8FACFF;
-  --primary-solid:          #3F68E8; /* фон под белый текст */
-  --primary-foreground:     #12161F;
-  --secondary:              #2A3244;
-  --secondary-foreground:   #F1F4FA;
-  --muted:                  #1D2330;
-  --muted-foreground:       #AEB7C9;
-  --accent:                 #8FACFF;
-  --accent-foreground:      #12161F;
+  --background:             #15111F;
+  --foreground:             #F4F1FB;
+  --card:                   #211B31;
+  --card-foreground:        #F4F1FB;
+  --popover:                #211B31;
+  --popover-foreground:     #F4F1FB;
+  --primary:                #CFC6F2;
+  --primary-solid:          #5A4C94; /* фон под белый текст */
+  --primary-foreground:     #15111F;
+  --secondary:              #2F2745;
+  --secondary-foreground:   #F4F1FB;
+  --muted:                  #211B31;
+  --muted-foreground:       #B5ADC9;
+  --accent:                 #CFC6F2;
+  --accent-foreground:      #15111F;
   --destructive:            #FFA58F;
-  --border:                 rgba(255, 255, 255, 0.08);
-  --input:                  #1D2330;
-  --ring:                   #8FACFF;
-  --success:                #7ED9AC;
+  --border:                 #3A3152;
+  --input:                  #211B31;
+  --ring:                   #CFC6F2;
+  --success:                #F4F1FB;
   --warning:                #E8C266;
-  --chart-1:                #8FACFF;
+  --chart-1:                #CFC6F2;
   --chart-2:                #A78BFA;
   --chart-3:                #34D399;
   --chart-4:                #FBBF24;
   --chart-5:                #F87171;
-  --sidebar:                #1D2330;
-  --sidebar-foreground:     #F1F4FA;
-  --sidebar-primary:        #8FACFF;
-  --sidebar-primary-foreground: #12161F;
-  --sidebar-accent:         #12161F;
-  --sidebar-accent-foreground: #8FACFF;
-  --sidebar-border:         rgba(255, 255, 255, 0.06);
-  --sidebar-ring:           #8FACFF;
-  --tint-blue:              #22335F;
-  --tint-yellow:            #453A1C;
-  --tint-green:             #1D4032;
-  --tint-coral:             #4D2C24;
-  --on-blue:                #C3CEE6;
+  --sidebar:                #1C1729;
+  --sidebar-foreground:     #F4F1FB;
+  --sidebar-primary:        #CFC6F2;
+  --sidebar-primary-foreground: #15111F;
+  --sidebar-accent:         #2F2745;
+  --sidebar-accent-foreground: #F4F1FB;
+  --sidebar-border:         #3A3152;
+  --sidebar-ring:           #CFC6F2;
+  --pen:                    #FF7A52;
+  --marker:                 #FFE14A;
+  --struck:                 #9A91B3;
+  --tint-blue:              #2A2340;
+  --tint-yellow:            #4A3F14;
+  --tint-green:             #4A3F14;
+  --tint-coral:             #45231A;
+  --on-blue:                #C9C1DE;
   --on-yellow:              #E3D8B8;
-  --on-green:               #BFDDCF;
+  --on-green:               #E3D8B8;
   --on-coral:               #F0CEC5;
 }
 
@@ -184,8 +194,11 @@
 /* ── Утилиты ── */
 @layer utilities {
   .text-balance { text-wrap: balance; }
-  /* В Onest нет знаков транскрипции: берём системный шрифт целиком, чтобы слово не рябило. */
+  /* В Geologica нет знаков транскрипции: берём системный шрифт целиком, чтобы слово не рябило. */
   .font-ipa { font-family: system-ui, sans-serif; }
+  /* Почерк Zhan и слово под маркером */
+  .hand { font-family: var(--font-pen), cursive; font-weight: 700; color: var(--pen); line-height: 1; letter-spacing: 0; }
+  .marked { background: var(--marker); color: #1C1633; padding: 0 .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
@@ -284,7 +297,14 @@ nav.mobile-nav {
 .rise-in { animation: riseIn .5s cubic-bezier(.22,1,.36,1) both; }
 @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+/* Zhan правит заголовок: линия зачёркивает слово, затем появляется надпись */
+.pen-strike { stroke-dasharray: 1; animation: penStrike .45s .5s cubic-bezier(.4,0,.2,1) both; }
+.pen-write { animation: penWrite .9s 1s cubic-bezier(.4,0,.3,1) both; }
+@keyframes penStrike { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes penWrite { from { clip-path: inset(-30% 100% -40% -10%); } to { clip-path: inset(-30% -10% -40% -10%); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .pen-strike, .pen-write { animation: none; }
   .rise-in { animation: none !important; }
   .card-clean, .btn-violet { transition: none !important; }
 }

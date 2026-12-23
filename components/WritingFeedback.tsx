@@ -2,6 +2,7 @@
 
 import { scoreTone } from '@/lib/score'
 import { useState } from 'react'
+import { PenFix } from '@/components/ui/Pen'
 import { Check, PenLine, AlertTriangle, BookOpen, ChevronUp, ChevronDown } from 'lucide-react'
 
 interface WritingError {
@@ -43,14 +44,8 @@ function renderHighlightedText(
   return (
     <p className="text-foreground leading-relaxed">
       {parts.map((part, i) => part.error ? (
-        <span key={i} className="group relative inline">
-          <span className={`border-b-2 cursor-help ${part.error.severity === 'major' ? 'text-destructive' : 'text-warning'}`}>
-            {part.text}
-          </span>
-          <span className="absolute bottom-full left-0 mb-1 hidden group-hover:block z-10 w-64 bg-card rounded-xl p-3 text-sm">
-            <span className="flex items-center gap-1 font-semibold text-primary mb-1"><Check className="w-3.5 h-3.5" strokeWidth={2.5} /> {part.error.corrected}</span>
-            <span className="text-muted-foreground">{part.error.explanation}</span>
-          </span>
+        <span key={i}>
+          <PenFix wrong={part.text} right={part.error.corrected} />
         </span>
       ) : (
         <span key={i}>{part.text}</span>
@@ -86,12 +81,8 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
             <span className="inline-flex items-center gap-1 text-muted-foreground text-sm">{showHighlight ? <><ChevronUp className="w-3.5 h-3.5" /> Свернуть</> : <><ChevronDown className="w-3.5 h-3.5" /> Развернуть</>}</span>
           </button>
           {showHighlight && (
-            <div className="px-4 pb-4 text-sm leading-loose">
+            <div className="px-4 pb-4 text-lg leading-loose">
               {renderHighlightedText(originalText, data.errors)}
-              <p className="text-muted-foreground text-sm mt-2">
-                <span className="border-b-2 border-red-400 text-destructive">красное</span> — серьёзная ошибка &nbsp;
-                <span className="border-b-2 border-yellow-400 text-warning">жёлтое</span> — незначительная · наведи мышь для пояснения
-              </p>
             </div>
           )}
         </div>
@@ -119,14 +110,10 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
           <p className="text-foreground font-semibold text-sm mb-2">Разбор ошибок</p>
           <div className="space-y-2">
             {data.errors.map((err, i) => (
-              <div key={i} className={`p-4 rounded-xl ${err.severity === 'major' ? 'bg-tint-coral' : 'bg-tint-yellow'}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className={`text-sm px-2 py-0.5 rounded-full ${err.severity === 'major' ? 'bg-tint-coral text-destructive' : 'bg-tint-yellow text-warning'}`}>
-                    {err.category}
-                  </span>
-                </div>
-                <p className="text-sm mb-1"><span className="text-destructive line-through">{err.original}</span> → <span className="text-success font-medium">{err.corrected}</span></p>
-                <p className="text-muted-foreground text-sm">{err.explanation}</p>
+              <div key={i} className="py-4 border-t border-border">
+                <p className="text-sm text-muted-foreground">{err.category}{err.severity === 'major' && ', серьёзная ошибка'}</p>
+                <p className="text-xl font-medium my-1"><PenFix wrong={err.original} right={err.corrected} /></p>
+                <p className="text-muted-foreground">{err.explanation}</p>
               </div>
             ))}
           </div>

@@ -363,13 +363,13 @@ export function Reference() {
       <p className="text-muted-foreground text-sm">{count(filtered.length, ['правило', 'правила', 'правил'])}</p>
 
       {/* Cards */}
-      <div className="space-y-3">
+      <div className="border-b border-border">
         {filtered.map(card => {
           const ai = getAI(card.id)
           return (
-            <div key={card.id} className="bg-card rounded-3xl overflow-hidden transition-all">
+            <div key={card.id} className="border-t border-border">
               <button onClick={() => setExpanded(e => e === card.id ? null : card.id)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-secondary/70 transition-colors">
+                className="w-full flex items-center justify-between py-4 text-left hover:text-primary transition-colors">
                 <div className="flex items-center gap-3">
                   <span className="w-7 shrink-0 text-sm font-semibold text-primary">
                     {card.level}
@@ -383,29 +383,27 @@ export function Reference() {
                 {expanded === card.id && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
-                    className="overflow-hidden border-t border-border">
-                    <div className="px-5 py-4 space-y-4">
+                    className="overflow-hidden">
+                    <div className="pb-6 sm:pl-10 space-y-5">
                       {/* Rule */}
-                      <p className="text-muted-foreground text-sm leading-relaxed">{card.rule}</p>
+                      <p className="leading-relaxed">{card.rule}</p>
 
                       {/* Examples */}
                       <div>
                         <h4 className="text-foreground text-sm font-semibold mb-2">Примеры</h4>
                         <div className="space-y-2.5">
                           {card.examples.map((ex, i) => (
-                            <div key={i} className="bg-background rounded-xl p-3">
+                            <div key={i} className="border-l-2 border-border pl-4">
                               <div className="space-y-0.5 mb-1">
                                 <div className="flex items-center gap-1.5">
-                                  <Check className="w-3 h-3 text-success shrink-0" strokeWidth={2.5} />
-                                  <span className="text-success text-sm">{ex.correct.split(' → ')[0]}</span>
+                                  <span className="font-medium">{ex.correct.split(' → ')[0]}</span>
                                   <button aria-label="Послушать пример" onClick={() => void speak(ex.correct.split(' → ')[0], { rate: 0.9 })}
                                     className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0">
                                     <Volume2 className="w-3 h-3" />
                                   </button>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                  <X className="w-3 h-3 text-destructive shrink-0" strokeWidth={2.5} />
-                                  <span className="text-destructive line-through text-sm">{ex.wrong.split(' → ')[0]}</span>
+                                  <s className="text-struck decoration-pen decoration-2">{ex.wrong.split(' → ')[0]}</s>
                                 </div>
                               </div>
                               <p className="text-muted-foreground text-sm mt-1">{ex.note}</p>
@@ -415,8 +413,8 @@ export function Reference() {
                       </div>
 
                       {/* Tip */}
-                      <div className="bg-tint-yellow rounded-xl px-4 py-3">
-                        <span className="inline-flex items-center gap-1 text-warning text-sm font-semibold"><Lightbulb className="w-3 h-3" strokeWidth={2} /> Совет</span>{' '}
+                      <div className="border-l-2 border-marker pl-4">
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold"><Lightbulb className="w-3 h-3" strokeWidth={2} /> Совет</span>{' '}
                         <span className="text-muted-foreground text-sm">{card.tip}</span>
                       </div>
 

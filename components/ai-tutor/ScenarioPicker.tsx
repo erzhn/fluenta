@@ -9,7 +9,7 @@ export function ScenarioPicker({ onPick }: { onPick: (scenario: Scenario) => voi
           {SCENARIOS.map((s) => (
             <li key={s.id} className="border-t border-border first:border-t-0">
               <button onClick={() => onPick(s)} className="w-full flex items-center gap-4 py-3.5 text-left hover:text-primary">
-                <span className="w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center bg-tint-blue text-on-blue"><s.icon className="w-5 h-5" /></span>
+                <s.icon className="w-6 h-6 shrink-0" />
                 <span className="flex-1 min-w-0">
                   <span className="block font-semibold">{s.title}</span>
                   <span className="block text-sm text-muted-foreground mt-0.5">{s.description}</span>

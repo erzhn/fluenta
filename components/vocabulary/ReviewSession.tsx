@@ -35,7 +35,7 @@ function SessionComplete({
   onExit: () => void;
 }) {
   return (
-    <div className="anim-up bg-tint-green text-on-green rounded-3xl p-8 text-center">
+    <div className="anim-up bg-tint-blue text-on-blue rounded-3xl p-8 text-center">
       <Zhan className="w-14 mx-auto mb-5" />
       <h2 className="text-foreground text-[28px] leading-tight">Отличная работа!</h2>
       <p className="mt-1.5">

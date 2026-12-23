@@ -208,7 +208,7 @@ function Chat() {
       <header className="shrink-0 px-4 sm:px-6 pt-3 pb-4 border-b border-border">
         <div className="max-w-3xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <Zhan className="w-11 shrink-0" />
+            <Zhan className="w-10" />
             <div className="min-w-0">
               <h1 className="text-lg leading-tight">Zhan</h1>
               <p className="text-muted-foreground text-sm truncate">{scenario ? scenario.title : 'AI-репетитор'}</p>
@@ -248,17 +248,17 @@ function Chat() {
         <>
           {/* ── Сообщения ── */}
           <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 min-h-0">
-            <div className="max-w-3xl mx-auto space-y-4">
-            {messages.map((msg) => (
-              <ChatMessage key={msg.id} message={msg} isSaved={savedWords.has}
+            <div className="max-w-3xl mx-auto space-y-7">
+            {messages.map((msg, i) => (
+              <ChatMessage key={msg.id} message={msg} reply={messages[i + 1]} isSaved={savedWords.has}
                 onToggleWord={(word, translation) => void savedWords.toggle({ word, translation })} />
             ))}
 
             {untouched && (
-              <div className="grid grid-cols-2 gap-2 max-w-lg">
+              <div className="flex flex-wrap gap-2 pl-11 sm:pl-12">
                 {QUICK_STARTS.map(({ icon: Icon, label, text }) => (
                   <button key={text} onClick={() => send(text)}
-                    className="flex items-center gap-2.5 text-left px-4 py-3 rounded-2xl bg-tint-blue text-sm font-medium">
+                    className="flex items-center gap-2.5 text-left px-4 py-2.5 rounded-xl border-[1.5px] border-border hover:border-foreground font-medium transition-colors">
                     <Icon className="w-5 h-5 shrink-0 text-primary" />{label}
                   </button>
                 ))}
@@ -266,18 +266,19 @@ function Chat() {
             )}
 
             {loading && (
-              <div role="status" className="w-fit bg-card rounded-3xl rounded-bl-md px-5 py-4 flex gap-1.5 items-center">
+              <div role="status" className="flex gap-1.5 items-center">
+                  <Zhan className="w-8 mr-2" />
                   <span className="sr-only">Zhan печатает</span>
                   {[0, 1, 2].map((i) => (
                     <motion.span key={i} animate={{ y: [0, -5, 0] }}
                       transition={{ repeat: Infinity, duration: 0.7, delay: i * 0.15, ease: 'easeInOut' }}
-                      className="w-2 h-2 bg-muted-foreground rounded-full" />
+                      className="w-2 h-2 bg-pen rounded-full" />
                   ))}
               </div>
             )}
 
             {error && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 px-5 py-2.5 rounded-3xl bg-tint-coral text-on-coral">
+              <div role="alert" className="flex flex-wrap items-center gap-3 px-5 py-2.5 rounded-xl bg-tint-coral text-on-coral">
                 <span className="flex-1 min-w-40">{error}</span>
                 <button onClick={() => void requestReply(messages)} className="flex items-center gap-1.5 font-semibold hover:underline">
                   <RotateCcw className="w-3.5 h-3.5" />Повторить
@@ -324,7 +325,7 @@ function Chat() {
               </button>
             </div>
             <p className="text-xs text-muted-foreground text-center mt-2">
-              <span className="hidden sm:inline">Shift+Enter — новая строка. </span>Zhan может ошибаться.
+              <span className="hidden sm:inline">Новая строка: Shift+Enter. </span>Zhan может ошибаться.
             </p>
           </form>
         </>

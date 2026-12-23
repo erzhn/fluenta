@@ -55,7 +55,7 @@ function Notes() {
         <div className="text-center py-16">
           <StickyNote className="w-10 h-10 mx-auto mb-4 text-muted-foreground" strokeWidth={1.5} />
           <p className="text-foreground font-semibold mb-2">Заметок пока нет</p>
-          <p className="text-muted-foreground text-sm mb-6 inline-flex items-center gap-1.5 flex-wrap justify-center">
+          <p className="text-muted-foreground text-sm mb-6 flex items-center gap-1.5 flex-wrap justify-center">
             Открой любой урок и нажми на иконку <StickyNote className="w-3.5 h-3.5 inline" strokeWidth={1.75} /> вверху
           </p>
           <Link href="/lessons"
@@ -64,12 +64,12 @@ function Notes() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div>
           {notes.map(note => (
-            <div key={note.lessonId} className="bg-card rounded-3xl p-5">
+            <div key={note.lessonId} className="border-t border-border py-6">
               <div className="flex items-start justify-between mb-2">
                 <Link href={`/lessons?open=${note.lessonId}`}
-                  className="text-foreground font-semibold text-sm hover:text-primary transition-colors">
+                  className="text-lg text-foreground font-semibold hover:text-primary transition-colors">
                   {note.title}
                 </Link>
                 <button onClick={() => deleteNote(note.lessonId)} aria-label="Удалить заметку"
@@ -80,7 +80,7 @@ function Notes() {
               <p className="text-muted-foreground text-sm whitespace-pre-wrap leading-relaxed">
                 {note.content}
               </p>
-              <div className="mt-3 pt-3 border-t border-border">
+              <div className="mt-3">
                 {aiSummaries[note.lessonId] ? (
                   <div>
                     <p className="text-sm text-foreground mb-1">{aiSummaries[note.lessonId].summary}</p>

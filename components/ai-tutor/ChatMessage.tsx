@@ -2,62 +2,75 @@
 
 import { motion } from 'framer-motion'
 import { Bookmark, Check } from 'lucide-react'
-import { parseReply } from '@/lib/chat-format'
+import { PenFix } from '@/components/ui/Pen'
+import { Zhan } from '@/components/Zhan'
+import { applyFixes, fixesIn, parseReply } from '@/lib/chat-format'
 import type { Message } from '@/types'
 
 interface ChatMessageProps {
   message: Message
+  /** Ответ Zhan на это сообщение: из него берутся правки к фразе пользователя. */
+  reply?: Message
   isSaved: (word: string) => boolean
   onToggleWord: (word: string, translation: string) => void
 }
 
-const WIDTH = 'max-w-[85%] sm:max-w-[70%]'
-
-export function ChatMessage({ message, isSaved, onToggleWord }: ChatMessageProps) {
+export function ChatMessage({ message, reply, isSaved, onToggleWord }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const time = new Date(message.timestamp).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-  const parts = isUser ? [] : parseReply(message.content)
-  const text = parts.filter((p) => p.type === 'text' || p.type === 'note')
-
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-      className={`flex flex-col gap-2 ${isUser ? 'items-end' : 'items-start'}`}>
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
       <span className="sr-only">{isUser ? 'Ты' : 'Zhan'}, {time}</span>
-
-      {/* Исправление стоит сразу под сообщением пользователя, поэтому прижато к его стороне. */}
-      {parts.map((part, i) => part.type === 'fix' && (
-        <div key={i} className={`${WIDTH} self-end bg-tint-coral rounded-3xl rounded-tr-md px-5 py-3.5 break-words`}>
-          <p className="font-semibold">
-            <s className="font-normal text-on-coral">{part.wrong}</s> <span className="text-success">{part.right}</span>
-          </p>
-          {part.note && <p className="text-sm text-on-coral mt-1">{part.note}</p>}
-        </div>
-      ))}
-
-      {isUser && (
-        <p className={`${WIDTH} bg-tint-blue rounded-3xl rounded-br-md px-5 py-3.5 whitespace-pre-wrap break-words`}>{message.content}</p>
-      )}
-      {text.length > 0 && (
-        <div className={`${WIDTH} bg-card rounded-3xl rounded-bl-md px-5 py-3.5 space-y-2 break-words`}>
-          {text.map((part, i) => (
-            <p key={i} className={part.type === 'note' ? 'text-sm text-muted-foreground' : undefined}>{part.text}</p>
-          ))}
-        </div>
-      )}
-
-      {parts.map((part, i) => part.type === 'word' && (
-        <div key={i} className={`${WIDTH} bg-tint-yellow rounded-3xl p-4 pl-5 flex flex-wrap items-center gap-x-5 gap-y-3`}>
-          <div className="min-w-0">
-            <p className="text-lg font-semibold break-words">{part.word}</p>
-            <p className="text-sm text-on-yellow break-words">{part.translation}</p>
-          </div>
-          <button onClick={() => onToggleWord(part.word, part.translation)} aria-pressed={isSaved(part.word)}
-            aria-label={isSaved(part.word) ? `Убрать «${part.word}» из словаря` : `Сохранить слово «${part.word}»`}
-            className="inline-flex items-center gap-2 px-4 rounded-xl bg-background text-sm font-medium">
-            {isSaved(part.word) ? <><Check className="w-4 h-4 text-success" />Сохранено</> : <><Bookmark className="w-4 h-4" />Сохранить слово</>}
-          </button>
-        </div>
-      ))}
+      {isUser
+        ? <UserPhrase text={message.content} reply={reply?.content ?? ''} />
+        : <Reply content={message.content} isSaved={isSaved} onToggleWord={onToggleWord} />}
     </motion.div>
+  )
+}
+
+/** Фраза пользователя, в которой Zhan правит ошибки прямо на месте. */
+function UserPhrase({ text, reply }: { text: string; reply: string }) {
+  const { parts, rest } = applyFixes(text, fixesIn(reply))
+  const notes = parts.flatMap((p) => p.fix?.note ? [p.fix.note] : [])
+  return (
+    <div className="bg-tint-blue rounded-xl px-5 py-4 sm:px-6 sm:py-5 break-words">
+      <p className="text-xl sm:text-2xl font-medium leading-relaxed tracking-[-0.025em] whitespace-pre-wrap">
+        {parts.map((part, i) => part.fix
+          ? <PenFix key={i} wrong={part.text} right={part.fix.right} />
+          : <span key={i}>{part.text}</span>)}
+      </p>
+      {notes.map((note) => <p key={note} className="hand text-2xl mt-2">{note}</p>)}
+      {/* Zhan процитировал фразу неточно: показываем правку отдельной строкой. */}
+      {rest.map((fix) => (
+        <div key={fix.wrong} className="mt-3">
+          <p className="text-lg font-medium"><PenFix wrong={fix.wrong} right={fix.right} /></p>
+          {fix.note && <p className="hand text-2xl mt-1">{fix.note}</p>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Reply({ content, isSaved, onToggleWord }: { content: string } & Pick<ChatMessageProps, 'isSaved' | 'onToggleWord'>) {
+  const parts = parseReply(content).filter((p) => p.type !== 'fix')
+  if (parts.length === 0) return null
+  return (
+    <div className="flex gap-3 sm:gap-4">
+      <Zhan className="w-8 self-start" />
+      <div className="flex-1 min-w-0 space-y-2.5 pt-1 text-[17px] leading-relaxed break-words">
+        {parts.map((part, i) => part.type === 'word' ? (
+          <div key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p><span className="marked text-xl font-semibold">{part.word}</span> <span className="ml-1.5 text-muted-foreground">{part.translation}</span></p>
+            <button onClick={() => onToggleWord(part.word, part.translation)} aria-pressed={isSaved(part.word)}
+              aria-label={isSaved(part.word) ? `Убрать «${part.word}» из словаря` : `Сохранить слово «${part.word}»`}
+              className="inline-flex items-center gap-2 text-base font-semibold hover:underline underline-offset-4">
+              {isSaved(part.word) ? <><Check className="w-4 h-4" />Сохранено</> : <><Bookmark className="w-4 h-4" />В словарь</>}
+            </button>
+          </div>
+        ) : (
+          <p key={i} className={part.type === 'note' ? 'text-muted-foreground' : undefined}>{part.text}</p>
+        ))}
+      </div>
+    </div>
   )
 }
