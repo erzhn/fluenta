@@ -8,10 +8,8 @@ const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b'
 const TIMEOUT_MS = 25_000
 
 // gpt-oss сначала рассуждает, и эти токены входят в общий лимит ответа.
-const REASONING_RESERVE = 800
-const REASONING_PARAMS = MODEL.startsWith('openai/gpt-oss')
-  ? { reasoning_effort: 'low', include_reasoning: false }
-  : {}
+const REASONING = { low: 800, medium: 2500 } as const
+const REASONS = MODEL.startsWith('openai/gpt-oss')
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const
 
@@ -67,36 +65,70 @@ export function level(body: Body, fallback?: (typeof LEVELS)[number]): string {
   return value
 }
 
-interface AskOptions { maxTokens: number; temperature: number; json?: boolean }
+interface AskOptions {
+  maxTokens: number
+  temperature: number
+  /** Для заданий с ключом: модель дольше обдумывает, верен ли ответ. */
+  careful?: boolean
+}
 
-export async function askText(messages: AIMessage[], { maxTokens, temperature, json }: AskOptions): Promise<string> {
-  const response = await fetch(GROQ_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      max_completion_tokens: maxTokens + REASONING_RESERVE,
-      temperature,
-      ...REASONING_PARAMS,
-      ...(json ? { response_format: { type: 'json_object' } } : {}),
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  })
-  if (!response.ok) throw new Error(`Groq ${response.status}: ${(await response.text()).slice(0, 300)}`)
+/** Сбой, который повтор не исправит: лимит, неверный ключ или вышло время. */
+class FinalError extends Error {}
+
+async function askOnce(messages: AIMessage[], { maxTokens, temperature, careful }: AskOptions): Promise<string> {
+  const effort = careful ? 'medium' : 'low'
+  let response: Response
+  try {
+    response = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        max_completion_tokens: maxTokens + REASONING[effort],
+        temperature,
+        ...(REASONS ? { reasoning_effort: effort, include_reasoning: false } : {}),
+        response_format: { type: 'json_object' },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') throw new FinalError('Groq timeout')
+    throw error
+  }
+  if (response.status === 429) throw new HttpError(429, 'AI rate limit')
+  if (!response.ok) {
+    const message = `Groq ${response.status}: ${(await response.text()).slice(0, 300)}`
+    throw [401, 403, 404, 413].includes(response.status) ? new FinalError(message) : new Error(message)
+  }
   const data = await response.json()
   const content: unknown = data.choices?.[0]?.message?.content
   if (typeof content !== 'string' || !content.trim()) throw new Error('Groq returned an empty answer')
   return content
 }
 
-/** Запрашивает JSON и проверяет, что в ответе есть все обязательные поля. */
-export async function askJSON(messages: AIMessage[], required: string[], options: AskOptions): Promise<Body> {
-  const parsed = extractJSON(await askText(messages, { ...options, json: true }))
-  const missing = required.filter((key) => {
-    const value = parsed[key]
-    return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
+/** Один повтор: пустой или негодный ответ модели обычно случаен. */
+export async function retryOnce<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt()
+  } catch (error) {
+    if (error instanceof HttpError || error instanceof FinalError) throw error
+    console.warn('[ai] retry:', error instanceof Error ? error.message : error)
+    return attempt()
+  }
+}
+
+/** Запрашивает JSON и проверяет обязательные поля. parse приводит ответ к виду, годному для показа, или бросает ошибку. */
+export function askJSON(
+  messages: AIMessage[], required: string[], options: AskOptions, parse: (body: Body) => Body = (body) => body,
+): Promise<Body> {
+  return retryOnce(async () => {
+    const parsed = extractJSON(await askOnce(messages, options))
+    const missing = required.filter((key) => {
+      const value = parsed[key]
+      return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
+    })
+    if (missing.length) throw new Error(`AI answer misses: ${missing.join(', ')}`)
+    return parse(parsed)
   })
-  if (missing.length) throw new Error(`AI answer misses: ${missing.join(', ')}`)
-  return parsed
 }

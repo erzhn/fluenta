@@ -2,6 +2,7 @@
 
 import { scoreTone } from '@/lib/score'
 import { useState } from 'react'
+import { applyFixes } from '@/lib/chat-format'
 import { PenFix } from '@/components/ui/Pen'
 import { Check, PenLine, AlertTriangle, BookOpen, ChevronUp, ChevronDown } from 'lucide-react'
 
@@ -23,33 +24,14 @@ export interface FeedbackData {
   recommendation: string
 }
 
-function renderHighlightedText(
-  text: string,
-  errors: { original: string; corrected: string; explanation: string; severity: 'minor' | 'major' }[]
-) {
-  if (!errors.length) return <p className="text-foreground leading-relaxed">{text}</p>
-
-  let result = text
-  const parts: Array<{ text: string; error?: { corrected: string; explanation: string; severity: string } }> = []
-
-  errors.forEach(err => {
-    const idx = result.indexOf(err.original)
-    if (idx === -1) return
-    if (idx > 0) parts.push({ text: result.slice(0, idx) })
-    parts.push({ text: err.original, error: { corrected: err.corrected, explanation: err.explanation, severity: err.severity } })
-    result = result.slice(idx + err.original.length)
-  })
-  if (result) parts.push({ text: result })
-
+/** Правки прямо в тексте сочинения. Порядок ошибок в ответе AI не важен. */
+function HighlightedText({ text, errors }: { text: string; errors: WritingError[] }) {
+  const { parts } = applyFixes(text, errors.map((e) => ({ type: 'fix', wrong: e.original, right: e.corrected, note: '' })))
   return (
-    <p className="text-foreground leading-relaxed">
-      {parts.map((part, i) => part.error ? (
-        <span key={i}>
-          <PenFix wrong={part.text} right={part.error.corrected} />
-        </span>
-      ) : (
-        <span key={i}>{part.text}</span>
-      ))}
+    <p className="text-foreground leading-relaxed whitespace-pre-wrap">
+      {parts.map((part, i) => part.fix
+        ? <PenFix key={i} wrong={part.text} right={part.fix.right} />
+        : <span key={i}>{part.text}</span>)}
     </p>
   )
 }
@@ -82,7 +64,7 @@ export function WritingFeedback({ data, originalText }: { data: FeedbackData; or
           </button>
           {showHighlight && (
             <div className="px-4 pb-4 text-lg leading-loose">
-              {renderHighlightedText(originalText, data.errors)}
+              <HighlightedText text={originalText} errors={data.errors} />
             </div>
           )}
         </div>

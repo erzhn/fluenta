@@ -7,6 +7,7 @@ import { Search, ChevronDown, ChevronUp, Volume2, Sparkles, Lightbulb, BookOpen,
 import { Chip } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak } from '@/lib/speech'
+import { sameAnswer } from '@/lib/answers'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { count } from '@/lib/plural'
 import { toast } from '@/components/ui/Toast'
@@ -509,7 +510,7 @@ export function Reference() {
                                   placeholder="Введи ответ..."
                                   disabled={ai.exerciseChecked}
                                   className="flex-1 bg-background rounded-xl px-3 py-2 text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors disabled:opacity-60"
-                                  onKeyDown={e => { if (e.key === 'Enter' && !ai.exerciseChecked) setAI(card.id, { exerciseChecked: true }) }}
+                                  onKeyDown={e => { if (e.key === 'Enter' && !ai.exerciseChecked && ai.exerciseInput.trim()) setAI(card.id, { exerciseChecked: true }) }}
                                 />
                                 {!ai.exerciseChecked ? (
                                   <button
@@ -529,7 +530,7 @@ export function Reference() {
                               <AnimatePresence>
                                 {ai.exerciseChecked && ai.exercise && (
                                   <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
-                                    {ai.exerciseInput.trim().toLowerCase() === ai.exercise.answer.trim().toLowerCase() ? (
+                                    {sameAnswer(ai.exerciseInput, ai.exercise.answer) ? (
                                       <div className="flex items-start gap-2 bg-tint-green rounded-xl px-3 py-2.5">
                                         <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
                                         <p className="text-success text-sm">Верно! Отличная работа!</p>

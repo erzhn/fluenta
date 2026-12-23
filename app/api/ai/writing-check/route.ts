@@ -1,3 +1,4 @@
+import { cleanItems } from '@/lib/server/ai-content'
 import { aiRoute, askJSON, level as parseLevel, text } from '@/lib/server/ai'
 
 export const POST = aiRoute(async (body) => {
@@ -35,11 +36,14 @@ Return JSON:
   ],
   "recommendation": "Порекомендуй конкретную тему для изучения"
 }
-Keep errors to max 5 most important. Return ONLY valid JSON, no markdown.`
+List every mistake, up to 10, one entry per mistake, in the order they appear in the text. Copy "original" exactly from the text and keep it short: only the wrong words with a word or two around them. Every change in correctedText needs its own entry.
+Write to the student informally (на «ты»). Return ONLY valid JSON, no markdown.`
 
   const result = await askJSON([
     { role: 'system', content: systemPrompt },
     { role: 'user', content: `Student's writing:\n${essay}` },
-  ], ['overallScore', 'summary'], { maxTokens: 2000, temperature: 0.3 })
-  return { correctedText: '', errors: [], patterns: [], positives: [], recommendation: '', ...result }
+  ], ['overallScore', 'summary'], { maxTokens: 2500, temperature: 0.3 })
+  const errors = Array.isArray(result.errors) && result.errors.length
+    ? cleanItems(result.errors, ['original', 'corrected', 'explanation']) : []
+  return { correctedText: '', patterns: [], positives: [], recommendation: '', ...result, errors }
 })

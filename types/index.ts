@@ -20,6 +20,9 @@ export interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  /** Режим чата. Хранится в первом сообщении, чтобы диалог из истории открылся таким же. */
+  mode?: string;
+  scenarioId?: string;
 }
 
 /** Строка таблицы vocabulary. */

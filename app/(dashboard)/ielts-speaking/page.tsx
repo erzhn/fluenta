@@ -78,7 +78,6 @@ interface FeedbackResult {
   fluency: number
   lexical: number
   grammar: number
-  pronunciation: number
   band: number
   tips: string[]
 }
@@ -190,9 +189,9 @@ export default function IELTSSpeakingPage() {
               className="bg-card rounded-3xl p-6 space-y-5">
               <div className="text-center space-y-3">
                 <GraduationCap className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
-                <h2 className="text-foreground font-bold text-xl">Готовы к экзамену?</h2>
+                <h2 className="text-foreground font-bold text-xl">Готов к экзамену?</h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Симуляция IELTS Speaking состоит из 3 частей. Говорите чётко по-английски — AI оценит вас по официальным критериям.
+                  Симуляция IELTS Speaking состоит из 3 частей. Говори по-английски, а AI оценит ответы по трём официальным критериям.
                 </p>
               </div>
               <div className="space-y-2">
@@ -351,7 +350,7 @@ export default function IELTSSpeakingPage() {
                 <div className="bg-card rounded-3xl p-6 text-center space-y-4">
                   <PartyPopper className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
                   <h2 className="text-foreground font-bold text-xl">Экзамен завершён!</h2>
-                  <p className="text-muted-foreground text-sm">Нажмите кнопку ниже, чтобы получить оценку IELTS от AI-экзаменатора.</p>
+                  <p className="text-muted-foreground text-sm">Нажми кнопку ниже, чтобы получить оценку от AI-экзаменатора.</p>
                   <button onClick={getFeedback}
                     className="btn-violet w-full">
                     Получить оценку IELTS
@@ -369,7 +368,7 @@ export default function IELTSSpeakingPage() {
               {feedback && !feedbackLoading && (
                 <div className="space-y-4">
                   <div className="bg-card rounded-3xl p-6 text-center space-y-2">
-                    <p className="text-muted-foreground text-sm">Общий балл IELTS</p>
+                    <p className="text-muted-foreground text-sm">Примерный балл IELTS</p>
                     <div className={`text-7xl font-bold tabular-nums ${bandColor}`}>{feedback.band}</div>
                     <p className="text-muted-foreground text-sm">из 9 возможных</p>
                   </div>
@@ -380,7 +379,6 @@ export default function IELTSSpeakingPage() {
                       { label: 'Fluency & Coherence', score: feedback.fluency },
                       { label: 'Lexical Resource', score: feedback.lexical },
                       { label: 'Grammatical Range', score: feedback.grammar },
-                      { label: 'Pronunciation', score: feedback.pronunciation },
                     ].map(({ label, score }) => (
                       <div key={label} className="space-y-1.5">
                         <div className="flex justify-between text-sm">
@@ -397,6 +395,7 @@ export default function IELTSSpeakingPage() {
                         </div>
                       </div>
                     ))}
+                    <p className="text-muted-foreground text-sm">Произношение не оценивается: AI видит только текст ответа. Проверь его в разделе «Произношение».</p>
                   </div>
 
                   <div className="bg-card rounded-3xl p-5 space-y-3">

@@ -28,8 +28,8 @@ export function WordCard({ word, flipped, onFlip }: { word: VocabWord; flipped: 
   }
 
   async function loadCollocations() {
-    const data = await collocations.generate<{ collocations: string[] }>('collocations', word.word, 'B1')
-    if (data) setCollocationList(data.collocations)
+    const data = await collocations.generate<{ collocations: { collocation: string }[] }>('collocations', word.word, 'B1')
+    if (data) setCollocationList(data.collocations.map((c) => c.collocation))
   }
 
   return (

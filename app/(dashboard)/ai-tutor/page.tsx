@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -13,9 +14,10 @@ import { Zhan } from '@/components/Zhan'
 import { useProfile } from '@/components/ProfileProvider'
 import { toast } from '@/components/ui/Toast'
 import { useSavedWords } from '@/hooks/useSavedWords'
-import { apiErrorMessage, postJSON } from '@/lib/api-client'
+import { ApiError, apiErrorMessage, postJSON } from '@/lib/api-client'
 import { loadConversation, saveConversation } from '@/lib/chat-history'
-import type { Scenario } from '@/lib/roleplay-scenarios'
+import { toLevel } from '@/lib/levels'
+import { SCENARIOS, type Scenario } from '@/lib/roleplay-scenarios'
 import { startRecognition, type Recognition } from '@/lib/speech'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import type { Message } from '@/types'
@@ -61,7 +63,14 @@ function createMessage(role: Message['role'], content: string): Message {
 
 function starter(mode: Exclude<ChatMode, 'roleplay'>): Message {
   const options = STARTERS[mode]
-  return createMessage('assistant', options[Math.floor(Math.random() * options.length)])
+  return { ...createMessage('assistant', options[Math.floor(Math.random() * options.length)]), mode }
+}
+
+/** Один открытый диалог. Новый объект на каждый чат: опоздавший ответ или запись узнают, что чат сменился. */
+interface ChatSession { id: string | null; saving: Promise<void>; xpAwarded: boolean }
+
+function newSession(id: string | null = null, xpAwarded = false): ChatSession {
+  return { id, saving: Promise.resolve(), xpAwarded }
 }
 
 export default function AITutorPage() {
@@ -73,7 +82,7 @@ function Chat() {
   const params = useSearchParams()
   const requestedChat = params.get('chat')
   const topic = params.get('topic')
-  const { userId } = useProfile()
+  const { userId, profile } = useProfile()
   const savedWords = useSavedWords()
 
   const [mode, setMode] = useState<ChatMode>('tutor')
@@ -81,14 +90,11 @@ function Chat() {
   const [messages, setMessages] = useState<Message[]>(() => [starter('tutor')])
   const [input, setInput] = useState(topic ? `Explain the topic "${topic}" to me, please.` : '')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ text: string; signIn?: boolean } | null>(null)
   const [listening, setListening] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
 
-  const conversationId = useRef<string | null>(null)
-  // Растёт при смене чата, чтобы опоздавший ответ не попал в новый диалог.
-  const chatVersion = useRef(0)
-  const xpAwarded = useRef(false)
+  const session = useRef<ChatSession>(newSession())
   const scrollRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const recognition = useRef<Recognition | null>(null)
@@ -101,17 +107,19 @@ function Chat() {
   useEffect(() => () => recognition.current?.stop(), [])
 
   useEffect(() => {
-    if (!requestedChat) return
+    // Адрес уже открытого чата меняем мы сами после первого сохранения.
+    if (!requestedChat || requestedChat === session.current.id) return
     let active = true
     loadConversation(requestedChat)
       .then((chat) => {
         if (!active) return
-        chatVersion.current += 1
-        conversationId.current = chat.id
-        setMode('tutor')
-        setScenario(null)
+        const first = chat.messages[0]
+        const savedScenario = SCENARIOS.find((s) => s.id === first?.scenarioId) ?? null
+        session.current = newSession(chat.id, chat.messages.some((m, i) => i > 0 && m.role === 'assistant'))
+        setMode(savedScenario ? 'roleplay' : first?.mode === 'conversation' ? 'conversation' : 'tutor')
+        setScenario(savedScenario)
         setMessages(chat.messages)
-        setError('')
+        setError(chat.messages.at(-1)?.role === 'user' ? { text: 'Zhan не успел ответить на последнее сообщение.' } : null)
         setLoading(false)
       })
       .catch((e) => {
@@ -123,55 +131,60 @@ function Chat() {
 
   function startChat(nextMode: ChatMode, nextScenario: Scenario | null = null) {
     recognition.current?.stop()
-    chatVersion.current += 1
-    conversationId.current = null
-    xpAwarded.current = false
+    session.current = newSession()
     setMode(nextMode)
     setScenario(nextScenario)
     setMessages(nextScenario
-      ? [createMessage('assistant', nextScenario.openingLine)]
+      ? [{ ...createMessage('assistant', nextScenario.openingLine), mode: nextMode, scenarioId: nextScenario.id }]
       : nextMode === 'roleplay' ? [] : [starter(nextMode)])
     setInput('')
-    setError('')
+    setError(null)
     setLoading(false)
     if (requestedChat || topic) router.replace('/ai-tutor')
   }
 
+  /** Записи одного диалога идут по очереди, иначе вторая создаст его копию. */
+  function persist(chat: ChatSession, history: Message[], onError?: () => void) {
+    if (!userId) return
+    chat.saving = chat.saving.then(async () => {
+      chat.id = await saveConversation(userId, chat.id, history)
+      // С адресом диалога обновление страницы не теряет переписку.
+      if (chat === session.current && params.get('chat') !== chat.id) window.history.replaceState(null, '', `/ai-tutor?chat=${chat.id}`)
+    }).catch((e) => {
+      console.error('[chat]', e)
+      onError?.()
+    })
+  }
+
   async function requestReply(history: Message[]) {
-    const version = chatVersion.current
+    const chat = session.current
     setLoading(true)
-    setError('')
+    setError(null)
     let reply: string
     try {
       const data = await postJSON<{ reply: string }>('/api/ai/chat', {
         messages: history.map(({ role, content }) => ({ role, content })),
         mode,
         scenarioId: scenario?.id,
+        level: toLevel(profile?.cefr_level),
       })
       reply = data.reply
     } catch (e) {
-      if (version === chatVersion.current) {
-        setError(apiErrorMessage(e))
+      if (chat === session.current) {
+        setError({ text: apiErrorMessage(e), signIn: e instanceof ApiError && e.status === 401 })
         setLoading(false)
       }
       return
     }
-    if (version !== chatVersion.current) return
-
     const next = [...history, createMessage('assistant', reply)]
+    // Ответ сохраняется, даже если уже открыт другой чат.
+    persist(chat, next, () => toast('Диалог не сохранился в истории.', 'error'))
+    if (chat !== session.current) return
     setMessages(next)
     setLoading(false)
-    if (!xpAwarded.current) {
-      xpAwarded.current = true
+    if (!chat.xpAwarded) {
+      chat.xpAwarded = true
       void awardXP(XP_REWARDS.AI_CONVERSATION)
-    }
-    if (!userId) return
-    try {
-      const id = await saveConversation(userId, conversationId.current, next)
-      if (version === chatVersion.current) conversationId.current = id
-    } catch (e) {
-      console.error('[chat]', e)
-      toast('Диалог не сохранился в истории.', 'error')
     }
   }
 
@@ -182,6 +195,7 @@ function Chat() {
     setInput('')
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
     setMessages(history)
+    persist(session.current, history)
     void requestReply(history)
   }
 
@@ -279,7 +293,8 @@ function Chat() {
 
             {error && (
               <div role="alert" className="flex flex-wrap items-center gap-3 px-5 py-2.5 rounded-xl bg-tint-coral text-on-coral">
-                <span className="flex-1 min-w-40">{error}</span>
+                <span className="flex-1 min-w-40">{error.text}</span>
+                {error.signIn && <Link href="/auth/login" className="font-semibold hover:underline">Войти</Link>}
                 <button onClick={() => void requestReply(messages)} className="flex items-center gap-1.5 font-semibold hover:underline">
                   <RotateCcw className="w-3.5 h-3.5" />Повторить
                 </button>

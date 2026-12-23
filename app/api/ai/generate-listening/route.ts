@@ -1,3 +1,4 @@
+import { cleanQuestions, QUESTION_RULES } from '@/lib/server/ai-content'
 import { aiRoute, askJSON, level as parseLevel } from '@/lib/server/ai'
 
 const TOPICS = ['daily routine', 'travel story', 'workplace conversation', 'news report', 'nature documentary', 'historical event', 'technology news', 'food and cooking', 'science discovery', 'city life']
@@ -11,13 +12,13 @@ Return ONLY valid JSON:
   "title": "short title",
   "text": "the listening text (dialogue or monologue, 6-10 sentences)",
   "questions": [
-    {"question":"...","options":["a","b","c","d"],"answer":"correct option"},
-    {"question":"...","options":["a","b","c","d"],"answer":"correct option"},
-    {"question":"...","options":["a","b","c","d"],"answer":"correct option"}
+    {"question":"<question>","options":["<option text>","<option text>","<option text>","<option text>"],"answer":"<text of the correct option>"}
   ]
 }
 Level guidelines: A1=very simple dialogue. A2=everyday situation. B1=slightly complex topic. B2=article/lecture excerpt. C1=complex discussion.
-All wrong options must be plausible. Questions must test comprehension, not memory.`
+Write exactly 3 questions. All wrong options must be plausible. Questions must test comprehension, not memory.
+${QUESTION_RULES}`
 
-  return askJSON([{ role: 'user', content: prompt }], ['title', 'text', 'questions'], { maxTokens: 1000, temperature: 0.85 })
+  return askJSON([{ role: 'user', content: prompt }], ['title', 'text', 'questions'], { maxTokens: 1000, temperature: 0.7, careful: true },
+    (body) => ({ ...body, questions: cleanQuestions(body.questions) }))
 })
