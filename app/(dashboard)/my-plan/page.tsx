@@ -88,7 +88,8 @@ function Planner() {
         <div>
           <label htmlFor="hours" className="text-muted-foreground text-sm block mb-2">Часов в неделю: <span className="text-foreground font-bold">{hoursPerWeek}</span></label>
           <input id="hours" type="range" min={1} max={10} value={hoursPerWeek} onChange={e => setHoursPerWeek(Number(e.target.value))}
-            className="w-full accent-primary-solid" />
+            aria-valuetext={`${hoursPerWeek} ч в неделю`}
+            className="w-full h-11 accent-primary-solid cursor-pointer" />
         </div>
         <button onClick={generatePlan} disabled={loading}
           className="w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors">

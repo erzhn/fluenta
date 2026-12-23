@@ -248,7 +248,7 @@ export default function DictationPage() {
             </div>
           )}
           <div className="flex gap-2">
-            <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="science, business..." className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+            <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} aria-label="Тема слов для AI" placeholder="science, business..." className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
             <button aria-label="Подобрать слова" onClick={() => void generateWords()} disabled={aiLoading} className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-sm min-h-[44px]">
               {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Sparkles className="w-3.5 h-3.5"/>}
             </button>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { MessageCircle, X } from 'lucide-react'
 import { Spinner } from '@/components/ui/Spinner'
+import { useDialog } from '@/hooks/useDialog'
 import { listConversations, type ConversationPreview } from '@/lib/chat-history'
 
 export function ChatHistory({ userId, onPick, onClose }: {
@@ -10,6 +11,7 @@ export function ChatHistory({ userId, onPick, onClose }: {
   onPick: (id: string) => void
   onClose: () => void
 }) {
+  const dialog = useDialog<HTMLDivElement>(onClose)
   const [chats, setChats] = useState<ConversationPreview[] | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -24,15 +26,9 @@ export function ChatHistory({ userId, onPick, onClose }: {
     return () => { active = false }
   }, [userId])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex justify-end" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="history-title" onClick={(e) => e.stopPropagation()}
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="history-title" onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm h-full bg-background flex flex-col">
         <div className="flex items-center justify-between px-5 py-3">
           <h2 id="history-title" className="text-xl">История диалогов</h2>

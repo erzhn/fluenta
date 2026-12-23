@@ -72,7 +72,7 @@ export default function LevelTestPage() {
   const finalScore = answers.filter(Boolean).length
 
   return (
-    <div className="min-h-full flex items-center justify-center p-4">
+    <div className="min-h-[70dvh] flex items-center justify-center p-4">
       <AnimatePresence mode="wait">
         {/* ── INTRO ── */}
         {screen === 'intro' && (

@@ -126,7 +126,7 @@ export default function MiniStoriesPage() {
                     onChange={e => {
                       const n = [...answers]; n[i] = e.target.value; setAnswers(n)
                     }}
-                    placeholder="Твой ответ..."
+                    aria-label={`Ответ на вопрос ${i + 1}`} placeholder="Твой ответ..."
                     className="w-full bg-background rounded-xl px-3 py-2
                       text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50" />
                 ) : (

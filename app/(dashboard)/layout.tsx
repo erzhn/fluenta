@@ -47,13 +47,17 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-dvh bg-background overflow-hidden">
+      <a href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:flex focus:items-center focus:px-5 focus:rounded-xl focus:bg-foreground focus:text-background font-medium">
+        К содержанию
+      </a>
       {profile && !profile.onboarding_completed && <OnboardingWizard />}
       <Sidebar mobileOpen={drawerOpen} onMobileClose={() => setDrawerOpen(false)} />
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <TopBar onMenuClick={() => setDrawerOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-24 md:pb-6">
+        <main id="main" tabIndex={-1} className="outline-none flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-24 md:pb-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
@@ -61,7 +65,8 @@ function Shell({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
-              className="h-full page-stagger"
+              // Чат занимает ровно экран, остальные страницы растут вместе с содержимым.
+              className={`page-stagger ${pathname === "/ai-tutor" ? "h-full" : ""}`}
             >
               {children}
             </motion.div>

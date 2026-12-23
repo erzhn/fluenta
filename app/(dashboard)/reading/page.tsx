@@ -10,6 +10,7 @@ import { getReadingTexts, type ReadingText } from '@/lib/reading-data'
 import { toast } from '@/components/ui/Toast'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { useDialog } from '@/hooks/useDialog'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { count, WORDS } from '@/lib/plural'
@@ -54,7 +55,7 @@ function renderText(text: string, vocabulary: Record<string, string>, onWordClic
       <span key={i}
         role="button" tabIndex={0}
         onClick={() => onWordClick(p.vocab!)}
-        onKeyDown={(e) => { if (e.key === 'Enter') onWordClick(p.vocab!) }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onWordClick(p.vocab!) } }}
         className="bg-tint-yellow rounded-md px-0.5 cursor-pointer">
         {p.text}
       </span>
@@ -195,25 +196,39 @@ export default function ReadingPage() {
       </section>
 
       {popup && (
-        <div role="dialog" aria-label={`Перевод: ${popup.word}`}
-          className="fixed z-40 inset-x-4 bottom-24 md:bottom-8 md:left-auto md:right-8 md:w-96 bg-tint-yellow rounded-3xl p-5 shadow-xl shadow-black/15">
-          <div className="flex items-start gap-3">
-            <div className="flex-1 min-w-0 break-words">
-              <p className="text-xl font-semibold">{popup.word}</p>
-              <p className="text-on-yellow">{popup.translation}</p>
-            </div>
-            <button onClick={() => setPopup(null)} aria-label="Закрыть перевод" className="-mt-2 -mr-2 flex items-center justify-center rounded-xl">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          {savedWords.has(popup.word) ? (
-            <p className="flex items-center gap-2 mt-3 font-medium text-on-yellow"><Check className="w-5 h-5" />Уже в словаре</p>
-          ) : (
-            <button onClick={() => handleAddToVocab(popup)} className="w-full mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-background font-medium">
-              <Bookmark className="w-4 h-4" />Сохранить слово
-            </button>
-          )}
+        <WordPopup key={popup.word} item={popup} saved={savedWords.has(popup.word)}
+          onSave={() => handleAddToVocab(popup)} onClose={() => setPopup(null)} />
+      )}
+    </div>
+  )
+}
+
+function WordPopup({ item, saved, onSave, onClose }: {
+  item: VocabItem
+  saved: boolean
+  onSave: () => void
+  onClose: () => void
+}) {
+  // Текст остаётся доступен, поэтому Tab из окна не запираем.
+  const dialog = useDialog<HTMLDivElement>(onClose, false)
+  return (
+    <div ref={dialog} role="dialog" aria-label={`Перевод: ${item.word}`}
+      className="fixed z-40 inset-x-4 bottom-24 md:bottom-8 md:left-auto md:right-8 md:w-96 bg-tint-yellow rounded-3xl p-5 shadow-xl shadow-black/15">
+      <div className="flex items-start gap-3">
+        <div role="status" className="flex-1 min-w-0 break-words">
+          <p lang="en" className="text-xl font-semibold">{item.word}</p>
+          <p className="text-on-yellow">{item.translation}</p>
         </div>
+        <button onClick={onClose} aria-label="Закрыть перевод" className="-mt-2 -mr-2 flex items-center justify-center rounded-xl">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      {saved ? (
+        <p className="flex items-center gap-2 mt-3 font-medium text-on-yellow"><Check className="w-5 h-5" />Уже в словаре</p>
+      ) : (
+        <button onClick={onSave} className="w-full mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-background font-medium">
+          <Bookmark className="w-4 h-4" />Сохранить слово
+        </button>
       )}
     </div>
   )

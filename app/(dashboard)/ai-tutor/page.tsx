@@ -229,7 +229,7 @@ function Chat() {
             </div>
           </div>
 
-          <div role="group" aria-label="Режим" className="order-last md:order-none w-full md:w-auto grid grid-cols-3 bg-card rounded-2xl p-1">
+          <div role="group" aria-label="Режим" className="order-last md:order-none w-full md:w-auto grid grid-cols-[1fr_1fr_auto] md:grid-cols-3 bg-card rounded-2xl p-1">
             {MODES.map(({ id, label }) => (
               <button key={id} onClick={() => startChat(id)} aria-pressed={mode === id}
                 className={`px-2 md:px-4 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
@@ -322,10 +322,10 @@ function Chat() {
                     send(input)
                   }
                 }}
-                placeholder={listening ? 'Слушаю...' : 'Напиши по-английски...'}
+                placeholder={listening ? 'Слушаю...' : 'Пиши по-английски'}
                 rows={1}
                 maxLength={MAX_INPUT}
-                className="flex-1 min-w-0 bg-card rounded-2xl px-4 py-2.5 placeholder:text-muted-foreground text-base outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none leading-relaxed"
+                className="flex-1 min-w-0 bg-card rounded-2xl px-3 sm:px-4 py-2.5 placeholder:text-muted-foreground text-base outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none leading-relaxed"
               />
               <button type="button" onClick={toggleListening} disabled={loading}
                 aria-label={listening ? 'Остановить запись' : 'Сказать голосом'} aria-pressed={listening}

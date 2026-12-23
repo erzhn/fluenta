@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Sparkles, Loader2, CheckCircle2, Check, X, RotateCcw } from 'lucide-react'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
@@ -129,25 +130,16 @@ export default function SentenceBuilderPage() {
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3">
         <PageHero className="flex-1" title="Собери предложение"
           subtitle="Нажимай на слова в правильном порядке" />
-        <div className="text-right shrink-0 mt-4">
+        <div className="flex sm:block items-baseline gap-2 sm:text-right shrink-0 mb-4 sm:mb-0 sm:mt-4">
           <p className="text-foreground font-semibold">{score.correct}/{score.total}</p>
           <p className="text-muted-foreground text-sm">правильно</p>
         </div>
       </div>
 
-      <div className="flex gap-2 mb-6">
-        {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
-          <button key={l} onClick={() => { setLevel(l); show(0, l, []) }}
-            className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
-              level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
-            }`}>
-            {l}
-          </button>
-        ))}
-      </div>
+      <div className="mb-6"><LevelTabs value={level} onChange={(next) => { setLevel(next); show(0, next, []) }} /></div>
 
       <div className="bg-card rounded-3xl p-5 mb-6">
         <p className="text-muted-foreground text-sm mb-2">Переведи на английский:</p>
@@ -217,7 +209,7 @@ export default function SentenceBuilderPage() {
       <div className="mb-4 p-3 bg-tint-blue rounded-xl">
         <p className="text-sm text-primary font-medium mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3"/>AI предложения</p>
         <div className="flex gap-2">
-          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
+          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="Тема..." aria-label="Тема предложений" className="flex-1 bg-background rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button aria-label="Составить предложения" onClick={() => void generateSentences()} disabled={aiLoading}
             className="px-3 py-2 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-sm font-medium min-h-[44px]">
             {aiLoading?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<Sparkles className="w-3.5 h-3.5"/>}

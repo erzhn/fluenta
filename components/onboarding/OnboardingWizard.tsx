@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowLeft, BookOpen, Briefcase, GraduationCap, Plane, type LucideIcon } from "lucide-react"
+import { useDialog } from '@/hooks/useDialog'
 import { useProfile } from "@/components/ProfileProvider"
 import type { Goal as LearningGoal } from "@/lib/goals"
 import type { Level as CEFR } from "@/lib/levels"
@@ -66,6 +67,7 @@ const slideVariants = {
 
 export function OnboardingWizard() {
   const { save } = useProfile()
+  const dialog = useDialog<HTMLDivElement>()
   const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
   const [goal, setGoal] = useState<Goal | null>(null)
@@ -93,7 +95,7 @@ export function OnboardingWizard() {
   const rec = goal ? RECOMMENDATIONS[goal] : null
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Настройка обучения" className="fixed inset-0 z-50 bg-background overflow-y-auto overflow-x-hidden flex px-5 py-6">
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label="Настройка обучения" className="fixed inset-0 z-50 bg-background overflow-y-auto overflow-x-hidden flex px-5 py-6">
       <div className="w-full max-w-lg mx-auto sm:my-auto">
         <div role="progressbar" aria-label="Шаг" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} className="grid grid-cols-3 gap-2 mb-6">
           {[0, 1, 2].map((i) => (

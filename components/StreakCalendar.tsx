@@ -23,7 +23,7 @@ export function StreakCalendar({ activity }: { activity: Map<string, DayActivity
 
   return (
     <section>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
         <h2 className="text-xl">Активность</h2>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>меньше</span>

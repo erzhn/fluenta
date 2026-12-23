@@ -351,7 +351,7 @@ export function Reference() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Поиск по теме или правилу..."
+            aria-label="Поиск по грамматике" placeholder="Поиск по теме или правилу..."
             className="w-full bg-card rounded-xl pl-9 pr-4 py-2.5 text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors" />
         </div>
         <div className="flex gap-1.5 flex-wrap">
@@ -507,7 +507,7 @@ export function Reference() {
                                 <input
                                   value={ai.exerciseInput}
                                   onChange={e => setAI(card.id, { exerciseInput: e.target.value, exerciseChecked: false })}
-                                  placeholder="Введи ответ..."
+                                  aria-label="Ответ" placeholder="Введи ответ..."
                                   disabled={ai.exerciseChecked}
                                   className="flex-1 bg-background rounded-xl px-3 py-2 text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors disabled:opacity-60"
                                   onKeyDown={e => { if (e.key === 'Enter' && !ai.exerciseChecked && ai.exerciseInput.trim()) setAI(card.id, { exerciseChecked: true }) }}

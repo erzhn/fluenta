@@ -13,6 +13,7 @@ import { LessonRow } from '@/components/lessons/LessonRow'
 import { LessonPlayer } from '@/components/lessons/LessonPlayer'
 import { Zhan } from '@/components/Zhan'
 import { useProfile } from '@/components/ProfileProvider'
+import { useDialog } from '@/hooks/useDialog'
 import { useLessonProgress } from '@/hooks/useLessonProgress'
 import { LESSONS, type Lesson } from '@/lib/lessons-data'
 import { ALL_MODULE_LESSONS, MODULES } from '@/lib/modules-data'
@@ -159,33 +160,33 @@ function Lessons() {
       </div>
 
       <AnimatePresence>
-        {showDemoModal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            onClick={() => setShowDemoModal(false)}>
-            <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.92, opacity: 0 }}
-              role="dialog" aria-modal="true" aria-labelledby="demo-title"
-              onClick={(e) => e.stopPropagation()}
-              className="bg-popover rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center">
-              <Zhan className="w-14 mx-auto mb-5" />
-              <h2 id="demo-title" className="text-foreground font-bold text-xl mb-2">Зарегистрируйся бесплатно</h2>
-              <p className="text-muted-foreground text-sm mb-6">
-                Первый урок доступен без входа. С бесплатным аккаунтом откроется весь курс: {count(TOTAL_LESSONS, LESSONS_FORMS)}.
-              </p>
-              <div className="flex flex-col gap-3">
-                <Link href="/auth/login"
-                  className="btn-violet w-full">
-                  Войти или зарегистрироваться
-                </Link>
-                <button onClick={() => setShowDemoModal(false)}
-                  className="py-2 text-muted-foreground hover:text-foreground text-sm transition-colors">
-                  Продолжить демо
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
+        {showDemoModal && <SignUpDialog onClose={() => setShowDemoModal(false)} />}
       </AnimatePresence>
     </div>
+  )
+}
+
+function SignUpDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useDialog<HTMLDivElement>(onClose)
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.92, opacity: 0 }}
+        ref={dialog} role="dialog" aria-modal="true" aria-labelledby="demo-title"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-popover rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center">
+        <Zhan className="w-14 mx-auto mb-5" />
+        <h2 id="demo-title" className="text-foreground font-bold text-xl mb-2">Зарегистрируйся бесплатно</h2>
+        <p className="text-muted-foreground text-sm mb-6">
+          Первый урок доступен без входа. С бесплатным аккаунтом откроется весь курс: {count(TOTAL_LESSONS, LESSONS_FORMS)}.
+        </p>
+        <div className="flex flex-col gap-3">
+          <Link href="/auth/login" className="btn-violet w-full">Войти или зарегистрироваться</Link>
+          <button onClick={onClose} className="py-2 text-muted-foreground hover:text-foreground text-sm transition-colors">
+            Продолжить демо
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }
