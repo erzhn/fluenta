@@ -50,3 +50,10 @@ describe('достижения', () => {
     expect(nearestBadges(all, 4)).toHaveLength(4)
   })
 })
+
+it('значок вкладки меняет адрес вместе с картинкой, а страница без сети находит его в кэше', () => {
+  // Файл app/icon.svg Next.js подключает с хешем. Постоянный адрес в layout вернул бы старый значок из кэша браузера.
+  expect(existsSync('app/icon.svg')).toBe(true)
+  expect(readFileSync('app/layout.tsx', 'utf8')).not.toMatch(/icons:/)
+  for (const file of ['public/sw.js', 'public/offline.html']) expect(readFileSync(file, 'utf8')).toContain('"/icon.svg"')
+})
