@@ -14,7 +14,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { status } = useProfile();
-  const vocabDueCount = useDueWords();
+  const vocabDueCount = useDueWords() ?? 0;
 
   async function handleLogout() {
     await supabase.auth.signOut();

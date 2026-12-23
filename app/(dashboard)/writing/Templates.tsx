@@ -6,6 +6,8 @@ import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
+import { useDraft } from '@/hooks/useDraft'
+import { toast } from '@/components/ui/Toast'
 
 const MIN_TEXT = 50
 const MAX_TEXT = 5000
@@ -199,7 +201,7 @@ const TEMPLATES: Template[] = [
 
 export function Templates() {
   const [selected, setSelected] = useState<Template | null>(null)
-  const [userText, setUserText] = useState<Record<string, string>>({})
+  const [userText, setUserText] = useDraft<Record<string, string>>('templates', () => ({}))
   const { generate } = useAIGenerate()
   const [fillLoading, setFillLoading] = useState<string|null>(null)
   async function fillSection(label: string, key: string) {
@@ -238,9 +240,16 @@ export function Templates() {
     }
   }
 
+  function clear() {
+    const previous = userText
+    setUserText(Object.fromEntries(Object.entries(userText).filter(([key]) => !key.startsWith(`${selected?.id}_`))))
+    setFeedback(null)
+    toast('Текст удалён', 'info', { label: 'Вернуть', onClick: () => setUserText(previous) })
+  }
+
   if (selected) return (
     <div className="max-w-3xl mx-auto pb-8">
-      <button onClick={() => { setSelected(null); setUserText({}); setFeedback(null); setError('') }}
+      <button onClick={() => { setSelected(null); setFeedback(null); setError('') }}
         className="text-muted-foreground hover:text-foreground text-sm mb-6 flex items-center gap-2 transition-colors">
         ← Все шаблоны
       </button>
@@ -292,6 +301,9 @@ export function Templates() {
         <span className="inline-flex items-center justify-center gap-2">{generating ? <><Loader2 className="w-4 h-4 animate-spin" /> AI анализирует...</> : <><Sparkles className="w-4 h-4" strokeWidth={1.75} /> Получить AI-обратную связь</>}</span>
       </button>
 
+      {ownText && (
+        <button onClick={clear} disabled={generating} className="block mx-auto mb-4 px-4 text-sm text-muted-foreground hover:text-foreground">Очистить текст</button>
+      )}
       {ownText.length < MIN_TEXT && <p className="text-center text-muted-foreground text-sm">Заполни хотя бы один раздел, и AI проверит текст.</p>}
       {ownText.length > MAX_TEXT && <p className="text-center text-muted-foreground text-sm">Текст слишком длинный: максимум {MAX_TEXT} символов.</p>}
       {error && <p role="alert" className="text-center text-destructive text-sm">{error}</p>}

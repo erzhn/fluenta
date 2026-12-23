@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { BookOpen, ChevronRight, CheckCircle } from 'lucide-react'
+import { LoadError } from '@/components/ui/LoadError'
 import { PageHero } from '@/components/ui/PageHero'
 import { MODULES } from '@/lib/modules-data'
 import type { ModuleMeta } from '@/lib/modules-data'
@@ -17,7 +18,9 @@ function getModuleProgress(module: ModuleMeta, completed: CompletedLessons) {
 }
 
 export default function ModulesPage() {
-  const { completed } = useLessonProgress()
+  const { completed, failed, retry } = useLessonProgress()
+
+  if (failed) return <LoadError title="Не удалось загрузить твой прогресс" onRetry={retry} />
 
   return (
     <div>

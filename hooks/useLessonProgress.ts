@@ -46,6 +46,8 @@ export function useLessonProgress() {
   const { status, userId } = useProfile()
   const [completed, setCompleted] = useState<CompletedLessons>({})
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (status === 'loading') return
@@ -55,11 +57,17 @@ export function useLessonProgress() {
       .then((next) => { if (active) setCompleted(next) })
       .catch((error) => {
         console.error('[lessons]', error)
-        if (active) toast('Не удалось загрузить прогресс уроков.', 'error')
+        if (active) setFailed(true)
       })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [status, userId])
+  }, [status, userId, attempt])
+
+  const retry = useCallback(() => {
+    setFailed(false)
+    setLoading(true)
+    setAttempt((n) => n + 1)
+  }, [])
 
   /** Сохраняет урок. XP начисляется только за первое прохождение. */
   const complete = useCallback(async (lesson: { id: string; level: Level }, score: number) => {
@@ -82,5 +90,5 @@ export function useLessonProgress() {
     setCompleted((prev) => ({ ...prev, [lesson.id]: result }))
   }, [completed, userId])
 
-  return { completed, loading, complete }
+  return { completed, loading, failed, retry, complete }
 }

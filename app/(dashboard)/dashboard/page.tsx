@@ -7,6 +7,7 @@ import { useAIGenerate } from "@/hooks/useAIGenerate";
 import { useDueWords } from "@/hooks/useDueWords";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useProfile } from "@/components/ProfileProvider";
+import { LoadError } from "@/components/ui/LoadError";
 import { Progress } from "@/components/ui/Progress";
 import { Spinner } from "@/components/ui/Spinner";
 import { WordOfDay } from "@/components/WordOfDay";
@@ -41,15 +42,17 @@ function readTodaysTip(): Tip | null {
 }
 
 export default function DashboardPage() {
-  const { profileLoaded } = useProfile();
-  return profileLoaded ? <Dashboard /> : <Spinner />;
+  const { profile, profileLoaded, refresh } = useProfile();
+  if (!profileLoaded) return <Spinner />;
+  // Без профиля уровень и цель были бы выдуманными.
+  return profile ? <Dashboard /> : <LoadError title="Не удалось загрузить твои данные" onRetry={() => void refresh()} />;
 }
 
 function Dashboard() {
   const { userId, profile, email } = useProfile();
   const dueWords = useDueWords();
   const level = toLevel(profile?.cefr_level);
-  const [todayMinutes, setTodayMinutes] = useState(0);
+  const [todayMinutes, setTodayMinutes] = useState<number | null>(null);
   const [activeDays, setActiveDays] = useState<boolean[]>(() => WEEK.map(() => false));
 
   useEffect(() => {
@@ -72,7 +75,7 @@ function Dashboard() {
   const firstName = profile?.full_name?.split(" ")[0] || email.split("@")[0];
   const streak = profile?.streak ?? 0;
   const goal = profile?.daily_goal_minutes || 20;
-  const left = Math.max(0, goal - todayMinutes);
+  const left = todayMinutes === null ? null : Math.max(0, goal - todayMinutes);
 
   return (
     <div className="max-w-[1100px] mx-auto px-1 md:px-4 md:py-2 pb-10">
@@ -80,7 +83,7 @@ function Dashboard() {
         <div className="min-w-0">
           <h1 className="text-[36px] sm:text-[48px] leading-[1.06] !tracking-[-0.05em] break-words">{firstName ? `Привет, ${firstName}!` : "Привет!"}</h1>
           <p className="text-lg text-muted-foreground mt-2">
-            {left === 0
+            {left === null ? `Цель на день: ${count(goal, MINUTES)}` : left === 0
               ? "Цель на сегодня выполнена"
               : `${plural(left, ["Осталась", "Осталось", "Осталось"])} ${count(left, MINUTES)} до цели на сегодня`}
           </p>
@@ -104,18 +107,18 @@ function Dashboard() {
           <Link href="/vocabulary" className="group flex items-center justify-between gap-4 border-t-2 border-foreground py-6">
             <span>
               <span className="block text-[26px] leading-tight font-bold tracking-[-0.035em]">
-                <span className="marked">{dueWords}</span> {plural(dueWords, WORDS)}
+                <span className="marked">{dueWords ?? "…"}</span> {plural(dueWords ?? 0, WORDS)}
               </span>
               <span className="block text-muted-foreground mt-1.5">на сегодня в словаре</span>
             </span>
-            <span className="font-semibold underline-offset-4 group-hover:underline">{dueWords > 0 ? "Повторить" : "Открыть"}</span>
+            <span className="font-semibold underline-offset-4 group-hover:underline">{dueWords ? "Повторить" : "Открыть"}</span>
           </Link>
           <section className="border-t border-border py-6">
             <p className="flex items-baseline justify-between gap-3">
-              <span className="text-[26px] leading-tight font-bold tracking-[-0.035em]">{count(todayMinutes, MINUTES)}</span>
+              <span className="text-[26px] leading-tight font-bold tracking-[-0.035em]">{todayMinutes === null ? "… минут" : count(todayMinutes, MINUTES)}</span>
               <span className="text-muted-foreground">цель {goal}</span>
             </p>
-            <Progress value={todayMinutes / goal} label="Цель на день" track="bg-secondary" className="mt-4" />
+            <Progress value={(todayMinutes ?? 0) / goal} label="Цель на день" track="bg-secondary" className="mt-4" />
           </section>
           <WordOfDay />
           <TipBlock level={level} />
@@ -172,7 +175,7 @@ function FixesBlock({ userId }: { userId: string | null }) {
 
 /** Следующий урок и сколько уроков уровня уже пройдено. */
 function LessonBlock({ level }: { level: Level }) {
-  const { completed, loading } = useLessonProgress();
+  const { completed, loading, failed, retry } = useLessonProgress();
   // Тексты уроков весят около 480 КБ, поэтому грузим их отдельно от главной.
   const [lessons, setLessons] = useState<Lesson[] | null>(null);
 
@@ -184,6 +187,14 @@ function LessonBlock({ level }: { level: Level }) {
     return () => { active = false; };
   }, []);
 
+  if (failed) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-foreground py-6">
+        <span>Не удалось загрузить прогресс уроков.</span>
+        <button onClick={retry} className="font-semibold underline underline-offset-4">Повторить</button>
+      </div>
+    );
+  }
   if (!lessons || loading) return <div className="border-t-2 border-foreground h-[148px]" />;
 
   const lesson = nextLesson(lessons, completed, level);

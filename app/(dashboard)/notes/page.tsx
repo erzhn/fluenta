@@ -6,6 +6,7 @@ import { ALL_MODULE_LESSONS } from '@/lib/modules-data'
 import { count } from '@/lib/plural'
 import { Sparkles, Loader2, StickyNote, X, Lightbulb } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
+import { toast } from '@/components/ui/Toast'
 import { useHydrated } from '@/hooks/useHydrated'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 
@@ -42,8 +43,13 @@ function Notes() {
   }
 
   function deleteNote(lessonId: string) {
+    const content = localStorage.getItem(NOTE_PREFIX + lessonId)
     localStorage.removeItem(NOTE_PREFIX + lessonId)
-    setNotes(n => n.filter(note => note.lessonId !== lessonId))
+    setNotes(readNotes())
+    if (content) toast('Заметка удалена', 'info', {
+      label: 'Вернуть',
+      onClick: () => { localStorage.setItem(NOTE_PREFIX + lessonId, content); setNotes(readNotes()) },
+    })
   }
 
   return (

@@ -185,6 +185,10 @@ CREATE INDEX IF NOT EXISTS idx_lessons_progress_completed
 CREATE INDEX IF NOT EXISTS idx_vocabulary_user_review
   ON vocabulary(user_id, next_review);
 
+-- Если в таблице уже есть повторы слов, сначала запусти scripts/unique-words.sql.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_vocabulary_user_word
+  ON vocabulary (user_id, lower(btrim(word)));
+
 CREATE INDEX IF NOT EXISTS idx_vocabulary_mastered
   ON vocabulary(user_id, interval);
 

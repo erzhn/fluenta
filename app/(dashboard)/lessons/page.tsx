@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageHero } from '@/components/ui/PageHero'
 import { Spinner } from '@/components/ui/Spinner'
+import { LoadError } from '@/components/ui/LoadError'
 import { Chip, ChipRow, LevelTabs } from '@/components/ui/Chip'
 import { Progress } from '@/components/ui/Progress'
 import { LessonRow } from '@/components/lessons/LessonRow'
@@ -47,8 +48,8 @@ export default function LessonsPage() {
 function Lessons() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { status, profile, profileLoaded } = useProfile()
-  const { completed, loading, complete } = useLessonProgress()
+  const { status, profile, profileLoaded, refresh } = useProfile()
+  const { completed, loading, failed, retry, complete } = useLessonProgress()
   const [pickedLevel, setPickedLevel] = useState<Level | null>(null)
   const [showDemoModal, setShowDemoModal] = useState(false)
 
@@ -76,6 +77,9 @@ function Lessons() {
   }
 
   if (loading || (status === 'user' && !profileLoaded)) return <Spinner />
+  if (failed || (status === 'user' && !profile)) {
+    return <LoadError title="Не удалось загрузить твой прогресс" onRetry={() => { void refresh(); retry() }} />
+  }
 
   if (activeLesson) {
     return (
