@@ -4,17 +4,16 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mic, MicOff, Volume2, ChevronRight, RefreshCw, Play, Check, X, Turtle, Rabbit, Footprints, Target, BarChart3, Lightbulb, Flame, Drama, BookOpen, Users, Waves } from 'lucide-react'
 import { scoreTone } from '@/lib/score'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
+import type { Level } from '@/lib/levels'
 import { useRecognition } from '@/hooks/useRecognition'
 import { DAYS, plural } from '@/lib/plural'
 import { READ_PARAGRAPHS, SHADOW_PHRASES } from '@/lib/pronunciation-data'
 import { diffWords, matchScore, speak, stopSpeaking } from '@/lib/speech'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 // ── Data ───────────────────────────────────────────────────────────────────────
-type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
-const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1']
-
 const FREE_TOPICS = [
   'Опиши свою комнату',
   'Расскажи о вчерашнем дне',
@@ -67,7 +66,7 @@ function parseSession(raw: string | null): SessionData {
   try { return raw ? { ...emptySession(), ...JSON.parse(raw) } : emptySession() } catch { return emptySession() }
 }
 
-function saveScore(mode: string, score: number, sound?: string) {
+function saveScore(mode: string, phrase: string, score: number, sound?: string) {
   const d = parseSession(localStorage.getItem(SESSION_KEY))
   d.attempts++
   d.totalScore += score
@@ -84,7 +83,7 @@ function saveScore(mode: string, score: number, sound?: string) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(d))
   window.dispatchEvent(new Event(SESSION_EVENT))
   // Начисляем XP за удачную попытку произношения (единый пункт для всех режимов)
-  if (score >= 80) void awardXP(XP_REWARDS.PRONUNCIATION, 1)
+  if (score >= 80) void awardOnce(`phrase:${phrase}`, XP_REWARDS.PRONUNCIATION)
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -125,23 +124,9 @@ function Waveform({ active }: { active: boolean }) {
   )
 }
 
-function LevelTabs({ value, onChange }: { value: Level; onChange: (l: Level) => void }) {
-  return (
-    <div className="flex gap-1">
-      {LEVELS.map((l) => (
-        <button key={l} onClick={() => onChange(l)}
-          className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${
-            value === l ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground bg-background'
-          }`}>{l}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 // ── Mode 1: Shadowing ──────────────────────────────────────────────────────────
-function ShadowingTab() {
-  const [level, setLevel]     = useState<Level>('A1')
+function ShadowingTab({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel]     = useState(startLevel)
   const [idx, setIdx]         = useState(0)
   const speech = useRecognition()
   const recording = speech.recording
@@ -185,7 +170,7 @@ function ShadowingTab() {
       const s = matchScore(phrase.text, text)
       setScore(s)
       setDiff(diffWords(phrase.text, text))
-      saveScore('shadowing', s)
+      saveScore('shadowing', phrase.text, s)
     })
     if (!started) stopVoice()
   }
@@ -219,10 +204,7 @@ function ShadowingTab() {
 
   return (
     <div className={`${glass} rounded-2xl p-5 sm:p-6 space-y-5`}>
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <span className="text-muted-foreground text-sm">Уровень</span>
-        <LevelTabs value={level} onChange={changeLevel} />
-      </div>
+      <LevelTabs value={level} onChange={changeLevel} />
 
       {/* Progress dots */}
       <div className="flex gap-1.5">
@@ -301,8 +283,8 @@ function ShadowingTab() {
 }
 
 // ── Mode 2: Read Aloud ─────────────────────────────────────────────────────────
-function ReadAloudTab() {
-  const [level, setLevel]   = useState<Level>('A1')
+function ReadAloudTab({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel]   = useState(startLevel)
   const speech = useRecognition()
   const recording = speech.recording
   const [score, setScore]   = useState<number | null>(null)
@@ -317,7 +299,7 @@ function ReadAloudTab() {
       const s = matchScore(para, text)
       setScore(s)
       setDiff(diffWords(para, text))
-      saveScore('read-aloud', s)
+      saveScore('read-aloud', para, s)
     }, true)
   }
 
@@ -325,10 +307,7 @@ function ReadAloudTab() {
 
   return (
     <div className={`${glass} rounded-2xl p-5 sm:p-6 space-y-5`}>
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <span className="text-muted-foreground text-sm">Уровень</span>
-        <LevelTabs value={level} onChange={(l) => { speech.reset(); setLevel(l); reset() }} />
-      </div>
+      <LevelTabs value={level} onChange={(l) => { speech.reset(); setLevel(l); reset() }} />
 
       <div className="bg-background rounded-xl p-4">
         <p className="text-muted-foreground text-sm mb-2">Читай вслух:</p>
@@ -373,6 +352,7 @@ function ReadAloudTab() {
 
 // ── Mode 3: 30 Seconds Free Speech ────────────────────────────────────────────
 const FREE_SECONDS = 30
+const MIN_FREE_WORDS = 10
 
 function FreeSpeechTab() {
   const [topicIdx, setTopicIdx] = useState(0)
@@ -391,7 +371,7 @@ function FreeSpeechTab() {
     setTimeLeft(FREE_SECONDS)
     const started = speech.start((text) => {
       setDone(true)
-      if (text) void awardXP(XP_REWARDS.EXERCISE_CORRECT, 1)
+      if (text.split(/\s+/).length >= MIN_FREE_WORDS) void awardOnce(`speech:${topic}`, XP_REWARDS.EXERCISE_CORRECT)
     }, true)
     if (started) deadline.current = Date.now() + FREE_SECONDS * 1000
   }
@@ -501,7 +481,7 @@ function MinimalPairsTab() {
     setGuess(which)
     const ok = which === target
     setCorrect(ok)
-    saveScore('minimal-pairs', ok ? 100 : 0, pair.sound)
+    saveScore('minimal-pairs', `${pair.word1} / ${pair.word2}`, ok ? 100 : 0, pair.sound)
     setTimeout(() => setPhase('speak'), 1000)
   }
 
@@ -511,7 +491,7 @@ function MinimalPairsTab() {
       if (!text) return
       const s = matchScore(word, text)
       setSpokenScore(s)
-      saveScore('minimal-pairs', s, pair.sound)
+      saveScore('minimal-pairs', word, s, pair.sound)
       setPhase('result')
     })
   }
@@ -606,7 +586,7 @@ function TongueTwistersTab() {
       if (!text) return
       const s = matchScore(tt, text)
       setScores((prev) => ({ ...prev, [speed]: s }))
-      saveScore('tongue-twister', s)
+      saveScore('tongue-twister', tt, s)
     })
   }
 
@@ -725,7 +705,7 @@ const MODES: { id: Mode; label: string; icon: typeof Drama }[] = [
   { id: 'twister', label: 'Скороговорки',     icon: Waves },
 ]
 
-export function Trainer() {
+export function Trainer({ startLevel }: { startLevel: Level }) {
   const [mode, setMode]           = useState<Mode>('shadow')
 
   return (
@@ -737,7 +717,7 @@ export function Trainer() {
         {/* Mode tabs */}
         <div className="flex flex-wrap gap-2">
           {MODES.map((m) => (
-            <button key={m.id} onClick={() => setMode(m.id)}
+            <button key={m.id} onClick={() => setMode(m.id)} aria-pressed={mode === m.id}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 mode === m.id
                   ? 'bg-primary-solid text-white'
@@ -752,8 +732,8 @@ export function Trainer() {
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
               <motion.div key={mode} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                {mode === 'shadow'  && <ShadowingTab />}
-                {mode === 'read'    && <ReadAloudTab />}
+                {mode === 'shadow'  && <ShadowingTab startLevel={startLevel} />}
+                {mode === 'read'    && <ReadAloudTab startLevel={startLevel} />}
                 {mode === 'free'    && <FreeSpeechTab />}
                 {mode === 'pairs'   && <MinimalPairsTab />}
                 {mode === 'twister' && <TongueTwistersTab />}

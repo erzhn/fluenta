@@ -7,6 +7,7 @@ import { ArrowLeft, Lightbulb, MessageSquare, RotateCcw, Volume2, VolumeX } from
 import { matchesAnswer, NEXT_AFTER_CORRECT } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
+import { shuffle } from '@/lib/shuffle'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { triggerConfetti } from '@/components/ui/Confetti'
 import { AnswerOptions, Feedback } from '@/components/ui/Answer'
@@ -17,7 +18,7 @@ import SpeakingExercise from './SpeakingExercise'
 
 function shuffledWords(exercise: ExerciseItem): string[] {
   if (exercise.type !== 'build_sentence' || !exercise.words) return []
-  return [...exercise.words].sort(() => Math.random() - 0.5)
+  return shuffle(exercise.words)
 }
 
 /** Таймер, который сам сбрасывается при уходе с шага. */
@@ -298,8 +299,9 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
 }
 
 // ─── Шаг 4: тест ────────────────────────────────────────────
-function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
+function QuizStep({ lesson, guest, alreadyCompleted, onFinish, onBack }: {
   lesson: Lesson
+  guest: boolean
   alreadyCompleted: boolean
   onFinish: (score: number) => void
   onBack: () => void
@@ -343,11 +345,15 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         <p>{finalScore} из {total} правильно</p>
         <p className="mt-1">
           {!pass ? `Чтобы засчитать урок, ответь верно на ${Math.ceil(total * PASS_THRESHOLD)} из ${total}`
+            : guest ? `Войди, чтобы сохранить урок и получить ${xpForLesson(lesson.level)} XP`
             : repeat ? 'Урок уже был пройден, XP за него начислены раньше'
             : <strong className="text-foreground">+{xpForLesson(lesson.level)} XP</strong>}
         </p>
+        {pass && guest && <Link href="/auth/login" className="btn-violet w-full mt-6">Войти и сохранить</Link>}
         {pass
-          ? <button onClick={onBack} className="btn-violet w-full sm:w-auto mt-6">К списку уроков</button>
+          ? guest
+            ? <button onClick={onBack} className="w-full mt-2 font-medium">К списку уроков</button>
+            : <button onClick={onBack} className="btn-violet w-full sm:w-auto mt-6">К списку уроков</button>
           : <button onClick={() => { setCur(0); setChosen([]); setFinalScore(null) }} className="btn-violet w-full sm:w-auto mt-6">
               <RotateCcw className="w-4 h-4" />Пройти тест снова
             </button>}
@@ -367,8 +373,10 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
 }
 
 // ─── Плеер урока ────────────────────────────────────────────
-export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
+export function LessonPlayer({ lesson, guest, alreadyCompleted, onBack, onComplete }: {
   lesson: Lesson
+  /** Без входа урок сохраняется только в этом браузере. */
+  guest: boolean
   alreadyCompleted: boolean
   onBack: () => void
   onComplete: (score: number) => void
@@ -396,7 +404,7 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
             {step === 'Теория' && <TheoryStep lesson={lesson} onNext={() => setStep('Примеры')} />}
             {step === 'Примеры' && <ExamplesStep lesson={lesson} onNext={() => setStep('Упражнения')} />}
             {step === 'Упражнения' && <ExercisesStep lesson={lesson} onNext={() => setStep('Тест')} module={'module' in lesson ? String(lesson.module) : undefined} />}
-            {step === 'Тест' && <QuizStep lesson={lesson} alreadyCompleted={alreadyCompleted} onFinish={onComplete} onBack={onBack} />}
+            {step === 'Тест' && <QuizStep lesson={lesson} guest={guest} alreadyCompleted={alreadyCompleted} onFinish={onComplete} onBack={onBack} />}
           </motion.div>
         </AnimatePresence>
       </div>

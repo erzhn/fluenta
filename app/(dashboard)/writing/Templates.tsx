@@ -4,7 +4,7 @@ import { Sparkles, Loader2, Lightbulb } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useDraft } from '@/hooks/useDraft'
 import { toast } from '@/components/ui/Toast'
@@ -232,7 +232,7 @@ export function Templates() {
         text: ownText, topic: selected.title, level: selected.level.match(/[ABC][12]/)?.[0] ?? 'B1',
       })
       setFeedback({ data, text: ownText })
-      void awardXP(XP_REWARDS.WRITING_CHECK)
+      void awardOnce(`template:${selected.id}`, XP_REWARDS.WRITING_CHECK)
     } catch (e) {
       setError(apiErrorMessage(e))
     } finally {

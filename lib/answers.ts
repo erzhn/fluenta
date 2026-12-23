@@ -1,3 +1,5 @@
+import { shuffle } from './shuffle'
+
 /** Британское и американское написание одного слова приводим к одному виду. */
 const SPELLING: [RegExp, string][] = [
   [/\b(apolog|author|capital|categor|character|civil|colon|critic|custom|emphas|final|general|global|hospital|ideal|legal|local|maxim|memor|minim|mobil|modern|normal|optim|organ|penal|personal|priorit|public|real|recogn|social|special|stabil|standard|summar|symbol|sympath|util|visual)is(e|es|ed|er|ers|ing|ation|ations)\b/g, '$1iz$2'],
@@ -59,12 +61,7 @@ const LAST = /^(all (of (the above|them)|correct)|none of the above|both|both \S
 
 /** Перемешивает варианты, чтобы верный нельзя было угадать по месту. */
 export function shuffleOptions(options: readonly string[], random: () => number = Math.random): string[] {
-  const free = options.filter((option) => !LAST.test(option))
-  for (let i = free.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[free[i], free[j]] = [free[j], free[i]]
-  }
-  return [...free, ...options.filter((option) => LAST.test(option))]
+  return [...shuffle(options.filter((option) => !LAST.test(option)), random), ...options.filter((option) => LAST.test(option))]
 }
 
 /** Сколько показывать «Правильно», прежде чем перейти к следующему вопросу. */

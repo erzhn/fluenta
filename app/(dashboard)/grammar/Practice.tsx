@@ -57,7 +57,7 @@ export function Practice() {
 
   function handleAnswer(correct: boolean) {
     setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
-    if (correct) void awardXP(XP_REWARDS.EXERCISE_CORRECT, 1)
+    if (correct) void awardXP(XP_REWARDS.EXERCISE_CORRECT)
   }
 
   const chip = (active: boolean) => `px-3 py-2 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 ${

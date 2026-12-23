@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { localDate } from './date'
+import { studyClock } from './study-time'
 
 export const XP_REWARDS = {
   AI_CONVERSATION: 20,
@@ -13,17 +14,16 @@ export const XP_REWARDS = {
 export const XP_EVENT = 'fluenta:xp'
 
 /**
- * Начисляет XP и минуты. Дневной лимит, бонус и стрик считает функция
- * award_xp в базе (scripts/setup-supabase.sql).
- * @param minutes 10 — для урока или целой сессии, 1–3 — для одного упражнения
+ * Начисляет XP и минуты, проведённые за занятием. Дневной лимит, бонус и стрик
+ * считает функция award_xp в базе (scripts/setup-supabase.sql).
  * @returns новый общий XP или null, если начислить не удалось
  */
-export async function awardXP(amount: number, minutes = 10): Promise<number | null> {
+export async function awardXP(amount: number): Promise<number | null> {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session?.user) return null
   const { data, error } = await supabase.rpc('award_xp', {
     p_amount: Math.round(amount),
-    p_minutes: Math.round(minutes),
+    p_minutes: studyClock.take(),
     p_date: localDate(),
   })
   if (error) {
@@ -32,4 +32,28 @@ export async function awardXP(amount: number, minutes = 10): Promise<number | nu
   }
   window.dispatchEvent(new Event(XP_EVENT))
   return data as number
+}
+
+const REWARDED_KEY = 'fluenta_rewarded'
+
+/** Отмечает задание. Возвращает false, если за него сегодня уже дали XP. */
+export function claimReward(storage: Pick<Storage, 'getItem' | 'setItem'>, userId: string, task: string, today = localDate()): boolean {
+  const key = `${REWARDED_KEY}_${userId}`
+  let tasks: string[] = []
+  try {
+    const saved = JSON.parse(storage.getItem(key) ?? 'null') as { date: string; tasks: string[] } | null
+    if (saved?.date === today) tasks = saved.tasks
+  } catch (error) {
+    console.warn('[xp]', error)
+  }
+  if (tasks.includes(task)) return false
+  storage.setItem(key, JSON.stringify({ date: today, tasks: [...tasks, task] }))
+  return true
+}
+
+/** XP за одно и то же задание даётся раз в день. Время повтора всё равно записывается. */
+export async function awardOnce(task: string, amount: number): Promise<number | null> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session?.user) return null
+  return awardXP(claimReward(localStorage, session.user.id, task) ? amount : 0)
 }

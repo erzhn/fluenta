@@ -19,6 +19,7 @@ import { grade, LAST_BOX, studyQueue, type SRSState } from '@/lib/leitner'
 import { count, DAYS, plural, WORDS } from '@/lib/plural'
 import { addWords, listWords, removeWord, restoreWord, saveCardState, toCardState, wordKey } from '@/lib/user-words'
 import { VOCABULARY, type VocabWord } from '@/lib/vocabulary-data'
+import { shuffle } from '@/lib/shuffle'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import type { VocabWord as SavedWord } from '@/types'
 
@@ -69,15 +70,6 @@ type Mode = (typeof MODES)[number]['id']
 
 const DONE = 'bg-tint-blue text-on-blue rounded-2xl text-center p-8'
 const GRADE = 'flex-1 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium min-h-14 transition-colors'
-
-function shuffle<T>(items: readonly T[]): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 export default function VocabularyPage() {
   const { userId } = useProfile()

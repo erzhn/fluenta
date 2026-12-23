@@ -1,15 +1,17 @@
 'use client'
 
+import { WithLevel } from '@/components/WithLevel'
+import type { Level } from '@/lib/levels'
 import { useRef, useState } from 'react'
 import { Bookmark, Check, RefreshCw, Sparkles, Square, Volume2, X } from 'lucide-react'
 import { TextQuestions, TextResult } from '@/components/TextQuestions'
 import { Chip, LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak, stopSpeaking } from '@/lib/speech'
-import { getReadingTexts, type ReadingText } from '@/lib/reading-data'
+import { nextText, type ReadingText } from '@/lib/reading-data'
 import { toast } from '@/components/ui/Toast'
 import { SkeletonCard } from '@/components/ui/Skeleton'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 import { useDialog } from '@/hooks/useDialog'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
@@ -66,8 +68,12 @@ function renderText(text: string, vocabulary: Record<string, string>, onWordClic
 }
 
 export default function ReadingPage() {
-  const [activeLevel, setActiveLevel] = useState('A1')
-  const [entry, setEntry] = useState<ReadingText>(() => getReadingTexts('A1', 1)[0])
+  return <WithLevel>{(level) => <Reading startLevel={level} />}</WithLevel>
+}
+
+function Reading({ startLevel }: { startLevel: Level }) {
+  const [activeLevel, setActiveLevel] = useState(startLevel)
+  const [entry, setEntry] = useState<ReadingText>(() => nextText(startLevel))
   const [popup, setPopup] = useState<VocabItem | null>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const savedWords = useSavedWords()
@@ -78,19 +84,19 @@ export default function ReadingPage() {
 
   const scrollToText = () => topRef.current?.scrollIntoView({ block: 'start' })
 
-  function selectLevel(level: string) {
+  function selectLevel(level: Level) {
     stopSpeaking()
     setActiveLevel(level)
-    setEntry(getReadingTexts(level, 1)[0])
+    setEntry(nextText(level))
     setPopup(null)
     setAnswers({})
     setSpeaking(false)
   }
 
-  function nextText() {
+  function openNext() {
     stopSpeaking()
     scrollToText()
-    setEntry(getReadingTexts(activeLevel, 1)[0])
+    setEntry(nextText(activeLevel, entry.id))
     setPopup(null)
     setAnswers({})
     setSpeaking(false)
@@ -117,7 +123,7 @@ export default function ReadingPage() {
         const vocab: Record<string, string> = data.vocabulary ?? {}
         setEntry({
           id: `ai-${Date.now()}`,
-          level: activeLevel as 'A1' | 'A2' | 'B1' | 'B2' | 'C1',
+          level: activeLevel,
           title: data.title,
           text: data.text,
           highlightWords: data.highlightWords ?? Object.keys(vocab),
@@ -140,7 +146,10 @@ export default function ReadingPage() {
   function answerQuestion(index: number, option: string) {
     const next = { ...answers, [index]: option }
     setAnswers(next)
-    if (entry.questions.every((_, i) => next[i] !== undefined)) awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {})
+    const right = entry.questions.filter((q, i) => next[i] === q.answer).length
+    if (Object.keys(next).length === entry.questions.length && right * 2 >= entry.questions.length) {
+      void awardOnce(`text:${entry.id}`, XP_REWARDS.FLASHCARD_SESSION)
+    }
   }
   const savedInText = Object.keys(entry.vocabulary).filter(savedWords.has).length
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
@@ -180,7 +189,7 @@ export default function ReadingPage() {
         </article>
       )}
 
-      <button onClick={nextText}
+      <button onClick={openNext}
         className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
         <RefreshCw className="w-5 h-5" />Новый текст
       </button>

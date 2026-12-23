@@ -3,7 +3,10 @@ import { useState } from 'react'
 import { Sparkles, Loader2, CheckCircle2, Check, X, RotateCcw } from 'lucide-react'
 import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import type { Level } from '@/lib/levels'
+import { shuffle } from '@/lib/shuffle'
+import { WithLevel } from '@/components/WithLevel'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 
 interface Sentence {
@@ -37,12 +40,6 @@ const SENTENCES: Sentence[] = [
   { words: ['Were', 'it', 'not', 'for', 'your', 'help', 'I', 'would', 'have', 'failed'], translation: 'Если бы не твоя помощь, я бы провалился', level: 'C1' },
 ]
 
-function shuffle<T>(arr: T[]): T[] {
-  return [...arr].sort(() => Math.random() - 0.5)
-}
-
-type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
-
 const TOPICS = ['daily life', 'travel', 'technology', 'nature', 'work', 'hobbies', 'food', 'family']
 
 function tiles(sentence?: Sentence) {
@@ -50,7 +47,11 @@ function tiles(sentence?: Sentence) {
 }
 
 export default function SentenceBuilderPage() {
-  const [level, setLevel] = useState<Level>('A1')
+  return <WithLevel>{(level) => <SentenceBuilder startLevel={level} />}</WithLevel>
+}
+
+function SentenceBuilder({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel] = useState(startLevel)
   const { generate, loading: aiLoading } = useAIGenerate()
   const [aiTopic, setAiTopic] = useState('')
   const [aiQueue, setAiQueue] = useState<Sentence[]>([])
@@ -64,7 +65,7 @@ export default function SentenceBuilderPage() {
 
   const [shuffledSentences] = useState(() => shuffle(SENTENCES))
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [available, setAvailable] = useState<{word: string; id: number}[]>(() => tiles(shuffledSentences.find(s => s.level === 'A1')))
+  const [available, setAvailable] = useState<{word: string; id: number}[]>(() => tiles(shuffledSentences.find(s => s.level === startLevel)))
   const [selected, setSelected] = useState<{word: string; id: number}[]>([])
   const [checked, setChecked] = useState<boolean | null>(null)
   const [score, setScore] = useState({ correct: 0, total: 0 })
@@ -100,7 +101,7 @@ export default function SentenceBuilderPage() {
     const correct = answer === current.words.join(' ')
     setChecked(correct)
     setScore(s => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
-    if (correct) awardXP(XP_REWARDS.EXERCISE_CORRECT, 1).catch(() => {})
+    if (correct) void awardOnce(`sentence:${answer}`, XP_REWARDS.EXERCISE_CORRECT)
   }
 
   function show(index: number, lv: Level, queue: Sentence[]) {

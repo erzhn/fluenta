@@ -10,6 +10,7 @@ import { ToastContainer } from "@/components/ui/Toast";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { Logo } from "@/components/Logo";
 import { ProfileProvider, useProfile } from "@/components/ProfileProvider";
+import { studyClock } from "@/lib/study-time";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -33,6 +34,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (mustSignIn) router.replace("/auth/login");
   }, [mustSignIn, router]);
+
+  // Минуты занятий считаются, только пока раздел открыт на экране.
+  useEffect(() => studyClock.restart(), [pathname]);
+  useEffect(() => {
+    const onVisibility = () => (document.hidden ? studyClock.pause() : studyClock.resume());
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   if (status === "loading" || mustSignIn) {
     return (

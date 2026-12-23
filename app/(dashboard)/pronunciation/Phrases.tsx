@@ -1,12 +1,14 @@
 'use client'
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { Sparkles, Loader2, Volume2, Mic, Square, PartyPopper, ThumbsUp, Megaphone, RotateCcw, X } from 'lucide-react'
 import { scoreTone } from '@/lib/score'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
+import type { Level } from '@/lib/levels'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useRecognition } from '@/hooks/useRecognition'
 import { matchScore, speak } from '@/lib/speech'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const PHRASES: Record<string, string[]> = {
   A1: [
@@ -47,16 +49,14 @@ const PHRASES: Record<string, string[]> = {
   ],
 }
 
-type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
-
 interface Attempt {
   phrase: string
   heard: string
   score: number
 }
 
-export function Phrases() {
-  const [level, setLevel] = useState<Level>('A1')
+export function Phrases({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel] = useState(startLevel)
   const [phraseIdx, setPhraseIdx] = useState(0)
   const { generate, loading: aiLoading } = useAIGenerate()
   const [aiTopic, setAiTopic] = useState('')
@@ -70,8 +70,6 @@ export function Phrases() {
   const [heard, setHeard] = useState('')
   const [score, setScore] = useState<number | null>(null)
   const [attempts, setAttempts] = useState<Attempt[]>([])
-  // Фразы, за которые XP уже начислен — защита от фарма при повторных попытках
-  const rewardedRef = useRef<Set<string>>(new Set())
 
   const currentPhrases = usingAI && aiPhrases.length > 0 ? aiPhrases : (PHRASES[level] ?? [])
   const phrase = currentPhrases[phraseIdx % Math.max(1, currentPhrases.length)]
@@ -85,11 +83,7 @@ export function Phrases() {
       setHeard(text)
       setScore(s)
       setAttempts(a => [...a, { phrase, heard: text, score: s }])
-      // XP за удачное произношение — один раз на фразу
-      if (s >= 80 && !rewardedRef.current.has(phrase)) {
-        rewardedRef.current.add(phrase)
-        void awardXP(XP_REWARDS.PRONUNCIATION, 1)
-      }
+      if (s >= 80) void awardOnce(`phrase:${phrase}`, XP_REWARDS.PRONUNCIATION)
     })
   }
 
@@ -116,15 +110,8 @@ export function Phrases() {
         )}
       </div>
 
-      <div className="flex gap-2 mb-6">
-        {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
-          <button key={l} onClick={() => { speech.reset(); setLevel(l); setPhraseIdx(0); setHeard(''); setScore(null) }}
-            className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
-              level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
-            }`}>
-            {l}
-          </button>
-        ))}
+      <div className="mb-6">
+        <LevelTabs value={level} onChange={(next) => { speech.reset(); setLevel(next); setPhraseIdx(0); setHeard(''); setScore(null) }} />
       </div>
 
       <div className="bg-card rounded-3xl p-6 sm:p-8 mb-6 text-center">

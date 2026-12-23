@@ -88,6 +88,7 @@ function Lessons() {
         <LessonPlayer
           key={activeLesson.id}
           lesson={activeLesson}
+          guest={isGuest}
           alreadyCompleted={Boolean(completed[activeLesson.id])}
           onBack={() => openUrl({ module: activeModule?.id })}
           onComplete={(score) => void complete(activeLesson, score)}

@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-// Уроки открыты гостям: прогресс без входа хранится в браузере.
-const PUBLIC_PREFIXES = ['/auth', '/api', '/lessons']
+// Разделы только для вошедших. Уроки открыты гостям, а неизвестный адрес получает обычную страницу 404.
+// Список сверяет с папкой app/(dashboard) тест tests/server.test.ts.
+const PRIVATE_PREFIXES = [
+  '/achievements', '/ai-tutor', '/collocations', '/dashboard', '/dictation', '/grammar', '/idioms', '/ielts-speaking',
+  '/level-test', '/listening', '/mini-stories', '/modules', '/my-plan', '/notes', '/phrasal-verbs', '/profile', '/progress',
+  '/pronunciation', '/reading', '/reading-speed', '/sentence-builder', '/vocabulary', '/word-formation', '/writing',
+]
 
 export function isPublicPath(pathname: string): boolean {
-  return pathname === '/' || PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  return !PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 }
 
 /**

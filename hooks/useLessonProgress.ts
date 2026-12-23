@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { awardXP } from '@/lib/xp'
-import { xpForLesson, type CompletedLessons, type LessonResult } from '@/lib/lesson-progress'
+import { lessonLevel, xpForLesson, type CompletedLessons, type LessonResult } from '@/lib/lesson-progress'
 import type { Level } from '@/lib/levels'
 import { useProfile } from '@/components/ProfileProvider'
 import { toast } from '@/components/ui/Toast'
@@ -32,10 +32,13 @@ async function loadForUser(userId: string): Promise<CompletedLessons> {
   const guest = Object.entries(readGuest())
   const missing = guest.filter(([id]) => !server[id])
   if (missing.length) {
-    const { error: saveError } = await supabase
+    // База вернёт только новые строки, поэтому XP не начислится дважды.
+    const { data: added, error: saveError } = await supabase
       .from('lessons_progress')
-      .upsert(missing.map(([id, r]) => toRow(userId, id, r)), { onConflict: 'user_id,lesson_id' })
+      .upsert(missing.map(([id, r]) => toRow(userId, id, r)), { onConflict: 'user_id,lesson_id', ignoreDuplicates: true })
+      .select('lesson_id')
     if (saveError) throw saveError
+    for (const { lesson_id } of added) await awardXP(xpForLesson(lessonLevel(lesson_id)))
   }
   // Удаляем только после успешного переноса, чтобы прогресс не достался другому аккаунту.
   if (guest.length) localStorage.removeItem(GUEST_KEY)

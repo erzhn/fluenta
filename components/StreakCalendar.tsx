@@ -10,8 +10,8 @@ export function StreakCalendar({ activity }: { activity: Map<string, DayActivity
   // Столбцы начинаются с понедельника, иначе подписи дней не совпадут с клетками.
   const start = weekDates(parseLocalDate(lastDates(CALENDAR_DAYS - 7)[0]))[0]
   const days = lastDates(CALENDAR_DAYS).filter((date) => date >= start).map((date) => {
-    const minutes = activity.get(date)?.minutes ?? 0
-    const level = minutes === 0 ? 0 : minutes < 10 ? 1 : minutes < 20 ? 2 : minutes < 40 ? 3 : 4
+    const { minutes, xp } = activity.get(date) ?? { minutes: 0, xp: 0 }
+    const level = minutes === 0 && xp === 0 ? 0 : minutes < 10 ? 1 : minutes < 20 ? 2 : minutes < 40 ? 3 : 4
     return { date, minutes, level }
   })
 

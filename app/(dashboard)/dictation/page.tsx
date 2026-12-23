@@ -2,12 +2,16 @@
 import { useState, useRef } from 'react'
 import { Sparkles, Loader2, PartyPopper, ThumbsUp, Dumbbell, Volume2, Check, X, Turtle } from 'lucide-react'
 import { sameAnswer } from '@/lib/answers'
+import { shuffle } from '@/lib/shuffle'
+import type { Level } from '@/lib/levels'
 import { scoreTone } from '@/lib/score'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
+import { WithLevel } from '@/components/WithLevel'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { speak as say } from '@/lib/speech'
 import { count, WORDS } from '@/lib/plural'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const TOPICS_BY_LEVEL: Record<string, string[]> = {
   A1: ['daily life', 'food', 'colors', 'numbers', 'family', 'weather', 'animals', 'body'],
@@ -54,11 +58,17 @@ const DICTATION_WORDS: Record<string, { word: string; hint?: string }[]> = {
   ],
 }
 
-type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
+const ROUND_SIZE = 10
+
 interface Result { word: string; userAnswer: string; correct: boolean }
 
 export default function DictationPage() {
-  const [level, setLevel] = useState<Level>('A1')
+  return <WithLevel>{(level) => <Dictation startLevel={level} />}</WithLevel>
+}
+
+function Dictation({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel] = useState(startLevel)
+  const [sessionWords, setSessionWords] = useState<string[]>([])
   const [started, setStarted] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [userInput, setUserInput] = useState('')
@@ -82,10 +92,8 @@ export default function DictationPage() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const currentWordList = usingAI && aiWordList.length > 0
-    ? aiWordList.map(w=>({word:w}))
-    : (DICTATION_WORDS[level] ?? [])
-  const ROUND_SIZE = 10
-  const sessionWords = currentWordList.slice(0, ROUND_SIZE)
+    ? aiWordList
+    : DICTATION_WORDS[level].map(({ word }) => word)
   const current = sessionWords[currentIndex]
 
   async function speak(text: string, slow = false) {
@@ -96,35 +104,39 @@ export default function DictationPage() {
 
   function handlePlay() {
     setPlayCount(c => c + 1)
-    speak(current.word)
+    speak(current)
     setTimeout(() => inputRef.current?.focus(), 100)
   }
 
-  function handlePlaySlow() { speak(current.word, true) }
+  function handlePlaySlow() { speak(current, true) }
 
   function handleCheck() {
-    const correct = sameAnswer(userInput, current.word)
-    setResults(r => [...r, { word: current.word, userAnswer: userInput.trim(), correct }])
+    const correct = sameAnswer(userInput, current)
+    setResults(r => [...r, { word: current, userAnswer: userInput.trim(), correct }])
     setShowAnswer(true)
   }
 
   function handleNext() {
     if (currentIndex + 1 >= sessionWords.length) {
       setFinished(true)
-      awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {})
+      const task = usingAI ? [...aiWordList].sort().join() : level
+      if (score * 2 >= sessionWords.length) void awardOnce(`dictation:${task}`, XP_REWARDS.FLASHCARD_SESSION)
     } else {
       setCurrentIndex(i => i + 1)
       setUserInput('')
       setShowAnswer(false)
       setPlayCount(0)
       setTimeout(() => {
-        speak(sessionWords[currentIndex + 1].word)
+        speak(sessionWords[currentIndex + 1])
         inputRef.current?.focus()
       }, 500)
     }
   }
 
   function handleStart() {
+    // Каждый раз новый порядок и новая десятка слов.
+    const words = shuffle(currentWordList).slice(0, ROUND_SIZE)
+    setSessionWords(words)
     setStarted(true)
     setCurrentIndex(0)
     setResults([])
@@ -133,7 +145,7 @@ export default function DictationPage() {
     setFinished(false)
     setPlayCount(0)
     setTimeout(() => {
-      speak(sessionWords[0].word)
+      speak(words[0])
       inputRef.current?.focus()
     }, 300)
   }
@@ -208,24 +220,13 @@ export default function DictationPage() {
         <PageHero title="Диктант"
           subtitle="Прослушай слово и напиши его правильно" />
 
-        <div className="grid grid-cols-5 gap-2 mb-8">
-          {(['A1','A2','B1','B2','C1'] as Level[]).map(l => (
-            <button key={l} onClick={() => { setLevel(l); setUsingAI(false); setAiWordList([]) }}
-              className={`py-3 rounded-xl font-semibold transition-all ${
-                level === l
-                  ? 'bg-primary-solid text-white'
-                  : 'bg-card text-muted-foreground hover:text-foreground'
-              }`}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <div className="mb-8"><LevelTabs value={level} onChange={(next) => { setLevel(next); setUsingAI(false); setAiWordList([]) }} /></div>
 
         <div className="bg-card rounded-3xl p-6 mb-6">
           <h3 className="text-foreground font-semibold mb-3">Как это работает</h3>
           <div className="space-y-2 text-muted-foreground text-sm">
             <p className="flex items-center gap-2"><Volume2 className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Слово прозвучит само, повторить можно кнопкой</p>
-            <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Напиши что услышал в поле ввода</p>
+            <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Напиши, что услышал</p>
             <p className="flex items-center gap-2"><Check className="w-4 h-4 shrink-0" strokeWidth={2} /> Нажми Enter: проверить, ещё раз Enter: дальше</p>
             <p className="flex items-center gap-2"><Turtle className="w-4 h-4 shrink-0" strokeWidth={1.75} /> Не расслышал? Прослушай медленно</p>
           </div>
@@ -258,7 +259,7 @@ export default function DictationPage() {
 
         <button onClick={handleStart}
           className="w-full py-4 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-2xl text-lg transition-colors">
-          Начать диктант ({count(sessionWords.length, WORDS)})
+          Начать диктант ({count(Math.min(ROUND_SIZE, currentWordList.length), WORDS)})
         </button>
       </div>
     )
@@ -321,7 +322,7 @@ export default function DictationPage() {
             ) : (
               <div>
                 <p className="text-destructive font-semibold text-lg mb-1 inline-flex items-center gap-1.5"><X className="w-5 h-5" strokeWidth={2.5} /> Неправильно</p>
-                <p className="text-foreground text-lg">Правильно: <span className="text-primary font-bold">{current.word}</span></p>
+                <p className="text-foreground text-lg">Правильно: <span className="text-primary font-bold">{current}</span></p>
               </div>
             )}
           </div>

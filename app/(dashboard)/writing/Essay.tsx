@@ -3,15 +3,14 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PenLine, Send, RefreshCw } from 'lucide-react'
-import { useProfile } from '@/components/ProfileProvider'
 import { PageHero } from '@/components/ui/PageHero'
 import { toast } from '@/components/ui/Toast'
 import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback'
 import { useDraft } from '@/hooks/useDraft'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
-import { toLevel, type Level } from '@/lib/levels'
+import type { Level } from '@/lib/levels'
 import { count, WORDS } from '@/lib/plural'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const TOPICS: Record<string, string[]> = {
   A1: ['My family', 'My home', 'My daily routine', 'My favourite food', 'My weekend'],
@@ -22,7 +21,7 @@ const TOPICS: Record<string, string[]> = {
 }
 
 const MIN_WORDS: Record<string, number> = {
-  A1: 100, A2: 200, B1: 300, B2: 300, C1: 300,
+  A1: 30, A2: 60, B1: 120, B2: 180, C1: 250,
 }
 
 const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1']
@@ -35,9 +34,8 @@ function wordCount(text: string) {
   return text.trim().split(/\s+/).filter(Boolean).length
 }
 
-export function Essay() {
-  const { profile } = useProfile()
-  const [draft, setDraft] = useDraft('essay', () => newDraft(toLevel(profile?.cefr_level)))
+export function Essay({ startLevel }: { startLevel: Level }) {
+  const [draft, setDraft] = useDraft('essay', () => newDraft(startLevel))
   const { level, topic, text } = draft
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<FeedbackData | null>(null)
@@ -53,7 +51,7 @@ export function Essay() {
     setError(null)
     try {
       setResult(await postJSON<FeedbackData>('/api/ai/writing-check', { text, level, topic }))
-      void awardXP(XP_REWARDS.WRITING_CHECK)
+      void awardOnce(`essay:${topic}`, XP_REWARDS.WRITING_CHECK)
     } catch (e) {
       setError(apiErrorMessage(e))
     } finally {
