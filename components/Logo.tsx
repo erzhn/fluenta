@@ -1,9 +1,9 @@
-/** Логотип Fluenta: реплика с полосками голоса. Те же фигуры в public/logo-icon.svg и иконках. */
+/** Логотип Fluenta: буква F, перекладина которой проведена ручкой. Те же фигуры в public/logo-icon.svg и иконках. */
 export function Logo({ className = 'w-9' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 50" aria-hidden className={`shrink-0 h-auto text-primary-solid ${className}`}>
-      <path fill="currentColor" d="M16 0h16a16 16 0 0 1 16 16v13a16 16 0 0 1-16 16H9l-7.4 4.8A1 1 0 0 1 0 49V16A16 16 0 0 1 16 0Z" />
-      <path d="M11.4 19.5v6M19.8 13v19M28.2 17v11M36.6 20.5v4" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+    <svg viewBox="0 0 48 48" aria-hidden className={`shrink-0 h-auto ${className}`}>
+      <path d="M15 43V13a7 7 0 0 1 7-7h18" fill="none" stroke="currentColor" strokeWidth="8.5" />
+      <path d="M4 28.5c6-6.5 11.5-6.5 17-2.5s11 5 19-2.5" fill="none" stroke="var(--pen)" strokeWidth="6.5" strokeLinecap="round" />
     </svg>
   )
 }

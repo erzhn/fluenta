@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Onest } from "next/font/google";
+import { Caveat, Geologica } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-const onest = Onest({
+const geologica = Geologica({
   variable: "--font-sans",
+  subsets: ["latin", "cyrillic"],
+});
+
+// Почерк Zhan: только для его правок и пометок.
+const caveat = Caveat({
+  variable: "--font-pen",
   subsets: ["latin", "cyrillic"],
 });
 
@@ -25,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2C56D8",
+  themeColor: "#1C1633",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,7 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // Класс темы ставит ThemeProvider до первой отрисовки.
-    <html lang="ru" className={`${onest.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="ru" className={`${geologica.variable} ${caveat.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>{children}</ThemeProvider>
         {process.env.NODE_ENV === "production" && (

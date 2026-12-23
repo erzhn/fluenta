@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { LEVELS, type Level } from '@/lib/levels'
 
-/** Кнопка выбора в ряду: раздел (тёмная) или уровень и тема (синяя). */
+/** Кнопка выбора в ряду: раздел (тёмная) или уровень и тема (чернильная). */
 export function Chip({ active, tone = 'blue', onClick, className = '', children }: {
   active: boolean
   tone?: 'blue' | 'dark'
@@ -12,7 +12,7 @@ export function Chip({ active, tone = 'blue', onClick, className = '', children 
   const on = tone === 'dark' ? 'bg-foreground text-background' : 'bg-primary-solid text-white'
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={`shrink-0 whitespace-nowrap px-4 rounded-2xl text-sm font-medium transition-colors ${
+      className={`shrink-0 whitespace-nowrap px-4 rounded-lg text-sm font-medium transition-colors ${
         active ? on : 'bg-card text-muted-foreground hover:text-foreground'
       } ${className}`}>
       {children}
