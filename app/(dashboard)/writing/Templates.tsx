@@ -318,7 +318,7 @@ export function Templates() {
 
       <div className="flex flex-wrap gap-2 mb-6">
         {types.map(t => (
-          <button key={t} onClick={() => setFilter(t)}
+          <button key={t} onClick={() => setFilter(t)} aria-pressed={filter === t}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
               filter === t ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
             }`}>{t}</button>

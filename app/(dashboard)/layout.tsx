@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { ToastContainer } from "@/components/ui/Toast";
-import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { Logo } from "@/components/Logo";
 import { ProfileProvider, useProfile } from "@/components/ProfileProvider";
 import { studyClock } from "@/lib/study-time";
+
+// Нужен только при первом входе.
+const OnboardingWizard = dynamic(() => import("@/components/onboarding/OnboardingWizard").then((m) => m.OnboardingWizard));
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -67,19 +69,10 @@ function Shell({ children }: { children: React.ReactNode }) {
         <TopBar onMenuClick={() => setDrawerOpen(true)} />
 
         <main id="main" tabIndex={-1} className="outline-none flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-24 md:pb-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              // Чат занимает ровно экран, остальные страницы растут вместе с содержимым.
-              className={`page-stagger ${pathname === "/ai-tutor" ? "h-full" : ""}`}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          {/* Чат занимает ровно экран, остальные страницы растут вместе с содержимым. */}
+          <div key={pathname} className={`page-stagger ${pathname === "/ai-tutor" ? "h-full" : ""}`}>
+            {children}
+          </div>
         </main>
         <MobileNav />
       </div>

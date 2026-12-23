@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Loader2 } from "lucide-react";
@@ -47,20 +47,54 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [nativeLang, setNativeLang] = useState(profile.native_language || NATIVE_LANGUAGES[0]);
   const [saving, setSaving] = useState(false);
 
-  async function handleSave() {
-    setSaving(true);
-    const ok = await save({
-      full_name: fullName.trim(),
-      cefr_level: cefrLevel,
-      daily_goal_minutes: dailyGoal,
-      learning_goal: learningGoal,
-      native_language: nativeLang,
-    });
-    setSaving(false);
+  const [nameError, setNameError] = useState("");
+
+  const values = {
+    full_name: fullName.trim(),
+    cefr_level: cefrLevel,
+    daily_goal_minutes: dailyGoal,
+    learning_goal: learningGoal,
+    native_language: nativeLang,
+  };
+  const changed = fullName.trim() !== (profile.full_name ?? "")
+    || cefrLevel !== toLevel(profile.cefr_level)
+    || dailyGoal !== profile.daily_goal_minutes
+    || learningGoal !== normalizeGoal(profile.learning_goal)
+    || nativeLang !== (profile.native_language || NATIVE_LANGUAGES[0]);
+  // Имя, которое уже есть, нельзя стереть.
+  const nameMissing = !values.full_name && Boolean(profile.full_name);
+
+  async function persist() {
+    const ok = await save(values);
     toast(ok ? "Изменения сохранены" : "Не удалось сохранить. Попробуй ещё раз.", ok ? "success" : "error");
   }
 
+  async function handleSave() {
+    if (nameMissing) {
+      setNameError("Имя не может быть пустым.");
+      document.getElementById("full-name")?.focus();
+      return;
+    }
+    setSaving(true);
+    await persist();
+    setSaving(false);
+  }
+
+  // При уходе со страницы предлагаем сохранить то, что поменяли.
+  const unsaved = useRef<(() => void) | null>(null);
+  useEffect(() => { unsaved.current = changed && !nameMissing ? () => void persist() : null; });
+  useEffect(() => () => {
+    if (unsaved.current) toast("Изменения в профиле не сохранены", "info", { label: "Сохранить", onClick: unsaved.current });
+  }, []);
+  useEffect(() => {
+    if (!changed) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed]);
+
   async function handleLogout() {
+    unsaved.current = null;
     await supabase.auth.signOut();
     router.replace("/auth/login");
   }
@@ -87,7 +121,9 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <div>
           <label htmlFor="full-name" className={LABEL}>Имя</label>
           <input id="full-name" autoComplete="name" value={fullName} maxLength={80}
-            onChange={(e) => setFullName(e.target.value)} placeholder="Твоё имя" className={INPUT} />
+            onChange={(e) => { setFullName(e.target.value); setNameError(""); }} placeholder="Твоё имя" className={INPUT}
+            aria-invalid={Boolean(nameError)} aria-describedby={nameError ? "full-name-error" : undefined} />
+          {nameError && <p id="full-name-error" role="alert" className="mt-2 text-sm text-destructive">{nameError}</p>}
         </div>
         <Select id="native-language" label="Родной язык" value={nativeLang} onChange={setNativeLang}
           options={languages.map((l) => [l, l])} />

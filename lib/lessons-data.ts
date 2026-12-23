@@ -23,6 +23,10 @@ export interface Lesson {
     answer: string
   }>
 }
+
+/** Строка оглавления: урок без теории и заданий. */
+export type LessonInfo = Omit<Lesson, 'theory' | 'exercises' | 'quiz'>
+
 export const LESSONS: Lesson[] = [
 
   // ── A1 Block 1: Знакомство ──────────────────────────────────────────────────

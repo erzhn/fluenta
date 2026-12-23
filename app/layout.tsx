@@ -13,6 +13,8 @@ const geologica = Geologica({
 const caveat = Caveat({
   variable: "--font-pen",
   subsets: ["latin", "cyrillic"],
+  // Почерк есть не на каждой странице, заранее грузим только основной шрифт.
+  preload: false,
 });
 
 const TITLE = "Fluenta: английский с AI-репетитором";
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: { default: TITLE, template: "%s | Fluenta" },
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   keywords: ["английский онлайн", "учить английский", "AI репетитор английского", "IELTS подготовка", "fluenta"],
   icons: { icon: "/logo-icon.svg" },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Fluenta" },

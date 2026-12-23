@@ -523,9 +523,9 @@ function MinimalPairsTab() {
       </div>
       {phase === 'listen' && (
         <div className="space-y-3">
-          <p className="text-center text-muted-foreground text-sm">Нажми на слова чтобы услышать разницу, потом:</p>
+          <p className="text-center text-muted-foreground text-sm">Нажми на слова, чтобы услышать разницу, потом:</p>
           <button onClick={startGuess} className="w-full py-3 rounded-xl bg-primary-solid text-white font-bold text-sm inline-flex items-center justify-center gap-2">
-            <Target className="w-4 h-4" strokeWidth={2} /> Угадай какое слово!
+            <Target className="w-4 h-4" strokeWidth={2} /> Угадай, какое слово!
           </button>
         </div>
       )}
@@ -605,7 +605,7 @@ function TongueTwistersTab() {
       </div>
       <div className="flex gap-2 justify-center">
         {(['slow','normal','fast'] as const).map((s) => (
-          <button key={s} onClick={() => setSpeed(s)}
+          <button key={s} onClick={() => setSpeed(s)} aria-pressed={speed === s}
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
               speed === s ? 'bg-primary-solid text-white' : 'bg-background text-muted-foreground hover:text-foreground'
             }`}>
@@ -668,7 +668,7 @@ function ProgressPanel() {
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="bg-background rounded-xl p-3">
           <p className="text-2xl font-bold text-primary">{data.attempts}</p>
-          <p className="text-muted-foreground text-sm">попыток</p>
+          <p className="text-muted-foreground text-sm">{plural(data.attempts, ['попытка', 'попытки', 'попыток'])}</p>
         </div>
         <div className="bg-background rounded-xl p-3">
           <p className={`text-2xl font-bold ${data.attempts > 0 ? toneFor(avg) : ''}`}>{avg}%</p>

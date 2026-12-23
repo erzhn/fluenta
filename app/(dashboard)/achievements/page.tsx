@@ -6,122 +6,10 @@ import { PenCheck } from '@/components/ui/Pen'
 import { useProfile } from '@/components/ProfileProvider'
 import { Spinner } from '@/components/ui/Spinner'
 import { completedLessonIds, countRows } from '@/lib/activity'
-import { LEVELS, toLevel, type Level } from '@/lib/levels'
-import {
-  Target, BookOpen, GraduationCap, Flame, Trophy, PenLine, Library,
-  Zap, Gem, Crown, Star, Sparkles, Rocket, Medal, Lock,
-  type LucideIcon,
-} from 'lucide-react'
+import { toLevel } from '@/lib/levels'
+import { Lock } from 'lucide-react'
+import { buildBadges } from '@/lib/achievements'
 import { PageHero } from '@/components/ui/PageHero'
-
-interface Badge {
-  id: string
-  title: string
-  description: string
-  icon: LucideIcon
-  unlocked: boolean
-  progress: number
-  total: number
-}
-
-interface UserStats {
-  xp: number
-  streak: number
-  level: Level
-  lessonsCompleted: number
-  vocabCount: number
-}
-
-function buildBadges(s: UserStats): Badge[] {
-  const lvlIdx = LEVELS.indexOf(s.level)
-
-  return [
-    {
-      id: 'first-lesson', title: 'Первый шаг', icon: Target,
-      description: 'Заверши свой первый урок',
-      unlocked: s.lessonsCompleted >= 1,
-      progress: Math.min(s.lessonsCompleted, 1), total: 1,
-    },
-    {
-      id: 'lessons-10', title: '10 уроков', icon: BookOpen,
-      description: 'Заверши 10 уроков',
-      unlocked: s.lessonsCompleted >= 10,
-      progress: Math.min(s.lessonsCompleted, 10), total: 10,
-    },
-    {
-      id: 'lessons-50', title: '50 уроков', icon: GraduationCap,
-      description: 'Заверши 50 уроков',
-      unlocked: s.lessonsCompleted >= 50,
-      progress: Math.min(s.lessonsCompleted, 50), total: 50,
-    },
-    {
-      id: 'week-streak', title: 'Неделя подряд', icon: Flame,
-      description: 'Занимайся 7 дней подряд',
-      unlocked: s.streak >= 7,
-      progress: Math.min(s.streak, 7), total: 7,
-    },
-    {
-      id: 'month-streak', title: 'Месяц подряд', icon: Trophy,
-      description: 'Занимайся 30 дней подряд',
-      unlocked: s.streak >= 30,
-      progress: Math.min(s.streak, 30), total: 30,
-    },
-    {
-      id: 'vocab-10', title: 'Словарный старт', icon: PenLine,
-      description: 'Добавь 10 слов в словарь',
-      unlocked: s.vocabCount >= 10,
-      progress: Math.min(s.vocabCount, 10), total: 10,
-    },
-    {
-      id: 'vocab-50', title: 'Словарный запас', icon: Library,
-      description: 'Добавь 50 слов в словарь',
-      unlocked: s.vocabCount >= 50,
-      progress: Math.min(s.vocabCount, 50), total: 50,
-    },
-    {
-      id: 'xp-500', title: 'Первые 500 XP', icon: Zap,
-      description: 'Набери 500 XP',
-      unlocked: s.xp >= 500,
-      progress: Math.min(s.xp, 500), total: 500,
-    },
-    {
-      id: 'xp-2000', title: '2000 XP', icon: Gem,
-      description: 'Набери 2000 XP',
-      unlocked: s.xp >= 2000,
-      progress: Math.min(s.xp, 2000), total: 2000,
-    },
-    {
-      id: 'xp-5000', title: 'Мастер XP', icon: Crown,
-      description: 'Набери 5000 XP',
-      unlocked: s.xp >= 5000,
-      progress: Math.min(s.xp, 5000), total: 5000,
-    },
-    {
-      id: 'level-a2', title: 'Уровень A2', icon: Star,
-      description: 'Достигни уровня A2',
-      unlocked: lvlIdx >= 1,
-      progress: Math.min(lvlIdx, 1), total: 1,
-    },
-    {
-      id: 'level-b1', title: 'Уровень B1', icon: Sparkles,
-      description: 'Достигни уровня B1',
-      unlocked: lvlIdx >= 2,
-      progress: Math.min(lvlIdx, 2), total: 2,
-    },
-    {
-      id: 'level-b2', title: 'Уровень B2', icon: Rocket,
-      description: 'Достигни уровня B2',
-      unlocked: lvlIdx >= 3,
-      progress: Math.min(lvlIdx, 3), total: 3,
-    },
-    {
-      id: 'level-c1', title: 'Уровень C1', icon: Medal,
-      description: 'Достигни уровня C1',
-      unlocked: lvlIdx >= 4,
-      progress: Math.min(lvlIdx, 4), total: 4,
-    },
-  ]
-}
 
 export default function AchievementsPage() {
   const [filter, setFilter] = useState<'all' | 'unlocked' | 'locked'>('all')
@@ -148,8 +36,8 @@ export default function AchievementsPage() {
     xp: profile?.xp ?? 0,
     streak: profile?.streak ?? 0,
     level: toLevel(profile?.cefr_level),
-    lessonsCompleted: counts.lessons,
-    vocabCount: counts.words,
+    lessons: counts.lessons,
+    words: counts.words,
   })
 
   const unlocked = badges.filter(b => b.unlocked).length

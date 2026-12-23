@@ -1,11 +1,10 @@
 import type { Lesson } from '@/lib/lessons-data'
-import type { LucideIcon } from 'lucide-react'
-import { Briefcase, GraduationCap, MessagesSquare, Type } from 'lucide-react'
+import type { ModuleId } from '@/lib/modules'
 
 export type ModuleLesson = Lesson & { module: string }
 
 // ── BUSINESS ENGLISH ──────────────────────────────────────────────────────────
-export const BUSINESS_LESSONS: ModuleLesson[] = [
+const BUSINESS_LESSONS: ModuleLesson[] = [
   {
     id: 'be-1-1', level: 'B1', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
     order: 1, title: 'Emails: структура и тон', duration: '15 мин',
@@ -588,7 +587,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
 ]
 // ── ACADEMIC WRITING ─────────────────────────────────────────────────────────
-export const ACADEMIC_LESSONS: ModuleLesson[] = [
+const ACADEMIC_LESSONS: ModuleLesson[] = [
   {
     id: 'aw-1-1', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
     order: 1, title: 'Академический стиль', duration: '20 мин',
@@ -1026,7 +1025,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
 ]
 // ── SPEAKING CLUB ─────────────────────────────────────────────────────────────
-export const SPEAKING_LESSONS: ModuleLesson[] = [
+const SPEAKING_LESSONS: ModuleLesson[] = [
   {
     id: 'sc-1-1', level: 'A2', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
     order: 1, title: 'Знакомство и small talk', duration: '20 мин',
@@ -1320,7 +1319,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
 ]
 
 // ── GRAMMAR DEEP DIVE ─────────────────────────────────────────────────────────
-export const GRAMMAR_LESSONS: ModuleLesson[] = [
+const GRAMMAR_LESSONS: ModuleLesson[] = [
   {
     id: 'gd-1-1', level: 'B1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
     order: 1, title: 'Артикли: a/an, the, zero', duration: '20 мин',
@@ -1613,65 +1612,11 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
 ]
 
-// ── MODULE METADATA & HELPERS ─────────────────────────────────────────────────
-export type ModuleId = 'business' | 'academic' | 'speaking' | 'grammar'
-
-export interface ModuleMeta {
-  id: ModuleId
-  title: string
-  description: string
-  icon: LucideIcon
-  levels: string
-  lessonCount: number
-  lessons: ModuleLesson[]
+export const MODULE_LESSONS: Record<ModuleId, ModuleLesson[]> = {
+  business: BUSINESS_LESSONS,
+  academic: ACADEMIC_LESSONS,
+  speaking: SPEAKING_LESSONS,
+  grammar: GRAMMAR_LESSONS,
 }
 
-export const MODULES: ModuleMeta[] = [
-  {
-    id: 'business',
-    title: 'Business English',
-    description: 'Деловая коммуникация: переговоры, презентации, отчёты',
-    icon: Briefcase,
-    levels: 'B1–C1',
-    lessonCount: BUSINESS_LESSONS.length,
-    lessons: BUSINESS_LESSONS,
-  },
-  {
-    id: 'academic',
-    title: 'Academic Writing',
-    description: 'IELTS и TOEFL: эссе, Task 1 & 2, академический стиль',
-    icon: GraduationCap,
-    levels: 'B2–C1',
-    lessonCount: ACADEMIC_LESSONS.length,
-    lessons: ACADEMIC_LESSONS,
-  },
-  {
-    id: 'speaking',
-    title: 'Speaking Club',
-    description: 'Разговорная практика: дискуссии, истории, переговоры',
-    icon: MessagesSquare,
-    levels: 'A2–C1',
-    lessonCount: SPEAKING_LESSONS.length,
-    lessons: SPEAKING_LESSONS,
-  },
-  {
-    id: 'grammar',
-    title: 'Grammar Deep Dive',
-    description: 'Глубокое погружение: артикли, времена, условные, инверсия',
-    icon: Type,
-    levels: 'B1–C1',
-    lessonCount: GRAMMAR_LESSONS.length,
-    lessons: GRAMMAR_LESSONS,
-  },
-]
-
-export function getModuleLessons(moduleId: ModuleId): ModuleLesson[] {
-  return MODULES.find(m => m.id === moduleId)?.lessons ?? []
-}
-
-export const ALL_MODULE_LESSONS: ModuleLesson[] = [
-  ...BUSINESS_LESSONS,
-  ...ACADEMIC_LESSONS,
-  ...SPEAKING_LESSONS,
-  ...GRAMMAR_LESSONS,
-]
+export const ALL_MODULE_LESSONS: ModuleLesson[] = Object.values(MODULE_LESSONS).flat()

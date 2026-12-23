@@ -3,7 +3,6 @@
 import { WithLevel } from '@/components/WithLevel'
 import type { Level } from '@/lib/levels'
 import { useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { Eye, EyeOff, Play, RefreshCw, Sparkles, Square } from 'lucide-react'
 import { TextQuestions, TextResult } from '@/components/TextQuestions'
 import { Chip, LevelTabs } from '@/components/ui/Chip'
@@ -121,9 +120,8 @@ function Listening({ startLevel }: { startLevel: Level }) {
             </button>
             <div aria-hidden className="flex items-center justify-center gap-1.5 h-12 my-4">
               {BARS.map((height, i) => (
-                <motion.span key={i} className={`w-1 rounded-full ${playing ? 'bg-primary-solid' : 'bg-on-blue/40'}`} style={{ height }}
-                  animate={{ scaleY: playing ? [1, 0.4, 1] : 1 }}
-                  transition={playing ? { duration: 0.7 + (i % 5) * 0.12, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} />
+                <span key={i} className={`w-1 rounded-full ${playing ? 'sound-bar bg-primary-solid' : 'bg-on-blue/40'}`}
+                  style={{ height, animationDelay: `${(i % 5) * -0.12}s` }} />
               ))}
             </div>
             <div role="group" aria-label="Скорость" className="flex flex-wrap justify-center gap-2">
