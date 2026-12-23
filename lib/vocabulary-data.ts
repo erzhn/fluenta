@@ -180,8 +180,6 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-a1-1-2-11', lessonId: 'a1-1-2', word: 'profession', translation: 'профессия', example: 'What is your profession?', exampleTranslation: 'Какая у вас профессия?' },
   { id: 'v-a1-1-2-12', lessonId: 'a1-1-2', word: 'surname', translation: 'фамилия', example: 'What is your surname?', exampleTranslation: 'Какая у вас фамилия?' },
   { id: 'v-a1-1-2-13', lessonId: 'a1-1-2', word: 'hobby', translation: 'хобби', example: 'My hobby is reading books.', exampleTranslation: 'Моё хобби — чтение книг.' },
-  { id: 'v-a1-1-2-14', lessonId: 'a1-1-2', word: 'married', translation: 'женатый / замужем', example: 'Are you married or single?', exampleTranslation: 'Вы женаты или не замужем?' },
-  { id: 'v-a1-1-2-15', lessonId: 'a1-1-2', word: 'single', translation: 'холостой / незамужняя', example: 'He has been single for years.', exampleTranslation: 'Он не женат уже несколько лет.' },
 
   // a1-1-3 extra (9-15)
   { id: 'v-a1-1-3-9', lessonId: 'a1-1-3', word: 'dozen', translation: 'дюжина', example: 'I bought a dozen eggs.', exampleTranslation: 'Я купил дюжину яиц.' },
@@ -256,7 +254,6 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-a1-2-10-15', lessonId: 'a1-2-10', word: 'require', translation: 'требовать', example: 'This job requires experience.', exampleTranslation: 'Эта работа требует опыта.' },
 
   // b1-vocab-learning
-  { id: 'v-b1-vocab-learning-1', lessonId: 'b1-vocab-learning', word: 'routine', translation: 'Система привычек', example: 'It\'s a good idea to have a routine when you use a textbook.', exampleTranslation: 'Полезно иметь систему занятий, когда пользуешься учебником.' },
   { id: 'v-b1-vocab-learning-2', lessonId: 'b1-vocab-learning', word: 'revise', translation: 'Повторять', example: 'A daily routine when you revise that unit.', exampleTranslation: 'Ежедневная система занятий, когда повторяешь этот раздел.' },
   { id: 'v-b1-vocab-learning-3', lessonId: 'b1-vocab-learning', word: 'active', translation: 'Активный', example: 'You need to be active when learning.', exampleTranslation: 'Нужно быть активным во время учёбы.' },
   { id: 'v-b1-vocab-learning-4', lessonId: 'b1-vocab-learning', word: 'highlighter pen', translation: 'Маркер для выделения', example: 'Use the highlighter pen to mark words you think are important.', exampleTranslation: 'Используй маркер, чтобы отметить слова, которые кажутся тебе важными.' },
@@ -289,7 +286,6 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-b1-vocab-appearance-13', lessonId: 'b1-vocab-appearance', word: 'wavy', translation: 'Волнистые (волосы)', example: 'Hair can be straight, wavy or curly.', exampleTranslation: 'Волосы могут быть прямыми, волнистыми или кудрявыми.' },
   { id: 'v-b1-vocab-appearance-14', lessonId: 'b1-vocab-appearance', word: 'curly', translation: 'Кудрявые (волосы)', example: 'She has curly red hair.', exampleTranslation: 'У неё рыжие вьющиеся волосы.' },
   { id: 'v-b1-vocab-appearance-15', lessonId: 'b1-vocab-appearance', word: 'blond', translation: 'Светлые', example: 'Someone\'s hair can be blond or fair.', exampleTranslation: 'Волосы человека могут быть светлыми или русыми.' },
-  { id: 'v-b1-vocab-appearance-16', lessonId: 'b1-vocab-appearance', word: 'dark', translation: 'Тёмные (волосы)', example: 'He has dark brown hair and brown eyes.', exampleTranslation: 'У него тёмно-каштановые волосы и карие глаза.' },
 
   // b1-vocab-character
   { id: 'v-b1-vocab-character-1', lessonId: 'b1-vocab-character', word: 'confident', translation: 'Уверенный в себе', example: 'I\'m quite confident in social situations.', exampleTranslation: 'Я довольно уверен в себе в социальных ситуациях.' },
@@ -324,12 +320,9 @@ export const VOCABULARY: VocabWord[] = [
 
   // b1-vocab-family
   { id: 'v-b1-vocab-family-1', lessonId: 'b1-vocab-family', word: 'widow', translation: 'Вдова', example: 'My mother was a widow with four young children.', exampleTranslation: 'Моя мать была вдовой с четырьмя маленькими детьми.' },
-  { id: 'v-b1-vocab-family-2', lessonId: 'b1-vocab-family', word: 'stepfather', translation: 'Отчим', example: 'So now I have a stepfather.', exampleTranslation: 'Так что теперь у меня есть отчим.' },
   { id: 'v-b1-vocab-family-3', lessonId: 'b1-vocab-family', word: 'elder', translation: 'Старший (брат/сестра)', example: 'I\'ve got an elder brother called Thomas.', exampleTranslation: 'У меня есть старший брат по имени Томас.' },
-  { id: 'v-b1-vocab-family-4', lessonId: 'b1-vocab-family', word: 'twins', translation: 'Близнецы', example: 'Anya and Claudia are twins.', exampleTranslation: 'Аня и Клаудиа — близнецы.' },
   { id: 'v-b1-vocab-family-5', lessonId: 'b1-vocab-family', word: 'close family', translation: 'Близкие родственники', example: 'We\'re a very close family.', exampleTranslation: 'Мы очень дружная семья.' },
   { id: 'v-b1-vocab-family-6', lessonId: 'b1-vocab-family', word: 'cousins', translation: 'Двоюродные братья/сёстры', example: 'I have five cousins.', exampleTranslation: 'У меня пять двоюродных братьев и сестёр.' },
-  { id: 'v-b1-vocab-family-7', lessonId: 'b1-vocab-family', word: 'relatives', translation: 'Родственники', example: 'All my relatives came to the wedding.', exampleTranslation: 'Все мои родственники пришли на свадьбу.' },
   { id: 'v-b1-vocab-family-8', lessonId: 'b1-vocab-family', word: 'sister-in-law', translation: 'Свояченица', example: 'So now I have a sister-in-law as well.', exampleTranslation: 'Так что теперь у меня есть и невестка.' },
   { id: 'v-b1-vocab-family-9', lessonId: 'b1-vocab-family', word: 'birth', translation: 'Рождение', example: 'This stage of life is called birth.', exampleTranslation: 'Этот этап жизни называется рождением.' },
   { id: 'v-b1-vocab-family-10', lessonId: 'b1-vocab-family', word: 'toddler', translation: 'Малыш (1–3 года)', example: 'From 12 months to 3 years old it is a toddler.', exampleTranslation: 'От 12 месяцев до 3 лет ребёнок называется малышом.' },
@@ -356,7 +349,6 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-b1-vocab-home-1', lessonId: 'b1-vocab-home', word: 'outskirts', translation: 'Окраина', example: 'We live on the outskirts of town.', exampleTranslation: 'Мы живём на окраине города.' },
   { id: 'v-b1-vocab-home-2', lessonId: 'b1-vocab-home', word: 'location', translation: 'Расположение', example: 'It\'s a very nice location for a flat.', exampleTranslation: 'Это очень хорошее расположение для квартиры.' },
   { id: 'v-b1-vocab-home-3', lessonId: 'b1-vocab-home', word: 'move to', translation: 'Переехать', example: 'We moved to our present flat when we had children.', exampleTranslation: 'Мы переехали в нынешнюю квартиру, когда у нас появились дети.' },
-  { id: 'v-b1-vocab-home-4', lessonId: 'b1-vocab-home', word: 'rent', translation: 'Арендовать', example: 'We rent a flat on the second floor.', exampleTranslation: 'Мы арендуем квартиру на втором этаже.' },
   { id: 'v-b1-vocab-home-5', lessonId: 'b1-vocab-home', word: 'ground floor', translation: 'Первый этаж', example: 'The ground floor is at the same level as the ground outside.', exampleTranslation: 'Первый этаж находится на одном уровне с землёй снаружи.' },
   { id: 'v-b1-vocab-home-6', lessonId: 'b1-vocab-home', word: 'top floor', translation: 'Верхний этаж', example: 'She lives on the top floor of the building.', exampleTranslation: 'Она живёт на верхнем этаже здания.' },
   { id: 'v-b1-vocab-home-7', lessonId: 'b1-vocab-home', word: 'block of flats', translation: 'Многоэтажка', example: 'It\'s a modern block of flats.', exampleTranslation: 'Это современная многоэтажка.' },
@@ -364,7 +356,6 @@ export const VOCABULARY: VocabWord[] = [
   { id: 'v-b1-vocab-home-9', lessonId: 'b1-vocab-home', word: 'air conditioning', translation: 'Кондиционер', example: 'There is no air conditioning in the flat.', exampleTranslation: 'В квартире нет кондиционера.' },
   { id: 'v-b1-vocab-home-10', lessonId: 'b1-vocab-home', word: 'cottage', translation: 'Коттедж', example: 'My parents own a cottage in the countryside.', exampleTranslation: 'У моих родителей есть коттедж за городом.' },
   { id: 'v-b1-vocab-home-11', lessonId: 'b1-vocab-home', word: 'backyard', translation: 'Задний двор', example: 'A charming house with a backyard.', exampleTranslation: 'Уютный дом с задним двором.' },
-  { id: 'v-b1-vocab-home-12', lessonId: 'b1-vocab-home', word: 'garage', translation: 'Гараж', example: 'The house has a two-car garage.', exampleTranslation: 'В доме есть гараж на две машины.' },
   { id: 'v-b1-vocab-home-13', lessonId: 'b1-vocab-home', word: 'porch', translation: 'Крыльцо', example: 'There\'s a small front porch.', exampleTranslation: 'Есть небольшое крыльцо перед входом.' },
   { id: 'v-b1-vocab-home-14', lessonId: 'b1-vocab-home', word: 'central heating', translation: 'Центральное отопление', example: 'It doesn\'t have central heating, so it\'s cold in winter.', exampleTranslation: 'Здесь нет центрального отопления, поэтому зимой холодно.' },
   { id: 'v-b1-vocab-home-15', lessonId: 'b1-vocab-home', word: 'landlord', translation: 'Домовладелец', example: 'The landlord raised the rent last month.', exampleTranslation: 'Хозяин квартиры поднял арендную плату в прошлом месяце.' },

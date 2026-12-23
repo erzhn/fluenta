@@ -8,7 +8,7 @@ import { toast } from '@/components/ui/Toast'
 import { LEVELS, type Level } from '@/lib/levels'
 import { pickQuestions, QUESTIONS_PER_LEVEL, resultLevel, type TestQuestion } from '@/lib/level-test'
 import { Check, RotateCcw, X } from 'lucide-react'
-import { AnswerOption } from '@/components/ui/Answer'
+import { AnswerOptions } from '@/components/ui/Answer'
 import { Progress } from '@/components/ui/Progress'
 import { Zhan } from '@/components/Zhan'
 
@@ -96,11 +96,7 @@ export default function LevelTestPage() {
               <span>Вопрос {current + 1} из {questions.length}</span><span>{question.lvl}</span>
             </p>
             <p className="text-2xl sm:text-[26px] font-bold leading-snug mb-6">{question.q}</p>
-            <div className="space-y-3">
-              {question.o.map((opt) => (
-                <AnswerOption key={opt} option={opt} answer={question.a} picked={selected ?? undefined} onPick={handleSelect} />
-              ))}
-            </div>
+            <AnswerOptions key={question.q} options={question.o} answer={question.a} picked={selected ?? undefined} onPick={handleSelect} />
           </motion.div>
         )}
 

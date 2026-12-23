@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Lightbulb, MessageSquare, RotateCcw, Volume2, VolumeX } from 'lucide-react'
-import { NEXT_AFTER_CORRECT, sameAnswer } from '@/lib/answers'
+import { matchesAnswer, NEXT_AFTER_CORRECT } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { triggerConfetti } from '@/components/ui/Confetti'
-import { AnswerOption, Feedback } from '@/components/ui/Answer'
+import { AnswerOptions, Feedback } from '@/components/ui/Answer'
 import { Progress } from '@/components/ui/Progress'
 import { Zhan } from '@/components/Zhan'
 import { LessonNotes } from '@/components/LessonNotes'
@@ -178,7 +178,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
   }
 
   function checkInput() {
-    if (!answered && input.trim()) grade(sameAnswer(input, ex.answer))
+    if (!answered && input.trim()) grade(matchesAnswer(input, ex))
   }
 
   function pickOption(option: string) {
@@ -193,7 +193,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
     setBuilt(sentence)
     setAvail(avail.filter((_, j) => j !== index))
     // Последнее слово на месте: предложение собрано, проверяем сразу.
-    if (avail.length === 1) grade(sentence.join(' ') === ex.answer)
+    if (avail.length === 1) grade(matchesAnswer(sentence.join(' '), ex))
   }
 
   function resetWords() {
@@ -262,11 +262,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
           {ex.type === 'multiple_choice' && (
             <>
               <p className={QUESTION}>{ex.question}</p>
-              <div className="space-y-3">
-                {ex.options.map((opt) => (
-                  <AnswerOption key={opt} option={opt} answer={ex.answer} picked={selected ?? undefined} onPick={pickOption} />
-                ))}
-              </div>
+              <AnswerOptions options={ex.options} answer={ex.answer} picked={selected ?? undefined} onPick={pickOption} />
             </>
           )}
 
@@ -365,11 +361,7 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         <Feedback key={cur} correct={picked === q.answer} answer={q.answer} nextLabel={isLast ? 'Посмотреть результат' : 'Дальше'} onNext={next} />
       )}>
       <p className={QUESTION}>{q.question}</p>
-      <div className="space-y-3">
-        {q.options.map((opt) => (
-          <AnswerOption key={`${cur}-${opt}`} option={opt} answer={q.answer} picked={picked} onPick={pick} />
-        ))}
-      </div>
+      <AnswerOptions key={cur} options={q.options} answer={q.answer} picked={picked} onPick={pick} />
     </StepFrame>
   )
 }

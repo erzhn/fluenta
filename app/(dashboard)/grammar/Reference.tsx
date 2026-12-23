@@ -17,7 +17,8 @@ interface GrammarCard {
   level: string
   title: string
   rule: string
-  examples: Array<{ correct: string; wrong: string; note: string }>
+  /** compare: вторая фраза тоже верна, но отличается смыслом или стилем */
+  examples: Array<{ correct: string; wrong?: string; compare?: string; note: string }>
   tip: string
 }
 
@@ -49,7 +50,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     examples: [
       { correct: 'I saw a dog.', wrong: 'I saw an dog.', note: '"dog" начинается с согласного звука' },
       { correct: 'She is an engineer.', wrong: 'She is a engineer.', note: '"engineer" начинается с гласного /ɛ/' },
-      { correct: 'The dog is in the garden.', wrong: 'A dog is in a garden.', note: 'Уже упомянутый предмет' },
+      { correct: 'I have a dog. The dog is black.', wrong: 'I have a dog. A dog is black.', note: 'Предмет уже упомянули, поэтому the' },
     ],
     tip: 'Правило — про ЗВУК, а не букву. "A university" (звук /j/), "an hour" (звук /aʊ/).',
   },
@@ -98,7 +99,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-a2-2', level: 'A2', title: 'Comparatives & Superlatives',
     rule: 'Сравнительная степень: короткие прилагательные +er (bigger), длинные — more (more interesting). Превосходная: the +est (the biggest) или the most (the most interesting).',
     examples: [
-      { correct: 'This is more expensive.', wrong: 'This is expensiver.', note: '3+ слога — used more' },
+      { correct: 'This is more expensive.', wrong: 'This is expensiver.', note: '3 слога и больше: используем more' },
       { correct: 'She is the tallest in class.', wrong: 'She is the most tall.', note: 'tall — короткое, +est' },
       { correct: 'Today is hotter than yesterday.', wrong: 'Today is more hot.', note: 'hot: согласная удваивается' },
     ],
@@ -108,9 +109,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-a2-3', level: 'A2', title: 'Future: will / going to',
     rule: '"Will" — спонтанные решения и предсказания. "Going to" — запланированные действия или предсказания на основе признаков.',
     examples: [
-      { correct: 'I\'ll help you! (спонтанно)', wrong: 'I\'m going to help you! (если только что решил)', note: 'Решение принято в момент речи' },
-      { correct: 'Look at the clouds. It\'s going to rain.', wrong: 'It will rain. (без признаков)', note: 'Видим признаки дождя' },
-      { correct: 'I\'m going to study tonight. (план)', wrong: 'I\'ll study tonight.', note: 'Заранее запланировано' },
+      { correct: 'The phone is ringing. I\'ll get it!', compare: 'I\'m going to call her tonight.', note: 'will: решил сейчас. going to: решил заранее' },
+      { correct: 'Look at the clouds. It\'s going to rain.', compare: 'I think it will rain tomorrow.', note: 'going to: видим признаки. will: просто мнение' },
+      { correct: 'I\'m going to study tonight.', compare: 'OK, I\'ll study tonight.', note: 'going to: план уже был. will: решил только что' },
     ],
     tip: 'Запомни: увидел признак→ going to. Угадал/ предсказал → will.',
   },
@@ -120,7 +121,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     examples: [
       { correct: 'She is cooking dinner now.', wrong: 'She cooks dinner now.', note: 'Действие происходит сейчас' },
       { correct: 'I know him well.', wrong: 'I am knowing him well.', note: 'know — глагол состояния' },
-      { correct: 'We are meeting tomorrow.', wrong: 'We meet tomorrow.', note: 'Договоренность на будущее' },
+      { correct: 'We are meeting tomorrow.', compare: 'The train leaves at six tomorrow.', note: 'Continuous: личная договорённость. Simple: расписание' },
     ],
     tip: 'Глаголы состояния: know, believe, want, need, like, love, hate, understand, contain, belong.',
   },
@@ -139,8 +140,8 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-b1-1', level: 'B1', title: 'Present Perfect',
     rule: 'Have/has + Past Participle (V3). Связывает прошлое с настоящим: результат важен сейчас. Маркеры: just, already, yet, ever, never, recently, since, for.',
     examples: [
-      { correct: 'I have just finished.', wrong: 'I just finished.', note: '"just" тяготеет к Present Perfect в BE' },
-      { correct: 'Have you ever been to Japan?', wrong: 'Did you ever go to Japan?', note: '"ever" с PP в вопросах' },
+      { correct: 'I have just finished.', compare: 'I just finished.', note: 'С just британцы чаще берут Present Perfect, американцы Past Simple' },
+      { correct: 'Have you ever been to Japan?', wrong: 'Have you ever be to Japan?', note: 'Опыт в жизни: have + V3 (been)' },
       { correct: 'She has lived here for 5 years.', wrong: 'She lives here for 5 years.', note: 'for + период → Present Perfect' },
     ],
     tip: 'Past Simple = конкретный момент в прошлом (yesterday, in 2020). Present Perfect = без точного времени.',
@@ -149,9 +150,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-b1-2', level: 'B1', title: 'Past Continuous',
     rule: 'Was/were + V-ing. Действие в процессе в определённый момент прошлого. Часто используется с Past Simple для прерванного действия (while/when).',
     examples: [
-      { correct: 'I was reading when she called.', wrong: 'I read when she was calling.', note: 'Длительное прерывается кратким' },
-      { correct: 'While they were sleeping, I worked.', wrong: 'While they slept, I was working.', note: 'while + длительное = was sleeping' },
-      { correct: 'It was raining all morning.', wrong: 'It rained all morning.', note: 'Акцент на процессе, не результате' },
+      { correct: 'I was reading when she called.', wrong: 'I reading when she called.', note: 'Без was или were формы Continuous нет' },
+      { correct: 'While they were sleeping, I worked.', compare: 'While they slept, I worked.', note: 'Continuous подчёркивает, что действие длилось. Simple тоже возможен' },
+      { correct: 'It was raining all morning.', compare: 'It rained all morning.', note: 'Continuous: важен сам процесс. Simple: просто факт' },
     ],
     tip: '"When" + короткое событие → Past Simple. "While" + длительный процесс → Past Continuous.',
   },
@@ -160,20 +161,20 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     rule: 'If + Past Simple, would + V. Воображаемые/маловероятные ситуации в настоящем или будущем. НЕ используй "would" в if-клаузе.',
     examples: [
       { correct: 'If I had a car, I would drive to work.', wrong: 'If I would have a car...', note: 'После if — Past Simple, не would' },
-      { correct: 'She would travel more if she were rich.', wrong: 'She would travel more if she was rich.', note: 'Формально — were для всех лиц' },
+      { correct: 'She would travel more if she were rich.', compare: 'She would travel more if she was rich.', note: 'were звучит формальнее, was часто говорят в разговоре' },
       { correct: 'What would you do if you lost your job?', wrong: 'What would you do if you would lose?', note: '"would" только в главной части' },
     ],
-    tip: '"If I were you..." — устойчивая фраза для советов. Were, не was!',
+    tip: '"If I were you..." — устойчивая фраза для советов. На экзамене пиши were, в разговоре услышишь и was.',
   },
   {
     id: 'g-b1-4', level: 'B1', title: 'Reported Speech',
     rule: 'Прямая речь → косвенная: сдвиг времени назад. is→was, am→was, will→would, can→could. Местоимения также меняются.',
     examples: [
-      { correct: '"I am tired." → She said she was tired.', wrong: 'She said she is tired.', note: 'is → was при переносе' },
-      { correct: '"I will call." → He said he would call.', wrong: 'He said he will call.', note: 'will → would' },
-      { correct: '"I can help." → She said she could help.', wrong: 'She said she can help.', note: 'can → could' },
+      { correct: '"I am tired." → She said she was tired.', wrong: 'She said me she was tired.', note: 'is → was. После said нет me: said that… или told me that…' },
+      { correct: '"I will call." → He said he would call.', compare: 'He said he will call.', note: 'will → would. Без сдвига говорят, если обещание ещё в силе' },
+      { correct: '"I can help." → She said she could help.', wrong: 'She said she could to help.', note: 'can → could, дальше глагол без to' },
     ],
-    tip: 'Если reporting verb (said, told) в прошедшем → всё внутри сдвигается назад.',
+    tip: 'Если reporting verb (said, told) в прошедшем, время внутри обычно сдвигается назад.',
   },
   {
     id: 'g-b1-5', level: 'B1', title: 'Passive Voice',
@@ -212,7 +213,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     examples: [
       { correct: 'I suggest that he be on time.', wrong: 'I suggest that he is on time.', note: 'be, не is — сослагательное' },
       { correct: 'It is essential that she submit the form.', wrong: '...that she submits the form.', note: 'submit, не submits' },
-      { correct: 'I wish I were there now.', wrong: 'I wish I was there now.', note: 'were для всех лиц в wish' },
+      { correct: 'I wish I were there now.', compare: 'I wish I was there now.', note: 'were звучит формальнее, was говорят в разговоре' },
     ],
     tip: '"I wish" + Past для настоящего. "I wish" + Past Perfect для прошлого: I wish I had studied harder.',
   },
@@ -220,7 +221,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-b2-4', level: 'B2', title: 'Participle Clauses',
     rule: 'Причастные обороты заменяют придаточные предложения. Present Participle (V-ing) = активное значение. Past Participle (V3) = пассивное. Перфектное (Having + V3) = действие завершено до главного.',
     examples: [
-      { correct: 'Having finished her work, she left.', wrong: 'Finishing her work, she left. (если завершила ранее)', note: 'Having + V3 = завершённое ранее' },
+      { correct: 'Having finished her work, she left.', compare: 'Looking at her watch, she left.', note: 'Having + V3: сначала закончила, потом ушла. V-ing: одновременно' },
       { correct: 'Written in 1984, the book is still popular.', wrong: 'Writing in 1984, the book...', note: 'Книга написана (пассив) → Past Participle' },
       { correct: 'Looking out the window, she saw snow.', wrong: 'When she looking out...', note: 'Причастный оборот без союза' },
     ],
@@ -230,9 +231,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-b2-5', level: 'B2', title: 'Cleft Sentences',
     rule: 'Расщеплённые предложения выделяют часть информации. "It is/was...that/who..." — конструкция для акцента.',
     examples: [
-      { correct: 'It was John who called, not Peter.', wrong: 'John called, not Peter. (менее выразительно)', note: 'Акцент на субъекте' },
-      { correct: 'It is money that causes problems.', wrong: 'Money causes problems.', note: 'Акцент на дополнении' },
-      { correct: 'What I need is a holiday.', wrong: 'I need a holiday. (нейтрально)', note: '"What"-клауза для акцента' },
+      { correct: 'It was John who called, not Peter.', compare: 'John called, not Peter.', note: 'Выделяем того, кто действовал. Вторая фраза нейтральная' },
+      { correct: 'It is money that causes problems.', compare: 'Money causes problems.', note: 'Выделяем подлежащее. Вторая фраза нейтральная' },
+      { correct: 'What I need is a holiday.', compare: 'I need a holiday.', note: 'What-клауза выделяет то, что нужно' },
     ],
     tip: 'Cleft sentences часты в академическом и журналистском стилях. Позволяют избежать повторений.',
   },
@@ -242,7 +243,7 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     rule: 'Смешанные условные предложения комбинируют временные планы. Тип: if + Past Perfect (прошлое условие) + would + V (настоящий результат) и наоборот.',
     examples: [
       { correct: 'If she had studied law, she would be a lawyer now.', wrong: '...she would have been a lawyer now.', note: 'Прошлое условие → настоящий результат' },
-      { correct: 'If he were more ambitious, he would have applied for the job.', wrong: 'If he was more ambitious...', note: 'Настоящее качество → прошлый результат' },
+      { correct: 'If he were more ambitious, he would have applied for the job.', compare: 'If he was more ambitious, he would have applied.', note: 'Черта характера сейчас и результат в прошлом. was: разговорный вариант' },
       { correct: 'Had I been more careful, things would be different now.', wrong: 'If I had been more careful, things would have been different now.', note: 'Инверсия + настоящий результат' },
     ],
     tip: 'Ключ: определи, прошлое или настоящее условие, и прошлый или настоящий результат, затем подставляй формулу.',
@@ -251,9 +252,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-c1-2', level: 'C1', title: 'Advanced Discourse Markers',
     rule: 'Маркеры дискурса структурируют текст. Contrast: whereas, whilst, nevertheless, notwithstanding. Addition: furthermore, in addition, what is more. Concession: albeit, granted that, admittedly.',
     examples: [
-      { correct: 'The plan is costly; nevertheless, it is necessary.', wrong: 'The plan is costly; but, it is necessary.', note: '"but" не отделяется запятой в середине' },
-      { correct: 'Whereas France exports wine, the UK imports it.', wrong: 'While France exports, UK imports it.', note: '"Whereas" сильнее подчёркивает контраст' },
-      { correct: 'Admittedly, the proposal has flaws, yet it is worth considering.', wrong: 'Although it has flaws, it is worth considering.', note: '"Admittedly" + перечисление уступки' },
+      { correct: 'The plan is costly; nevertheless, it is necessary.', wrong: 'The plan is costly; but, it is necessary.', note: 'После but запятая не нужна' },
+      { correct: 'Whereas France exports wine, the UK imports it.', compare: 'France exports wine, but the UK imports it.', note: 'Whereas сильнее подчёркивает контраст и звучит формальнее' },
+      { correct: 'Admittedly, the proposal has flaws, yet it is worth considering.', compare: 'Although it has flaws, it is worth considering.', note: 'Admittedly: «надо признать». Обе фразы подходят для эссе' },
     ],
     tip: 'В IELTS/TOEFL замена "but" на "however/nevertheless/on the other hand" — лёгкий способ поднять бэнд.',
   },
@@ -261,9 +262,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-c1-3', level: 'C1', title: 'Nominalization',
     rule: 'Номинализация — замена глаголов и прилагательных существительными. Делает текст более формальным и плотным. Типичные суффиксы: -tion, -ment, -ance, -ity, -al.',
     examples: [
-      { correct: 'The development of technology has accelerated.', wrong: 'Technology has developed more and more fast.', note: 'develop → development; fast → acceleration' },
-      { correct: 'There has been a significant improvement.', wrong: 'Things have improved a lot.', note: 'improved → improvement; a lot → significant' },
-      { correct: 'The implementation of the policy requires careful consideration.', wrong: 'When they implement the policy they need to think carefully.', note: 'implement → implementation; think → consideration' },
+      { correct: 'The development of technology has accelerated.', wrong: 'Technology has developed more and more fast.', note: 'develop → development. Сравнительная степень от fast: faster and faster' },
+      { correct: 'There has been a significant improvement.', compare: 'Things have improved a lot.', note: 'improved → improvement, a lot → significant. Вторая фраза разговорная' },
+      { correct: 'The implementation of the policy requires careful consideration.', compare: 'When they implement the policy, they need to think carefully.', note: 'implement → implementation, think → consideration' },
     ],
     tip: 'Избегай чрезмерной номинализации — текст станет тяжёлым. Баланс глаголов и существительных — ключ.',
   },
@@ -271,9 +272,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-c1-4', level: 'C1', title: 'Ellipsis & Substitution',
     rule: 'Эллипсис — пропуск уже понятных элементов. Субституция — замена на "one/ones, do so, that". Используются для избежания повторений.',
     examples: [
-      { correct: 'She wants to leave and he does too. (does = wants to leave)', wrong: 'She wants to leave and he wants to leave too.', note: '"does" заменяет глагольную группу' },
-      { correct: 'The new report is longer than the previous one.', wrong: '...than the previous report.', note: '"one" заменяет повторяющееся существительное' },
-      { correct: 'A: Can you come? B: I hope to. (to = to come)', wrong: 'I hope to come.', note: 'Инфинитив без глагола' },
+      { correct: 'She wants to leave and he does too.', compare: 'She wants to leave and he wants to leave too.', note: 'does заменяет wants to leave, чтобы не повторяться' },
+      { correct: 'The new report is longer than the previous one.', compare: 'The new report is longer than the previous report.', note: 'one заменяет повторяющееся существительное' },
+      { correct: 'A: Can you come? B: I hope to.', compare: 'A: Can you come? B: I hope to come.', note: 'После to глагол можно не повторять' },
     ],
     tip: 'Эллипсис — признак высокого уровня владения языком. Он делает речь натуральной, а не повторяющейся.',
   },
@@ -281,9 +282,9 @@ const GRAMMAR_CARDS: GrammarCard[] = [
     id: 'g-c1-5', level: 'C1', title: 'Advanced Passive Structures',
     rule: 'Сложный пассив: It is said that / He is believed to / She is reported to have. Используется в академическом и журналистском стиле, когда источник не указан.',
     examples: [
-      { correct: 'It is believed that the economy will recover.', wrong: 'They believe that the economy will recover.', note: 'Безличный пассив скрывает агента' },
-      { correct: 'The suspect is reported to have fled.', wrong: 'They report the suspect fled.', note: 'Инфинитивная конструкция пассива' },
-      { correct: 'The discovery is thought to date back to 3000 BC.', wrong: 'People think the discovery dates back...', note: 'Более академичный регистр' },
+      { correct: 'It is believed that the economy will recover.', compare: 'They believe that the economy will recover.', note: 'Безличная форма скрывает, кто так считает' },
+      { correct: 'The suspect is reported to have fled.', compare: 'They report that the suspect fled.', note: 'Пассив + to have + V3 о прошлом' },
+      { correct: 'The discovery is thought to date back to 3000 BC.', compare: 'People think the discovery dates back to 3000 BC.', note: 'Первая фраза звучит академичнее' },
     ],
     tip: 'Эти структуры критически важны для IELTS Academic Writing Task 2 и научных текстов.',
   },
@@ -397,14 +398,16 @@ export function Reference() {
                             <div key={i} className="border-l-2 border-border pl-4">
                               <div className="space-y-0.5 mb-1">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-medium">{ex.correct.split(' → ')[0]}</span>
-                                  <button aria-label="Послушать пример" onClick={() => void speak(ex.correct.split(' → ')[0], { rate: 0.9 })}
+                                  <span lang="en" className="font-medium">{ex.correct}</span>
+                                  <button aria-label="Послушать пример" onClick={() => void speak(ex.correct.split(' → ').at(-1) ?? ex.correct, { rate: 0.9 })}
                                     className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0">
                                     <Volume2 className="w-3 h-3" />
                                   </button>
                                 </div>
-                                <div className="flex items-center gap-1.5">
-                                  <s className="text-struck decoration-pen decoration-2">{ex.wrong.split(' → ')[0]}</s>
+                                <div>
+                                  {ex.wrong
+                                    ? <s lang="en" className="text-struck decoration-pen decoration-2">{ex.wrong}</s>
+                                    : <span><span className="text-sm text-muted-foreground">Сравни: </span><span lang="en">{ex.compare}</span></span>}
                                 </div>
                               </div>
                               <p className="text-muted-foreground text-sm mt-1">{ex.note}</p>
