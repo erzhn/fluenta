@@ -62,7 +62,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
           part,
           <span
             key={i}
-            className="inline-block min-w-[80px] border-b-2 border-primary text-center px-2 text-primary"
+            className={`inline-block min-w-[80px] border-b-2 border-foreground text-center px-2 ${result ? 'hand text-[1.4em]' : ''}`}
           >
             {result ? exercise.correctAnswer : ' '.repeat(6)}
           </span>,
@@ -105,8 +105,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
           {error && <p role="alert" className="text-destructive text-sm mb-3">{error}</p>}
 
           <button onClick={handleCheck} disabled={!userAnswer.trim() || checking}
-            className="btn-glow w-full py-3 bg-primary-solid hover:opacity-90 disabled:opacity-40
-              text-white font-semibold rounded-xl transition-colors">
+            className="btn-violet w-full">
             {checking ? 'Проверяю...' : 'Проверить'}
           </button>
         </>

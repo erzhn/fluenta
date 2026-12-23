@@ -10,11 +10,11 @@ import type { Level as CEFR } from "@/lib/levels"
 type Goal = Extract<LearningGoal, 'travel' | 'business' | 'exam' | 'general'>
 type Level = 'A1-A2' | 'B1-B2' | 'C1'
 
-const GOALS: { id: Goal; icon: LucideIcon; title: string; desc: string; look: string }[] = [
-  { id: 'travel', icon: Plane, title: 'Путешествия', desc: 'Аэропорт, отели, рестораны и общение в поездках', look: 'bg-tint-blue text-on-blue' },
-  { id: 'business', icon: Briefcase, title: 'Бизнес', desc: 'Созвоны, письма, презентации и переговоры', look: 'bg-tint-yellow text-on-yellow' },
-  { id: 'exam', icon: GraduationCap, title: 'Экзамен', desc: 'IELTS, TOEFL и ЕГЭ', look: 'bg-tint-green text-on-green' },
-  { id: 'general', icon: BookOpen, title: 'Общее развитие', desc: 'Фильмы, книги, подкасты и свободная речь', look: 'bg-tint-coral text-on-coral' },
+const GOALS: { id: Goal; icon: LucideIcon; title: string; desc: string }[] = [
+  { id: 'travel', icon: Plane, title: 'Путешествия', desc: 'Аэропорт, отели, рестораны и общение в поездках' },
+  { id: 'business', icon: Briefcase, title: 'Бизнес', desc: 'Созвоны, письма, презентации и переговоры' },
+  { id: 'exam', icon: GraduationCap, title: 'Экзамен', desc: 'IELTS, TOEFL и ЕГЭ' },
+  { id: 'general', icon: BookOpen, title: 'Общее развитие', desc: 'Фильмы, книги, подкасты и свободная речь' },
 ]
 
 const LEVELS = [
@@ -111,14 +111,14 @@ export function OnboardingWizard() {
             {step === 0 && (
               <>
                 <h1 className={TITLE}>Зачем тебе английский?</h1>
-                <div className="space-y-3 mt-6">
+                <div className="mt-6">
                   {GOALS.map((g) => (
                     <button key={g.id} onClick={() => { setGoal(g.id); goTo(1) }}
-                      className={`w-full rounded-3xl p-5 flex items-center gap-4 text-left ${g.look}`}>
+                      className="w-full border-t border-border py-5 flex items-center gap-5 text-left hover:text-primary transition-colors">
                       <g.icon className="w-7 h-7" />
                       <span>
-                        <span className="block text-xl font-semibold text-foreground">{g.title}</span>
-                        <span className="block mt-0.5">{g.desc}</span>
+                        <span className="block text-xl font-semibold">{g.title}</span>
+                        <span className="block mt-0.5 text-muted-foreground">{g.desc}</span>
                       </span>
                     </button>
                   ))}
@@ -130,10 +130,10 @@ export function OnboardingWizard() {
               <>
                 <h1 className={TITLE}>Какой у тебя уровень?</h1>
                 <p className="text-muted-foreground mt-2">Подберём подходящие уроки. Уровень можно поменять в профиле.</p>
-                <div className="space-y-3 mt-6">
+                <div className="mt-6">
                   {LEVELS.map((l) => (
                     <button key={l.id} onClick={() => { setLevel(l.id); goTo(2) }}
-                      className="w-full rounded-3xl p-5 flex items-center gap-4 text-left bg-card hover:bg-secondary transition-colors">
+                      className="w-full border-t border-border py-5 flex items-center gap-4 text-left hover:text-primary transition-colors">
                       <span className="w-16 shrink-0 font-semibold text-primary">{l.label}</span>
                       <span>
                         <span className="block text-xl font-semibold">{l.title}</span>
@@ -149,9 +149,9 @@ export function OnboardingWizard() {
               <>
                 <h1 className={TITLE}>{rec.title}</h1>
                 <p className="text-muted-foreground mt-2">{rec.description}</p>
-                <div className="bg-tint-green rounded-3xl p-5 mt-6">
-                  <p className="text-[40px] leading-none font-bold">{rec.dailyGoal} минут</p>
-                  <p className="text-on-green mt-2">в день, это можно изменить в профиле</p>
+                <div className="border-t-2 border-foreground pt-5 mt-6">
+                  <p className="text-[40px] leading-none font-bold"><span className="marked">{rec.dailyGoal} минут</span></p>
+                  <p className="text-muted-foreground mt-3">в день, это можно изменить в профиле</p>
                 </div>
                 <h2 className="text-xl mt-6 mb-3">С чего начать</h2>
                 <ul className="flex flex-wrap gap-2">

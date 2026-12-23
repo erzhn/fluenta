@@ -77,9 +77,11 @@ function LoginForm() {
 
   return (
     <main className="min-h-dvh bg-background flex flex-col lg:grid lg:grid-cols-2 lg:p-4">
-      <Link href="/" className={`bg-tint-blue rounded-b-[40px] lg:rounded-[40px] flex-col items-center justify-center gap-4 h-[34dvh] min-h-48 lg:h-auto ${step === 'code' ? 'hidden lg:flex' : 'flex'}`}>
-        <Logo className="w-16 lg:w-24" />
-        <span className="text-[32px] lg:text-5xl font-bold">Fluenta</span>
+      <Link href="/" className={`bg-tint-blue rounded-b-3xl lg:rounded-2xl flex-col items-center justify-center gap-4 h-[34dvh] min-h-48 lg:h-auto ${step === 'code' ? 'hidden lg:flex' : 'flex'}`}>
+        <span className="flex items-center gap-3 text-[32px] lg:text-[40px] font-bold tracking-[-0.045em]"><Logo className="w-12 lg:w-14" />Fluenta</span>
+        <span aria-hidden className="hidden lg:block mt-10 text-[40px] xl:text-[52px] font-semibold tracking-[-0.04em] leading-tight">
+          I <s className="text-struck decoration-pen decoration-4">can’t</s> <span className="hand text-[1.3em]">can</span><br />speak English
+        </span>
       </Link>
 
       <div className="w-full max-w-md mx-auto px-5 py-8 lg:self-center">

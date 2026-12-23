@@ -63,14 +63,14 @@ export function WeekSummary() {
         </>} />
 
       <div className="space-y-8">
-        <dl className="grid grid-cols-3 gap-3">
+        <dl className="grid grid-cols-3 gap-6 border-t-2 border-foreground pt-5">
           {[
-            { label: 'минут', value: data.totalMinutes, look: 'bg-tint-blue text-on-blue' },
-            { label: 'XP', value: data.totalXP, look: 'bg-tint-yellow text-on-yellow' },
-            { label: 'дней с занятиями', value: data.activeDays, look: 'bg-tint-green text-on-green' },
+            { label: 'минут', value: data.totalMinutes },
+            { label: 'XP', value: data.totalXP },
+            { label: 'дней с занятиями', value: data.activeDays },
           ].map((s) => (
-            <div key={s.label} className={`flex flex-col-reverse justify-end rounded-3xl p-4 sm:p-5 ${s.look}`}>
-              <dt className="mt-1.5 text-sm sm:text-base">{s.label}</dt>
+            <div key={s.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1.5 text-sm sm:text-base text-muted-foreground">{s.label}</dt>
               <dd className="text-3xl sm:text-[40px] leading-none font-bold text-foreground">{s.value}</dd>
             </div>
           ))}

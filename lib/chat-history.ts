@@ -1,3 +1,4 @@
+import { fixesIn, type Fix } from './chat-format'
 import { supabase } from './supabase'
 import type { Message } from '@/types'
 
@@ -33,4 +34,30 @@ export async function loadConversation(id: string): Promise<Conversation> {
     .from('ai_conversations').select('id,title,updated_at,messages').eq('id', id).single()
   if (error) throw error
   return data as Conversation
+}
+
+/** Последние правки Zhan из сохранённых диалогов, новые первыми, без повторов. */
+export function latestFixes(conversations: Pick<Conversation, 'messages'>[], limit: number): Fix[] {
+  const found = new Map<string, Fix>()
+  for (const { messages } of conversations) {
+    for (const message of [...messages].reverse()) {
+      if (message.role !== 'assistant') continue
+      for (const fix of fixesIn(message.content)) {
+        const key = fix.wrong.toLowerCase()
+        if (!found.has(key)) found.set(key, fix)
+        if (found.size === limit) return [...found.values()]
+      }
+    }
+  }
+  return [...found.values()]
+}
+
+const RECENT_CONVERSATIONS = 5
+
+export async function loadLatestFixes(userId: string, limit = 3): Promise<Fix[]> {
+  const { data, error } = await supabase
+    .from('ai_conversations').select('messages')
+    .eq('user_id', userId).order('updated_at', { ascending: false }).limit(RECENT_CONVERSATIONS)
+  if (error) throw error
+  return latestFixes(data as Pick<Conversation, 'messages'>[], limit)
 }

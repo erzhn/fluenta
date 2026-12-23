@@ -104,7 +104,7 @@ export default function ListeningPage() {
 
       {generatingAI ? <SkeletonCard /> : (
         <div key={entry.id} className="anim-up space-y-8">
-          <section aria-label="Запись" className="bg-tint-coral rounded-3xl p-5 sm:p-6 text-center">
+          <section aria-label="Запись" className="bg-tint-blue rounded-3xl p-5 sm:p-6 text-center">
             <h2 className="text-xl text-left">{entry.title}</h2>
             <button onClick={handlePlay} aria-label={playing ? 'Остановить' : 'Слушать'}
               className="w-16 h-16 mx-auto mt-4 rounded-full bg-primary-solid text-white flex items-center justify-center">
@@ -112,7 +112,7 @@ export default function ListeningPage() {
             </button>
             <div aria-hidden className="flex items-center justify-center gap-1.5 h-12 my-4">
               {BARS.map((height, i) => (
-                <motion.span key={i} className={`w-1 rounded-full ${playing ? 'bg-primary-solid' : 'bg-on-coral/40'}`} style={{ height }}
+                <motion.span key={i} className={`w-1 rounded-full ${playing ? 'bg-primary-solid' : 'bg-on-blue/40'}`} style={{ height }}
                   animate={{ scaleY: playing ? [1, 0.4, 1] : 1 }}
                   transition={playing ? { duration: 0.7 + (i % 5) * 0.12, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} />
               ))}
@@ -123,7 +123,7 @@ export default function ListeningPage() {
               ))}
             </div>
             <button onClick={() => setShowText((v) => !v)} aria-expanded={showText}
-              className="mt-3 inline-flex items-center gap-2 font-medium text-on-coral">
+              className="mt-3 inline-flex items-center gap-2 font-medium text-on-blue">
               {showText ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}{showText ? 'Скрыть текст' : 'Показать текст'}
             </button>
             {showText && <p className="mt-2 text-left text-lg leading-relaxed whitespace-pre-line">{entry.text}</p>}

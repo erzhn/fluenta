@@ -23,3 +23,30 @@ export function parseReply(content: string): ChatPart[] {
   }
   return parts
 }
+
+export type Fix = Extract<ChatPart, { type: 'fix' }>
+
+export function fixesIn(reply: string): Fix[] {
+  return parseReply(reply).filter((p): p is Fix => p.type === 'fix')
+}
+
+export interface PhrasePart { text: string; fix?: Fix }
+
+/** Накладывает правки на фразу пользователя. rest: правки, которых в тексте нет дословно. */
+export function applyFixes(text: string, fixes: Fix[]): { parts: PhrasePart[]; rest: Fix[] } {
+  let parts: PhrasePart[] = [{ text }]
+  const rest: Fix[] = []
+  for (const fix of fixes) {
+    // Только целые слова: правка «a» не должна попасть внутрь «am».
+    const escaped = fix.wrong.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu')
+    const at = parts.findIndex((p) => !p.fix && pattern.test(p.text))
+    if (at === -1) { rest.push(fix); continue }
+    const source = parts[at].text
+    const start = source.search(pattern)
+    const end = start + fix.wrong.length
+    const pieces: PhrasePart[] = [{ text: source.slice(0, start) }, { text: source.slice(start, end), fix }, { text: source.slice(end) }]
+    parts = [...parts.slice(0, at), ...pieces.filter((p) => p.text), ...parts.slice(at + 1)]
+  }
+  return { parts, rest }
+}

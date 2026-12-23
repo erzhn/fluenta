@@ -64,7 +64,7 @@ export default function IdiomsPage() {
         </div>
         {aiIdioms.length>0&&<div className="mt-3 space-y-2">
           {aiIdioms.map((item,i)=>(
-            <div key={i} className="p-3 rounded-xl bg-tint-blue">
+            <div key={i} className="p-3 rounded-xl bg-background">
               <div className="flex justify-between items-center">
                 <p className="text-foreground font-semibold text-sm">&quot;{item.idiom}&quot;</p>
                 <span className="text-sm text-primary bg-tint-blue px-2 py-0.5 rounded-full">{item.level}</span>
@@ -76,14 +76,10 @@ export default function IdiomsPage() {
         </div>}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
         {filtered.map(idiom => (
           <div key={idiom.id}
-            className={`rounded-2xl p-5 transition-all cursor-pointer ${
-              savedWords.has(idiom.idiom)
-                ? 'bg-tint-green'
-                : 'bg-card'
-            }`}
+            className="border-t border-border py-5 cursor-pointer"
             onClick={() => toggleFlip(idiom.id)}>
 
             <div className="flex items-start justify-between mb-3">
@@ -92,15 +88,15 @@ export default function IdiomsPage() {
               </div>
               <button onClick={e => { e.stopPropagation(); void savedWords.toggle({ word: idiom.idiom, translation: idiom.meaning, context: idiom.example }) }}
                 aria-label={savedWords.has(idiom.idiom) ? 'Убрать из словаря' : 'Добавить в словарь'}
-                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
-                  savedWords.has(idiom.idiom) ? 'bg-tint-green text-success' : 'bg-secondary text-muted-foreground hover:text-foreground'
+                className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
+                  savedWords.has(idiom.idiom) ? 'bg-marker text-[#1C1633]' : 'bg-secondary text-muted-foreground hover:text-foreground'
                 }`}>
                 {savedWords.has(idiom.idiom) ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <Plus className="w-3.5 h-3.5" strokeWidth={2} />}
               </button>
             </div>
 
             <div className="flex items-center gap-2 mb-2">
-              <p className="text-foreground font-bold text-base">{idiom.idiom}</p>
+              <p className="text-lg font-semibold"><span className={savedWords.has(idiom.idiom) ? 'marked' : ''}>{idiom.idiom}</span></p>
               <button onClick={e => { e.stopPropagation(); void speak(idiom.idiom, { rate: 0.85 }) }}
                 aria-label={`Послушать: ${idiom.idiom}`}
                 className="text-muted-foreground hover:text-foreground transition-colors"><Volume2 className="w-4 h-4" strokeWidth={1.75} /></button>

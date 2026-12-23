@@ -27,7 +27,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
       <div className="px-6 py-5 shrink-0">
         <Link href="/dashboard" onClick={onItemClick} className="flex items-center gap-2.5">
           <Logo className="w-7" />
-          <span className="text-xl font-semibold tracking-tight">Fluenta</span>
+          <span className="text-xl font-bold tracking-[-0.035em]">Fluenta</span>
         </Link>
       </div>
 
@@ -46,7 +46,7 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
                     <item.icon className="w-4 h-4 shrink-0" />
                     <span className="flex-1">{item.label}</span>
                     {isDue && (
-                      <span className="text-[13px] font-medium text-on-yellow bg-tint-yellow rounded-full px-2" title="Слов на повторение">
+                      <span className="text-[13px] font-medium text-[#1C1633] bg-marker rounded px-1.5" title="Слов на повторение">
                         {vocabDueCount > 99 ? "99+" : vocabDueCount}
                       </span>
                     )}

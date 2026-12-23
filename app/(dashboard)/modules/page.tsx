@@ -48,10 +48,10 @@ export default function ModulesPage() {
                 transition={{ delay: idx * 0.08 }}
               >
                 <Link href={`/lessons?module=${module.id}`}>
-                  <div className="bg-card rounded-3xl p-5 hover:bg-secondary/70 transition-all group cursor-pointer">
+                  <div className="border-t border-border py-6 group cursor-pointer">
                     <div className="flex items-start gap-4">
                       {/* Icon */}
-                      <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-tint-blue">
+                      <div className="shrink-0 w-10 h-7 flex items-center">
                         <module.icon className="w-6 h-6 text-primary" strokeWidth={1.75} />
                       </div>
 
@@ -69,7 +69,7 @@ export default function ModulesPage() {
 
                         {/* Meta */}
                         <div className="flex items-center gap-3 mt-2 mb-3">
-                          <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                          <span className="text-sm text-muted-foreground font-semibold">
                             {module.levels}
                           </span>
                           <span className="text-sm text-muted-foreground">
@@ -115,12 +115,12 @@ export default function ModulesPage() {
           className="mt-6"
         >
           <Link href="/lessons">
-            <div className="bg-card rounded-2xl p-4 hover:bg-secondary/70 transition-all flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-tint-blue flex items-center justify-center shrink-0">
+            <div className="border-t border-border py-5 flex items-center gap-3 group">
+              <div className="w-10 flex items-center shrink-0 mr-1">
                 <BookOpen className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="text-foreground font-medium text-sm group-hover:text-primary transition-colors">
+                <p className="text-lg text-foreground font-semibold group-hover:text-primary transition-colors">
                   Основной курс
                 </p>
                 <p className="text-muted-foreground text-sm mt-0.5">A1–C1 · Базовые навыки английского</p>

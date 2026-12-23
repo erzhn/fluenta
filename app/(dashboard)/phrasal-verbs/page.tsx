@@ -46,14 +46,14 @@ export default function PhrasalVerbsPage() {
 
       {/* Stats bar */}
       <div className="flex gap-3 mb-6 flex-wrap">
-        <div className="bg-card rounded-xl px-4 py-3 flex items-center gap-2">
+        <div className="flex items-center gap-2 pr-4">
           <Check className="w-4 h-4 text-success" strokeWidth={2.5} />
           <div>
             <p className="text-foreground font-semibold text-sm">{saved}</p>
             <p className="text-muted-foreground text-sm">В словаре</p>
           </div>
         </div>
-        <div className="bg-card rounded-xl px-4 py-3 flex items-center gap-2">
+        <div className="flex items-center gap-2 pr-4">
           <BookOpen className="w-4 h-4 text-primary" strokeWidth={1.75} />
           <div>
             <p className="text-foreground font-semibold text-sm">{total - saved}</p>
@@ -122,7 +122,7 @@ export default function PhrasalVerbsPage() {
         </div>
         {aiVerbs.length>0&&<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {aiVerbs.map((v,i)=>(
-            <div key={i} className="p-3 rounded-xl bg-tint-blue">
+            <div key={i} className="p-3 rounded-xl bg-background">
               <p className="text-foreground font-bold text-sm">{v.verb}</p>
               <p className="text-primary text-sm">{v.meaning}</p>
               <p className="text-muted-foreground text-sm italic mt-1">&quot;{v.example}&quot;</p>
@@ -132,7 +132,7 @@ export default function PhrasalVerbsPage() {
       </div>
 
       {/* Verb cards grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
         {displayedVerbs.map(verb => {
           const isLearned = savedWords.has(verb.verb)
           const isExpanded = expandedVerb === verb.id
@@ -141,17 +141,15 @@ export default function PhrasalVerbsPage() {
             <div
               key={verb.id}
               onClick={() => setExpandedVerb(isExpanded ? null : verb.id)}
-              className={`relative rounded-3xl p-4 cursor-pointer transition-all ${
-                isLearned ? 'bg-tint-green' : 'bg-card'
-              }`}
+              className="relative border-t border-border py-5 cursor-pointer"
             >
               {/* Learned toggle */}
               <button
                 onClick={e => { e.stopPropagation(); void savedWords.toggle({ word: verb.verb, translation: verb.translation, context: verb.examples[0] }) }}
                 aria-label={isLearned ? 'Убрать из словаря' : 'Добавить в словарь'}
-                className={`absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-sm transition-all ${
+                className={`absolute top-4 right-0 w-9 h-9 rounded-lg flex items-center justify-center text-sm transition-all ${
                   isLearned
-                    ? 'bg-tint-green text-success'
+                    ? 'bg-marker text-[#1C1633]'
                     : 'bg-secondary text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -159,14 +157,14 @@ export default function PhrasalVerbsPage() {
               </button>
 
               {/* Verb + translation */}
-              <div className="pr-8">
-                <p className="text-foreground font-semibold text-base mb-1">{verb.verb}</p>
-                <p className="text-primary text-sm">{verb.translation}</p>
+              <div className="pr-12">
+                <p className="text-lg font-semibold mb-1"><span className={isLearned ? 'marked' : ''}>{verb.verb}</span></p>
+                <p className="text-muted-foreground">{verb.translation}</p>
               </div>
 
               {/* Expanded: examples + flip */}
               {isExpanded && (
-                <div className="mt-4 pt-4 border-t border-border space-y-2">
+                <div className="mt-3 space-y-2">
                   {verb.examples.map((ex, i) => (
                     <p key={i} className="text-muted-foreground text-sm italic">«{ex}»</p>
                   ))}

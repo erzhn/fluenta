@@ -1,7 +1,6 @@
-import { Check, CircleCheck, CircleX, X } from 'lucide-react'
-import { Zhan } from '@/components/Zhan'
+import { PenCheck } from '@/components/ui/Pen'
 
-/** Вариант ответа. Верный и ошибочный отличаются цветом и значком. */
+/** Вариант ответа. Верный выделен маркером и галочкой, ошибочный зачёркнут. */
 export function AnswerOption({ option, answer, picked, onPick }: {
   option: string
   answer: string
@@ -11,14 +10,16 @@ export function AnswerOption({ option, answer, picked, onPick }: {
 }) {
   const right = picked !== undefined && option === answer
   const wrong = option === picked && !right
-  const look = right ? 'bg-tint-green' : wrong ? 'bg-tint-coral'
-    : picked === undefined ? 'bg-card hover:bg-secondary' : 'bg-card text-muted-foreground'
+  const look = right ? 'bg-marker border-marker text-[#1C1633]'
+    : wrong ? 'border-pen text-struck'
+    : picked === undefined ? 'border-border hover:border-foreground' : 'border-border text-muted-foreground'
   return (
     <button type="button" disabled={picked !== undefined} onClick={() => onPick(option)}
-      className={`w-full min-h-[56px] flex items-center justify-between gap-3 px-5 py-3 rounded-2xl text-left font-medium break-words transition-colors ${look}`}>
-      <span className="min-w-0">{option}</span>
-      {right && <Check className="w-5 h-5 text-success" strokeWidth={2.5} />}
-      {wrong && <X className="w-5 h-5 text-destructive" strokeWidth={2.5} />}
+      className={`w-full min-h-[58px] flex items-center justify-between gap-3 px-5 py-3 rounded-xl border-[1.5px] text-lg text-left font-medium break-words transition-colors ${look}`}>
+      <span className={`min-w-0 ${wrong ? 'line-through decoration-pen decoration-2' : ''}`}>{option}</span>
+      {/* На маркере нужен тёмно-красный в обеих темах. */}
+      {right && <PenCheck className="w-6 text-[#D9360F]" />}
+      <span className="sr-only">{right ? 'верный ответ' : wrong ? 'ошибка' : ''}</span>
     </button>
   )
 }
@@ -32,15 +33,13 @@ export function Feedback({ correct, answer, note, nextLabel = 'Дальше', on
   onNext: () => void
 }) {
   return (
-    <div className={`anim-up rounded-3xl p-5 ${correct ? 'bg-tint-green' : 'bg-tint-coral'}`}>
-      <div role="status" className="flex items-center gap-3">
-        {correct ? <CircleCheck className="w-6 h-6 text-success" /> : <CircleX className="w-6 h-6 text-destructive" />}
-        <p className="flex-1 min-w-0 text-lg font-semibold break-words">
-          {correct ? 'Правильно!' : <><span className="text-on-coral">Правильный ответ:</span> {answer}</>}
-        </p>
-        {correct && <Zhan className="w-11" />}
+    <div className="anim-up border-t-2 border-foreground pt-4">
+      <div role="status">
+        {correct
+          ? <p className="hand text-[34px]">Верно!</p>
+          : <p className="text-muted-foreground">Правильный ответ: <span className="hand text-[30px] break-words">{answer}</span></p>}
+        {note && <p className="mt-2">{note}</p>}
       </div>
-      {note && <p className={`mt-2 ${correct ? 'text-on-green' : 'text-on-coral'}`}>{note}</p>}
       <button onClick={onNext} autoFocus className="btn-violet w-full mt-4">{nextLabel}</button>
     </div>
   )

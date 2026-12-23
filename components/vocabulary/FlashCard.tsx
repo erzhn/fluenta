@@ -12,7 +12,7 @@ interface FlashCardProps {
   forceFlipped?: boolean;
 }
 
-const FACE = 'absolute inset-0 bg-tint-yellow text-on-yellow rounded-3xl flex flex-col items-center justify-center p-6 text-center'
+const FACE = 'absolute inset-0 bg-tint-blue text-on-blue rounded-3xl flex flex-col items-center justify-center p-6 text-center'
 const HIDE_BACK = { backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' } as const
 
 function ListenButton({ word }: { word: string }) {
@@ -60,7 +60,7 @@ export function FlashCard({ word, onFlip, forceFlipped }: FlashCardProps) {
       >
         <div inert={flipped} className={FACE} style={HIDE_BACK}>
           <ListenButton word={word.word} />
-          <h3 className="text-4xl text-foreground break-words max-w-full">{word.word}</h3>
+          <h3 className="text-4xl text-foreground break-words max-w-full"><span className="marked">{word.word}</span></h3>
           {word.phonetic && <p className="font-ipa mt-2">{word.phonetic}</p>}
           {(isNew || isMastered) && <p className="text-sm mt-2">{isNew ? 'Новое слово' : 'Выучено'}</p>}
         </div>

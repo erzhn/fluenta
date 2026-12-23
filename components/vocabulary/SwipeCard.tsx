@@ -29,11 +29,11 @@ export function SwipeCard({ word, onKnow, onLearn }: { word: VocabWord; onKnow: 
         }}
         animate={controls}
         style={{ x, rotate }}
-        className="bg-tint-yellow rounded-3xl px-6 py-14 cursor-grab active:cursor-grabbing select-none text-center touch-pan-y"
+        className="bg-tint-blue rounded-3xl px-6 py-14 cursor-grab active:cursor-grabbing select-none text-center touch-pan-y"
       >
-        <p className="text-4xl font-bold mb-3 break-words">{word.word}</p>
+        <p className="text-4xl font-bold mb-3 break-words"><span className="marked">{word.word}</span></p>
         <p className="text-xl font-semibold">{word.translation}</p>
-        <p className="text-on-yellow mt-3">{word.example}</p>
+        <p className="text-on-blue mt-3">{word.example}</p>
       </motion.div>
       <div className="flex gap-3 mt-4">
         <button onClick={() => void leave(-1)}

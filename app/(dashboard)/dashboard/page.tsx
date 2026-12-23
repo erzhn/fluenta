@@ -2,7 +2,7 @@
 
 import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Flame, Loader2, Layers } from "lucide-react";
+import { ArrowRight, Flame, Loader2 } from "lucide-react";
 import { useAIGenerate } from "@/hooks/useAIGenerate";
 import { useDueWords } from "@/hooks/useDueWords";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
@@ -10,9 +10,11 @@ import { useProfile } from "@/components/ProfileProvider";
 import { Progress } from "@/components/ui/Progress";
 import { Spinner } from "@/components/ui/Spinner";
 import { WordOfDay } from "@/components/WordOfDay";
-import { Zhan } from "@/components/Zhan";
+import { PenCheck, PenFix } from "@/components/ui/Pen";
 import { loadActivity } from "@/lib/activity";
 import { postJSON } from "@/lib/api-client";
+import type { Fix } from "@/lib/chat-format";
+import { loadLatestFixes } from "@/lib/chat-history";
 import { localDate } from "@/lib/date";
 import { nextLesson } from "@/lib/lesson-progress";
 import type { Lesson } from "@/lib/lessons-data";
@@ -73,53 +75,50 @@ function Dashboard() {
   const left = Math.max(0, goal - todayMinutes);
 
   return (
-    <div className="max-w-[1100px] mx-auto px-1 md:px-4 md:py-2">
-      <header className="flex items-start justify-between gap-4 mb-7">
+    <div className="max-w-[1100px] mx-auto px-1 md:px-4 md:py-2 pb-10">
+      <header className="flex items-start justify-between gap-4 mb-8">
         <div className="min-w-0">
-          <h1 className="text-[32px] leading-[1.12] break-words">{firstName ? `Привет, ${firstName}!` : "Привет!"}</h1>
-          <p className="text-muted-foreground mt-1.5">
+          <h1 className="text-[36px] sm:text-[48px] leading-[1.06] !tracking-[-0.05em] break-words">{firstName ? `Привет, ${firstName}!` : "Привет!"}</h1>
+          <p className="text-lg text-muted-foreground mt-2">
             {left === 0
               ? "Цель на сегодня выполнена"
               : `${plural(left, ["Осталась", "Осталось", "Осталось"])} ${count(left, MINUTES)} до цели на сегодня`}
           </p>
         </div>
         {streak > 0 && (
-          <span className="hidden md:flex shrink-0 items-center gap-2 bg-card rounded-2xl px-4 py-2.5 font-semibold">
-            <Flame className="w-5 h-5 text-primary" /> {count(streak, DAYS)}
+          <span className="hidden md:flex shrink-0 items-center gap-2 pt-3 font-semibold">
+            <Flame className="w-5 h-5" /> {count(streak, DAYS)}
           </span>
         )}
       </header>
 
-      <div className="grid lg:grid-cols-[2fr_1fr] gap-3 lg:gap-6 items-start">
-        {/* На телефоне колонки распадаются, и блоки идут в порядке order. */}
-        <div className="contents lg:grid lg:gap-6">
-          <TalkBlock level={level} />
-          <div className="order-3 mt-4 lg:mt-0"><LessonBlock level={level} /></div>
-          <div className="order-4 mt-4 lg:mt-0"><Week activeDays={activeDays} /></div>
-          <div className="order-6 mt-4 lg:mt-0"><TipBlock level={level} /></div>
+      <TalkBlock level={level} />
+
+      <div className="grid lg:grid-cols-[1.7fr_1fr] gap-x-14">
+        <div>
+          <LessonBlock level={level} />
+          <FixesBlock userId={userId} />
+          <Week activeDays={activeDays} />
         </div>
-        <div className="contents lg:grid lg:gap-6">
-          <div className="order-2 grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6">
-            <Link href="/vocabulary" className="flex flex-col bg-tint-yellow rounded-3xl p-5">
-              <span className="flex items-start justify-between">
-                <strong className="text-[44px] leading-none font-bold tracking-tight">{dueWords}</strong>
-                <Layers className="hidden lg:block w-6 h-6 text-on-yellow" />
+        <div>
+          <Link href="/vocabulary" className="group flex items-center justify-between gap-4 border-t-2 border-foreground py-6">
+            <span>
+              <span className="block text-[26px] leading-tight font-bold tracking-[-0.035em]">
+                <span className="marked">{dueWords}</span> {plural(dueWords, WORDS)}
               </span>
-              <span className="mt-auto pt-3 flex items-baseline justify-between text-on-yellow">
-                {plural(dueWords, WORDS)} на сегодня
-                <span className="hidden lg:inline text-primary font-medium">{dueWords > 0 ? "Повторить" : "Открыть"}</span>
-              </span>
-            </Link>
-            <div className="bg-tint-green rounded-3xl p-5">
-              <div className="flex items-start justify-between">
-                <strong className="text-[44px] leading-none font-bold tracking-tight">{todayMinutes}</strong>
-                <Clock className="hidden lg:block w-6 h-6 text-on-green" />
-              </div>
-              <p className="pt-3 text-on-green">из {count(goal, ["минуты", "минут", "минут"])}</p>
-              <Progress value={todayMinutes / goal} label="Цель на день" className="mt-3" />
-            </div>
-          </div>
-          <div className="order-5 mt-4 lg:mt-0"><WordOfDay /></div>
+              <span className="block text-muted-foreground mt-1.5">на сегодня в словаре</span>
+            </span>
+            <span className="font-semibold underline-offset-4 group-hover:underline">{dueWords > 0 ? "Повторить" : "Открыть"}</span>
+          </Link>
+          <section className="border-t border-border py-6">
+            <p className="flex items-baseline justify-between gap-3">
+              <span className="text-[26px] leading-tight font-bold tracking-[-0.035em]">{count(todayMinutes, MINUTES)}</span>
+              <span className="text-muted-foreground">цель {goal}</span>
+            </p>
+            <Progress value={todayMinutes / goal} label="Цель на день" track="bg-secondary" className="mt-4" />
+          </section>
+          <WordOfDay />
+          <TipBlock level={level} />
         </div>
       </div>
     </div>
@@ -128,15 +127,45 @@ function Dashboard() {
 
 function TalkBlock({ level }: { level: Level }) {
   return (
-    <section className="order-1 bg-tint-blue rounded-3xl p-5 lg:p-8">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl lg:text-[28px] leading-tight">Поговорим на английском?</h2>
-          <p className="text-on-blue mt-1 lg:mt-2">12 минут с Zhan, уровень {level}</p>
-        </div>
-        <Zhan className="w-12 lg:w-14" />
+    <section className="bg-tint-blue rounded-2xl p-6 sm:p-8 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div>
+        <h2 className="text-[28px] sm:text-[34px] leading-tight !tracking-[-0.045em]">Поговорим на английском?</h2>
+        <p className="hand text-[26px] mt-2">12 минут с Zhan, уровень {level}</p>
       </div>
-      <Link href="/ai-tutor" className="btn-violet w-full lg:w-auto min-h-[54px] mt-5 lg:mt-6">Начать разговор</Link>
+      <Link href="/ai-tutor" className="btn-violet shrink-0 min-h-[54px]">Начать разговор</Link>
+    </section>
+  );
+}
+
+/** Последние исправления Zhan из сохранённых разговоров. */
+function FixesBlock({ userId }: { userId: string | null }) {
+  const [fixes, setFixes] = useState<Fix[] | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadLatestFixes(userId)
+      .then((next) => { if (active) setFixes(next); })
+      .catch((error) => console.error("[dashboard] fixes:", error));
+    return () => { active = false; };
+  }, [userId]);
+
+  if (!fixes) return null;
+  return (
+    <section className="border-t border-border py-6">
+      <h2 className="text-xl mb-3">Твои правки</h2>
+      {fixes.length === 0
+        ? <p className="text-muted-foreground">Здесь появятся ошибки, которые Zhan исправит в разговоре.</p>
+        : (
+          <ul className="space-y-4">
+            {fixes.map((fix) => (
+              <li key={fix.wrong}>
+                <p lang="en" className="text-xl font-medium tracking-[-0.02em] break-words"><PenFix wrong={fix.wrong} right={fix.right} /></p>
+                {fix.note && <p className="text-muted-foreground mt-0.5">{fix.note}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
     </section>
   );
 }
@@ -155,12 +184,12 @@ function LessonBlock({ level }: { level: Level }) {
     return () => { active = false; };
   }, []);
 
-  if (!lessons || loading) return <div className="bg-card rounded-3xl h-[148px] animate-pulse" />;
+  if (!lessons || loading) return <div className="border-t-2 border-foreground h-[148px]" />;
 
   const lesson = nextLesson(lessons, completed, level);
   if (!lesson) {
     return (
-      <Link href="/modules" className="flex items-center justify-between gap-4 bg-card rounded-3xl p-5">
+      <Link href="/modules" className="flex items-center justify-between gap-4 border-t-2 border-foreground py-6">
         <span>
           <span className="block text-xl font-semibold">Все уроки пройдены</span>
           <span className="block text-muted-foreground mt-1">Продолжай в модулях</span>
@@ -173,19 +202,19 @@ function LessonBlock({ level }: { level: Level }) {
   const sameLevel = lessons.filter((l) => l.level === lesson.level);
   const done = sameLevel.filter((l) => completed[l.id]).length;
   return (
-    <Link href={`/lessons?open=${lesson.id}`} className="block bg-card rounded-3xl p-5 lg:px-6">
+    <Link href={`/lessons?open=${lesson.id}`} className="group block border-t-2 border-foreground py-6">
       <span className="flex items-center justify-between gap-4">
         <span className="min-w-0">
           <span className="block text-sm text-muted-foreground">
             {Object.keys(completed).length > 0 ? "Продолжить урок" : "Начать урок"}
           </span>
-          <span className="block text-xl font-semibold mt-1">{lesson.title}</span>
+          <span className="block text-[26px] leading-tight font-bold tracking-[-0.035em] mt-1">{lesson.title}</span>
           <span className="block text-sm text-muted-foreground mt-1">{lesson.level}, {lesson.duration}</span>
         </span>
-        <ArrowRight className="w-6 h-6" />
+        <ArrowRight className="w-6 h-6 transition-transform group-hover:translate-x-1" />
       </span>
       <span className="flex items-center gap-3 mt-4">
-        <Progress value={done / sameLevel.length} label={`Уроки уровня ${lesson.level}`} className="flex-1" />
+        <Progress value={done / sameLevel.length} label={`Уроки уровня ${lesson.level}`} track="bg-secondary" className="flex-1" />
         <span className="text-sm text-muted-foreground">{done} из {sameLevel.length}</span>
       </span>
     </Link>
@@ -195,21 +224,19 @@ function LessonBlock({ level }: { level: Level }) {
 function Week({ activeDays }: { activeDays: boolean[] }) {
   const today = (new Date().getDay() + 6) % 7;
   return (
-    <section aria-label="Эта неделя">
-      <h2 className="hidden lg:block text-xl mb-4">Эта неделя</h2>
+    <section aria-label="Эта неделя" className="border-t border-border py-6">
+      <h2 className="text-xl mb-4">Эта неделя</h2>
       <ul className="grid grid-cols-7">
         {WEEK.map(([short, full], i) => {
           const done = activeDays[i];
           const isToday = i === today;
-          const circle = isToday ? "border-2 border-primary-solid text-primary"
-            : done ? "bg-primary-solid text-white" : "bg-card";
           return (
-            <li key={short} className="flex flex-col items-center gap-2 text-sm">
-              <span aria-hidden className={`w-9 h-9 lg:w-11 lg:h-11 rounded-full grid place-items-center ${circle}`}>
-                {done ? <Check className="w-4 h-4" strokeWidth={2.5} />
-                  : isToday && <span className="w-2 h-2 rounded-full bg-primary-solid" />}
+            <li key={short} className="flex flex-col items-center gap-2">
+              <span aria-hidden className="h-8 grid place-items-center">
+                {done ? <PenCheck className="w-8 text-pen" />
+                  : <span className={`w-2 h-2 rounded-full ${isToday ? "bg-foreground" : "bg-secondary"}`} />}
               </span>
-              <span aria-hidden className={isToday ? "text-primary font-medium" : done ? "" : "text-muted-foreground"}>{short}</span>
+              <span aria-hidden className={isToday ? "font-semibold underline underline-offset-4 decoration-2" : "text-muted-foreground"}>{short}</span>
               <span className="sr-only">{full}{isToday && ", сегодня"}: {done ? "есть занятия" : "занятий нет"}</span>
             </li>
           );
@@ -253,7 +280,7 @@ function TipBlock({ level }: { level: Level }) {
     );
   }
   return (
-    <section className="bg-card rounded-3xl p-5 lg:px-6">
+    <section className="border-t border-border py-6">
       <div className="flex items-center justify-between gap-3 -mt-2 mb-1">
         <h2 className="text-sm font-normal tracking-normal text-muted-foreground">Совет дня</h2>
         <button onClick={() => void another()} disabled={loading}

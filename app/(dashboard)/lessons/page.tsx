@@ -124,12 +124,12 @@ function Lessons() {
       </div>
 
       {current && (
-        <section aria-label="Текущий урок" className="bg-tint-green rounded-3xl p-5 sm:p-6 mt-6">
-          <h2 className="text-xl">{current.title}</h2>
-          <p className="text-on-green mt-1">{current.duration}</p>
+        <section aria-label="Текущий урок" className="bg-tint-blue rounded-2xl p-6 sm:p-7 mt-6">
+          <h2 className="text-[28px] leading-tight !tracking-[-0.04em]">{current.title}</h2>
+          <p className="text-on-blue mt-1">{current.duration}</p>
           <div className="flex items-center gap-3 mt-4">
             <Progress value={done / visible.length} label="Пройдено уроков" className="flex-1" />
-            <span className="text-sm text-on-green">{done} из {visible.length}</span>
+            <span className="text-sm text-on-blue">{done} из {visible.length}</span>
           </div>
           <button onClick={() => openLesson(current)} className="btn-violet w-full mt-5">{done > 0 ? 'Продолжить' : 'Начать'}</button>
         </section>

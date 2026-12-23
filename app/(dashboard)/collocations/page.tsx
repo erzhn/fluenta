@@ -61,7 +61,7 @@ export default function CollocationsPage() {
         </div>
         {aiResults.length>0&&<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {aiResults.map(c=>(
-            <div key={c.id} className="p-3 rounded-xl bg-tint-blue">
+            <div key={c.id} className="p-3 rounded-xl bg-background">
               <p className="text-foreground font-semibold text-sm">{c.collocation}</p>
               <p className="text-primary text-sm">{c.translation}</p>
               <p className="text-muted-foreground text-sm italic mt-1">&quot;{c.example}&quot;</p>
@@ -70,15 +70,13 @@ export default function CollocationsPage() {
         </div>}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10">
         {filtered.map(col => (
           <div key={col.id}
-            className={`rounded-2xl p-5 transition-all ${
-              savedWords.has(col.collocation) ? 'bg-tint-green' : 'bg-card'
-            }`}>
+            className="border-t border-border py-5">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-sm px-2 py-0.5 rounded-full bg-tint-blue text-primary font-mono font-bold">
+                <span className="text-sm font-semibold">
                   {col.verb ?? col.adjective ?? '•'}
                 </span>
                 <span className="text-sm text-muted-foreground">{col.level}</span>
@@ -86,18 +84,18 @@ export default function CollocationsPage() {
               <div className="flex gap-1.5">
                 <button onClick={() => void speak(col.collocation, { rate: 0.85 })}
                   aria-label={`Послушать: ${col.collocation}`}
-                  className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/70 flex items-center justify-center text-muted-foreground"><Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} /></button>
+                  className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/70 flex items-center justify-center text-muted-foreground"><Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} /></button>
                 <button onClick={() => void savedWords.toggle({ word: col.collocation, translation: col.translation, context: col.example })}
                   aria-label={savedWords.has(col.collocation) ? 'Убрать из словаря' : 'Добавить в словарь'}
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
-                    savedWords.has(col.collocation) ? 'bg-tint-green text-success' : 'bg-secondary text-muted-foreground hover:text-foreground'
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
+                    savedWords.has(col.collocation) ? 'bg-marker text-[#1C1633]' : 'bg-secondary text-muted-foreground hover:text-foreground'
                   }`}>
                   {savedWords.has(col.collocation) ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <Plus className="w-3.5 h-3.5" strokeWidth={2} />}
                 </button>
               </div>
             </div>
 
-            <p className="text-foreground text-lg font-bold mb-1">{col.collocation}</p>
+            <p className="text-lg font-semibold mb-1"><span className={savedWords.has(col.collocation) ? 'marked' : ''}>{col.collocation}</span></p>
             <p className="text-primary text-sm font-medium mb-2">{col.translation}</p>
             <p className="text-muted-foreground text-sm italic mb-3">&quot;{col.example}&quot;</p>
 

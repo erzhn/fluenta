@@ -2,13 +2,14 @@
 import { useState, useEffect } from 'react'
 import { Chip } from '@/components/ui/Chip'
 import { Progress } from '@/components/ui/Progress'
+import { PenCheck } from '@/components/ui/Pen'
 import { useProfile } from '@/components/ProfileProvider'
 import { Spinner } from '@/components/ui/Spinner'
 import { completedLessonIds, countRows } from '@/lib/activity'
 import { LEVELS, toLevel, type Level } from '@/lib/levels'
 import {
   Target, BookOpen, GraduationCap, Flame, Trophy, PenLine, Library,
-  Zap, Gem, Crown, Star, Sparkles, Rocket, Medal, Lock, Check,
+  Zap, Gem, Crown, Star, Sparkles, Rocket, Medal, Lock,
   type LucideIcon,
 } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
@@ -174,23 +175,23 @@ export default function AchievementsPage() {
           {filter === 'unlocked' ? 'Пока пусто. Первое достижение дадут за первый урок.' : 'Все достижения получены!'}
         </p>
       )}
-      <ul className="grid sm:grid-cols-2 gap-3">
+      <ul className="grid sm:grid-cols-2 gap-x-10">
         {displayed.map((badge) => (
-          <li key={badge.id} className={`flex items-center gap-4 rounded-3xl p-4 ${badge.unlocked ? 'bg-tint-green' : 'bg-card'}`}>
-            <span className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center bg-background ${badge.unlocked ? 'text-success' : 'text-muted-foreground'}`}>
+          <li key={badge.id} className="flex items-center gap-4 border-t border-border py-4">
+            <span className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center ${badge.unlocked ? 'bg-marker text-[#1C1633]' : 'bg-card text-muted-foreground'}`}>
               {badge.unlocked ? <badge.icon className="w-6 h-6" /> : <Lock className="w-5 h-5" />}
             </span>
             <div className="flex-1 min-w-0">
               <h2 className="text-base font-semibold">{badge.title}</h2>
-              <p className={`text-sm ${badge.unlocked ? 'text-on-green' : 'text-muted-foreground'}`}>{badge.description}</p>
+              <p className="text-sm text-muted-foreground">{badge.description}</p>
               {!badge.unlocked && (
                 <div className="flex items-center gap-3 mt-2">
-                  <Progress value={badge.progress / badge.total} label={badge.title} className="flex-1" />
+                  <Progress value={badge.progress / badge.total} label={badge.title} track="bg-secondary" className="flex-1" />
                   <span className="text-sm text-muted-foreground">{badge.progress.toLocaleString('ru-RU')} / {badge.total.toLocaleString('ru-RU')}</span>
                 </div>
               )}
             </div>
-            {badge.unlocked && <Check className="w-5 h-5 text-success" strokeWidth={2.5} aria-label="Получено" />}
+            {badge.unlocked && <span className="text-pen"><PenCheck /><span className="sr-only">Получено</span></span>}
           </li>
         ))}
       </ul>

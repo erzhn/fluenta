@@ -53,7 +53,7 @@ function StepFrame({ step, label, value, footer, children }: {
   )
 }
 
-const QUESTION = 'text-2xl sm:text-[26px] font-bold leading-snug tracking-tight mb-6'
+const QUESTION = 'text-[26px] sm:text-[32px] font-semibold leading-snug tracking-[-0.035em] mb-7'
 
 // ─── Шаг 1: теория ──────────────────────────────────────────
 function TheoryStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
@@ -128,10 +128,10 @@ function ExamplesStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }
       <div className="h-56 cursor-pointer select-none" style={{ perspective: 1000 }} onClick={() => setFlipped((f) => !f)}>
         <motion.div animate={{ rotateY: flipped ? 180 : 0 }} transition={{ duration: 0.4 }}
           className="relative h-full" style={{ transformStyle: 'preserve-3d' }}>
-          <div inert={flipped} className={`${FACE} bg-tint-green`} style={{ backfaceVisibility: 'hidden' }}>
+          <div inert={flipped} className={`${FACE} bg-tint-blue`} style={{ backfaceVisibility: 'hidden' }}>
             <p className="text-2xl font-bold leading-snug">{ex.english}</p>
             <button onClick={(e) => { e.stopPropagation(); speakExample(`ex-${cur}`, ex.english) }} aria-label="Озвучить пример"
-              className="absolute top-2 right-2 w-11 h-11 rounded-xl flex items-center justify-center text-on-green">
+              className="absolute top-2 right-2 w-11 h-11 rounded-xl flex items-center justify-center text-on-blue">
               {speakingId === `ex-${cur}` ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
             </button>
           </div>
@@ -247,7 +247,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); checkInput() } }}
                         disabled={answered} aria-label="Пропущенное слово"
                         className={`w-32 h-9 !text-[length:inherit] border-b-2 bg-transparent text-center outline-none ${
-                          !answered ? 'border-primary text-primary' : correct ? 'border-success text-success' : 'border-destructive text-destructive line-through'
+                          !answered ? 'border-foreground' : correct ? 'border-pen text-pen' : 'border-pen text-struck line-through decoration-pen'
                         }`} />
                     )}
                   </span>
@@ -273,21 +273,21 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
           {ex.type === 'build_sentence' && (
             <>
               <p className={QUESTION}>{ex.question || 'Собери предложение'}</p>
-              <div className={`min-h-36 flex flex-wrap content-start gap-2.5 p-4 rounded-3xl transition-colors ${
-                !answered ? 'bg-card' : correct ? 'bg-tint-green' : 'bg-tint-coral'
+              <div className={`min-h-36 flex flex-wrap content-start gap-2.5 p-4 rounded-xl transition-colors ${
+                !answered ? 'bg-tint-blue' : correct ? 'bg-tint-green' : 'bg-tint-coral'
               }`}>
                 {built.length === 0 && <span className="text-muted-foreground">Нажимай на слова по порядку</span>}
                 {built.map((w, i) => (
                   <button key={`b${i}`} disabled={answered}
                     onClick={() => { setBuilt((b) => b.filter((_, j) => j !== i)); setAvail((a) => [...a, w]) }}
-                    className="px-4 rounded-xl font-medium bg-background">
+                    className="px-4 rounded-xl text-lg font-medium bg-background">
                     {w}
                   </button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-2.5 mt-5">
                 {avail.map((w, i) => (
-                  <button key={`a${i}`} onClick={() => addWord(w, i)} disabled={answered} className="px-4 rounded-xl font-medium bg-tint-blue">
+                  <button key={`a${i}`} onClick={() => addWord(w, i)} disabled={answered} className="px-4 rounded-xl text-lg font-medium border-[1.5px] border-border hover:border-foreground">
                     {w}
                   </button>
                 ))}
@@ -341,7 +341,7 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
   if (finalScore !== null) {
     const pass = finalScore / total >= PASS_THRESHOLD
     return (
-      <div className={`rounded-3xl p-8 text-center ${pass ? 'bg-tint-green text-on-green' : 'bg-tint-yellow text-on-yellow'}`}>
+      <div className="rounded-2xl p-8 text-center bg-tint-blue text-on-blue">
         <Zhan className="w-16 mx-auto mb-5" />
         <h2 className="text-foreground text-[28px] leading-tight mb-2">{pass ? 'Урок завершён!' : 'Почти получилось'}</h2>
         <p>{finalScore} из {total} правильно</p>
