@@ -9,7 +9,15 @@ export interface NewWord { word: string; translation: string; context?: string }
 
 export const wordKey = (word: string) => word.trim().toLowerCase()
 
+/** Нарушена уникальность слова: его успела добавить другая вкладка. */
+const DUPLICATE = '23505'
+
+/** Шаблон ILIKE, который совпадает только с самим словом, без учёта регистра. */
+export const exactly = (word: string) => word.trim().replace(/[\\%_]/g, '\\$&')
+
 async function requireUserId(): Promise<string> {
+  // Без сети запрос висел бы десяток секунд, прежде чем сообщить об ошибке.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline')
   const { data: { session } } = await supabase.auth.getSession()
   if (!session?.user) throw new Error('Not authenticated')
   return session.user.id
@@ -36,22 +44,37 @@ export async function addWords(words: NewWord[]): Promise<number> {
     return true
   })
   if (!fresh.length) return 0
-  const { error: insertError } = await supabase.from('vocabulary').insert(
-    fresh.map((w) => ({
-      user_id: userId,
-      word: w.word.trim(),
-      translation: w.translation.trim(),
-      context: w.context?.trim() || null,
-    })),
-  )
-  if (insertError) throw insertError
-  return fresh.length
+  const rows = fresh.map((w) => ({
+    user_id: userId,
+    word: w.word.trim(),
+    translation: w.translation.trim(),
+    context: w.context?.trim() || null,
+  }))
+  const { error: insertError } = await supabase.from('vocabulary').insert(rows)
+  if (!insertError) return rows.length
+  if (insertError.code !== DUPLICATE) throw insertError
+  if (rows.length === 1) return 0
+
+  // Одно из слов уже появилось в базе: остальные добавляем по одному.
+  let added = 0
+  for (const row of rows) {
+    const { error: rowError } = await supabase.from('vocabulary').insert(row)
+    if (!rowError) added += 1
+    else if (rowError.code !== DUPLICATE) throw rowError
+  }
+  return added
 }
 
 export async function removeWord(word: string): Promise<void> {
   const userId = await requireUserId()
-  const { error } = await supabase.from('vocabulary').delete().eq('user_id', userId).eq('word', word.trim())
+  const { error } = await supabase.from('vocabulary').delete().eq('user_id', userId).ilike('word', exactly(word))
   if (error) throw error
+}
+
+/** Возвращает только что удалённое слово вместе с его прогрессом. */
+export async function restoreWord(row: VocabWord): Promise<void> {
+  const { error } = await supabase.from('vocabulary').insert(row)
+  if (error && error.code !== DUPLICATE) throw error
 }
 
 export async function reviewWord(word: VocabWord, rating: Rating): Promise<void> {
@@ -72,14 +95,18 @@ export async function saveCardState(word: NewWord, state: CardState): Promise<vo
     next_review: parseLocalDate(state.nextReview).toISOString(),
     last_reviewed: new Date().toISOString(),
   }
-  const { data, error } = await supabase
-    .from('vocabulary').update(fields).eq('user_id', userId).eq('word', word.word).select('id')
+  const update = () => supabase
+    .from('vocabulary').update(fields).eq('user_id', userId).ilike('word', exactly(word.word)).select('id')
+  const { data, error } = await update()
   if (error) throw error
   if (data.length) return
   const { error: insertError } = await supabase.from('vocabulary').insert({
     user_id: userId, word: word.word, translation: word.translation, context: word.context || null, ...fields,
   })
-  if (insertError) throw insertError
+  if (insertError?.code === DUPLICATE) {
+    const { error: retryError } = await update()
+    if (retryError) throw retryError
+  } else if (insertError) throw insertError
 }
 
 /** Сколько слов пора повторить прямо сейчас. */

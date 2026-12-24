@@ -343,8 +343,8 @@ export const LISTENING_POOL: ListeningText[] = [
   },
 ]
 
-export function getListeningTexts(level: string, count: number = 3): ListeningText[] {
-  const filtered = LISTENING_POOL.filter(t => t.level === level)
-  const shuffled = [...filtered].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count)
+/** Случайный текст уровня, но не тот, что открыт сейчас. */
+export function nextText(level: string, currentId?: string): ListeningText {
+  const others = LISTENING_POOL.filter((t) => t.level === level && t.id !== currentId)
+  return others[Math.floor(Math.random() * others.length)]
 }

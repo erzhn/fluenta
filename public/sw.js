@@ -1,10 +1,10 @@
 // Сервис-воркер только показывает страницу «Нет подключения».
 // Личные страницы и ответы API в кэш не попадают.
-const CACHE = "fluenta-v6";
+const CACHE = "fluenta-v7";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/logo-icon.svg"])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/icon.svg"])));
   self.skipWaiting();
 });
 
@@ -20,7 +20,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
-  } else if (new URL(request.url).pathname === "/logo-icon.svg") {
+  } else if (new URL(request.url).pathname === "/icon.svg") {
     event.respondWith(fetch(request).catch(() => caches.match(request)));
   }
 });

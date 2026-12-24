@@ -43,7 +43,7 @@ export function WeekSummary() {
     days,
     totalMinutes: days.reduce((sum, d) => sum + d.minutes, 0),
     totalXP: days.reduce((sum, d) => sum + d.xp, 0),
-    activeDays: days.filter((d) => d.minutes > 0).length,
+    activeDays: days.filter((d) => d.minutes > 0 || d.xp > 0).length,
     bestDay: best.label,
   }
   const dailyGoal = profile?.daily_goal_minutes ?? 20

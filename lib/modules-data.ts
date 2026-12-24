@@ -1,14 +1,13 @@
 import type { Lesson } from '@/lib/lessons-data'
-import type { LucideIcon } from 'lucide-react'
-import { Briefcase, GraduationCap, MessagesSquare, Type } from 'lucide-react'
+import type { ModuleId } from '@/lib/modules'
 
 export type ModuleLesson = Lesson & { module: string }
 
 // ── BUSINESS ENGLISH ──────────────────────────────────────────────────────────
-export const BUSINESS_LESSONS: ModuleLesson[] = [
+const BUSINESS_LESSONS: ModuleLesson[] = [
   {
     id: 'be-1-1', level: 'B1', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
-    order: 1, title: 'Emails: структура и тон', duration: '15 min',
+    order: 1, title: 'Emails: структура и тон', duration: '15 мин',
     theory: {
       explanation: `Деловое письмо имеет чёткую структуру: тема (Subject line), приветствие, вступительная фраза, основное сообщение, завершение, подпись.\n\nПриветствие: Dear Mr/Ms Smith (формально), Hi [name] (менее формально).\n\nВступительная фраза: I hope this email finds you well / I am writing to enquire about...\n\nЗавершение: Best regards / Kind regards (нейтрально), Yours sincerely (очень формально).\n\nПолезные фразы:\n• Please find attached... (см. вложение)\n• I would be grateful if... (буду признателен, если)\n• Please do not hesitate to contact me (не стесняйтесь обращаться)\n• I look forward to hearing from you (жду вашего ответа)\n• Further to our conversation... (возвращаясь к нашему разговору)`,
       examples: [
@@ -22,7 +21,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'Which phrase is appropriate to open a formal email?', options: ['Hey there!', 'I am writing to enquire about...', 'Yo, what\'s up?', 'Just wanted to say...'], answer: 'I am writing to enquire about...' },
-      { type: 'fill_blank', question: 'Please find ___ the document you requested.', answer: 'attached', hint: 'Это слово означает "прикреплённый"' },
+      { type: 'fill_blank', question: 'Please find ___ the document you requested.', answer: 'attached', accept: ['enclosed'], hint: 'Это слово означает "прикреплённый"' },
       { type: 'multiple_choice', question: 'Which closing is most formal?', options: ['Cheers', 'Best', 'Yours sincerely', 'Take care'], answer: 'Yours sincerely' },
       { type: 'fill_blank', question: 'I look forward to ___ from you soon.', answer: 'hearing', hint: 'Герундий от "hear"' },
       { type: 'multiple_choice', question: '"Further to our meeting" means:', options: ['Before our meeting', 'Returning to the subject of our meeting', 'Instead of our meeting', 'After cancelling our meeting'], answer: 'Returning to the subject of our meeting' },
@@ -37,7 +36,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-1-2', level: 'B1', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
-    order: 2, title: 'Meetings: начало, ведение, итоги', duration: '15 min',
+    order: 2, title: 'Meetings: начало, ведение, итоги', duration: '15 мин',
     theory: {
       explanation: `Ведение встречи требует специальных фраз для каждого этапа.\n\nНачало: Shall we get started? / Let's begin. / I'd like to welcome everyone.\n\nВедение повестки: Moving on to the next point... / Can I stop you there? / Let's keep to the agenda. / I think we're getting off track.\n\nВыражение согласия: That's a good point. / I couldn't agree more. / Absolutely. / You're right.\n\nВежливое несогласие: I see your point, but... / With respect, I think... / I'm not sure I agree entirely... / That's one way to look at it, but...\n\nПодведение итогов: To sum up... / So, we've agreed that... / The action points are... / Let me recap what we've decided.`,
       examples: [
@@ -54,7 +53,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       { type: 'fill_blank', question: 'Moving ___ to the next point on the agenda.', answer: 'on', hint: 'Фразовый глагол "move on" = переходить' },
       { type: 'multiple_choice', question: 'Polite disagreement: "I ___ your point, but..."', options: ['ignore', 'see', 'forget', 'miss'], answer: 'see' },
       { type: 'multiple_choice', question: 'To summarise decisions at the end of a meeting:', options: ['Let\'s begin', 'Can I stop you?', 'To sum up...', 'Moving on...'], answer: 'To sum up...' },
-      { type: 'fill_blank', question: 'Let\'s keep to the ___. We\'re running out of time.', answer: 'agenda', hint: 'Список тем встречи' },
+      { type: 'fill_blank', question: 'Let\'s keep to the ___. We\'re running out of time.', answer: 'agenda', accept: ['schedule', 'point'], hint: 'Список тем встречи' },
     ],
     quiz: [
       { question: '"Can I stop you there?" is used to:', options: ['End a meeting', 'Interrupt politely', 'Agree strongly', 'Change topics'], answer: 'Interrupt politely' },
@@ -66,7 +65,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-1-3', level: 'B1', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
-    order: 3, title: 'Presentations: структура', duration: '15 min',
+    order: 3, title: 'Presentations: структура', duration: '15 мин',
     theory: {
       explanation: `Структура деловой презентации: введение → основная часть → заключение.\n\nВведение: Good morning everyone. I'm here today to talk about... / I'll be covering three main areas: first... then... and finally...\n\nСигнальные фразы (Signposting):\n• Первый пункт: First of all... / Let's start with...\n• Переход: Moving on to... / Now let's turn to...\n• Иллюстрация: As you can see from this slide... / This graph shows...\n• Итог: To summarise... / In conclusion...\n• Завершение: I'd like to conclude by saying...\n\nВопросы: That's a great question. / I'll come back to that later. / Could you clarify what you mean by...?`,
       examples: [
@@ -79,7 +78,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I\'ll be ___ three main areas in my presentation.', answer: 'covering', hint: 'Настоящее продолженное' },
+      { type: 'fill_blank', question: 'I\'ll be ___ three main areas in my presentation.', answer: 'covering', accept: ['discussing', 'presenting', 'exploring', 'addressing'], hint: 'Настоящее продолженное' },
       { type: 'multiple_choice', question: 'To transition to a new topic you say:', options: ['To summarise...', 'Moving on to...', 'Let\'s begin...', 'That\'s a good point.'], answer: 'Moving on to...' },
       { type: 'multiple_choice', question: '"As you can see from this slide" introduces:', options: ['A question', 'Visual information', 'A summary', 'An introduction'], answer: 'Visual information' },
       { type: 'fill_blank', question: 'I\'d like to conclude ___ saying that the project was a success.', answer: 'by', hint: 'Предлог после conclude' },
@@ -95,7 +94,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-1-4', level: 'B2', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
-    order: 4, title: 'Переговоры', duration: '20 min',
+    order: 4, title: 'Переговоры', duration: '20 мин',
     theory: {
       explanation: `Деловые переговоры требуют дипломатичных формулировок на каждом этапе.\n\nНачало позиции: What we're proposing is... / Our position is... / We'd like to suggest...\n\nПредложение уступок: We'd be willing to... / How about if we...? / What if we offered...?\n\nТорг: If you could... then we could... / We might be able to... provided that...\n\nПринятие: That sounds reasonable. / We can work with that. / That's acceptable to us.\n\nОтказ: I'm afraid that's not possible. / We can't go that far. / That would be difficult for us. / I don't think we can agree to that.\n\nТактика: Anchoring (первое предложение задаёт ориентир), BATNA (лучшая альтернатива), активное слушание.`,
       examples: [
@@ -109,9 +108,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'You want to state your opening position:', options: ['That\'s not possible.', 'What we\'re proposing is...', 'I\'ll come back to that.', 'Let\'s summarise.'], answer: 'What we\'re proposing is...' },
-      { type: 'fill_blank', question: 'If you could reduce the price, ___ we could sign today.', answer: 'then', hint: 'If... then... конструкция' },
+      { type: 'fill_blank', question: 'If you could reduce the price, ___ we could sign today.', answer: 'then', accept: ['perhaps', 'maybe'], hint: 'If... then... конструкция' },
       { type: 'multiple_choice', question: '"We can work with that" means:', options: ['We reject the offer', 'We accept the offer', 'We\'ll think about it', 'We have a counter-offer'], answer: 'We accept the offer' },
-      { type: 'fill_blank', question: 'I\'m afraid that\'s not ___ within our budget constraints.', answer: 'possible', hint: 'Вежливый отказ' },
+      { type: 'fill_blank', question: 'I\'m afraid that\'s not ___ within our budget constraints.', answer: 'possible', accept: ['feasible', 'realistic'], hint: 'Вежливый отказ' },
       { type: 'multiple_choice', question: '"Provided that" introduces:', options: ['A reason', 'A condition', 'A result', 'A contrast'], answer: 'A condition' },
     ],
     quiz: [
@@ -124,7 +123,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-1-5', level: 'B1', module: 'business', block: 1, blockName: 'Профессиональная коммуникация',
-    order: 5, title: 'Телефонные разговоры', duration: '15 min',
+    order: 5, title: 'Телефонные разговоры', duration: '15 мин',
     theory: {
       explanation: `Деловые телефонные разговоры имеют устойчивую структуру.\n\nОтвет: [Company name], [name] speaking. / Good morning, ABC Ltd. How can I help you?\n\nПринятие сообщения: I'm afraid he's not available at the moment. / Can I take a message? / I'll ask him to call you back. / Could you leave your number?\n\nФразовые глаголы телефонного общения:\n• hold on = подождите\n• put through = соединить\n• call back = перезвонить\n• hang up = положить трубку\n• get through = дозвониться\n• cut off = прервать связь\n• speak up = говорить громче\n• put on hold = поставить на ожидание`,
       examples: [
@@ -139,7 +138,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     exercises: [
       { type: 'fill_blank', question: 'I\'m afraid she\'s not available. Can I take a ___?', answer: 'message', hint: 'Записать информацию от звонящего' },
       { type: 'multiple_choice', question: '"Put through" means:', options: ['Hang up', 'Connect the caller', 'Take a message', 'Call back'], answer: 'Connect the caller' },
-      { type: 'fill_blank', question: 'Could you hold ___ while I check?', answer: 'on', hint: 'Фразовый глагол "hold on" = ждать' },
+      { type: 'fill_blank', question: 'Could you hold ___ while I check?', answer: 'on', accept: ['the line'], hint: 'Фразовый глагол "hold on" = ждать' },
       { type: 'multiple_choice', question: '"We got cut off" means:', options: ['We finished the call', 'The connection was broken', 'We were put on hold', 'We called back'], answer: 'The connection was broken' },
       { type: 'fill_blank', question: 'I\'ll ask him to call you ___ this afternoon.', answer: 'back', hint: 'Фразовый глагол перезвонить' },
     ],
@@ -153,7 +152,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-2-6', level: 'B2', module: 'business', block: 2, blockName: 'Деловой язык',
-    order: 6, title: 'Финансовая лексика', duration: '20 min',
+    order: 6, title: 'Финансовая лексика', duration: '20 мин',
     theory: {
       explanation: `Ключевые финансовые термины для бизнес-контекста:\n\n• Revenue — выручка (общий доход от продаж)\n• Profit / Loss — прибыль / убыток\n• Turnover — оборот\n• Gross margin — валовая маржа; Net margin — чистая маржа\n• Cash flow — денежный поток\n• Budget — бюджет; Forecast — прогноз\n• Deficit — дефицит; Surplus — профицит\n• ROI (Return on Investment) — рентабельность инвестиций\n• Break-even point — точка безубыточности\n• Overhead costs — накладные расходы\n• Assets — активы; Liabilities — обязательства\n\nПолезные глаголы: to generate revenue, to cut costs, to exceed targets, to meet budget, to invest in.`,
       examples: [
@@ -167,7 +166,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Overhead costs" are:', options: ['Direct production costs', 'Indirect running costs (rent, utilities)', 'Employee salaries only', 'Investment costs'], answer: 'Indirect running costs (rent, utilities)' },
-      { type: 'fill_blank', question: 'We need to ___ costs to become profitable.', answer: 'cut', hint: 'Сократить расходы' },
+      { type: 'fill_blank', question: 'We need to ___ costs to become profitable.', answer: 'cut', accept: ['reduce', 'lower'], hint: 'Сократить расходы' },
       { type: 'multiple_choice', question: 'ROI stands for:', options: ['Rate of Income', 'Return on Investment', 'Revenue over Interest', 'Record of Income'], answer: 'Return on Investment' },
       { type: 'fill_blank', question: 'The company has more assets than liabilities, so it has a ___', answer: 'surplus', hint: 'Противоположность дефицита' },
       { type: 'multiple_choice', question: 'Break-even point is when:', options: ['Profit equals 10%', 'Revenue equals costs', 'Loss is minimal', 'Assets exceed liabilities'], answer: 'Revenue equals costs' },
@@ -182,7 +181,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-2-7', level: 'B2', module: 'business', block: 2, blockName: 'Деловой язык',
-    order: 7, title: 'HR и собеседования', duration: '20 min',
+    order: 7, title: 'HR и собеседования', duration: '20 мин',
     theory: {
       explanation: `Словарь HR и собеседований:\n\nCV/Резюме: work experience, qualifications, skills, references, cover letter.\n\nЧастые вопросы на интервью:\n• Tell me about yourself.\n• What are your strengths and weaknesses?\n• Where do you see yourself in 5 years?\n• Why do you want to work here?\n• Describe a challenging situation and how you handled it.\n\nМетод STAR для ответов на поведенческие вопросы:\n• Situation — опишите ситуацию\n• Task — какая задача стояла\n• Action — что вы предприняли\n• Result — каков результат\n\nПолезные фразы: I have extensive experience in... / My key strength is... / I'm particularly proud of... / I would bring...`,
       examples: [
@@ -196,9 +195,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'STAR method: what does "A" stand for?', options: ['Assessment', 'Action', 'Achievement', 'Analysis'], answer: 'Action' },
-      { type: 'fill_blank', question: 'I have extensive ___ in digital marketing.', answer: 'experience', hint: 'Опыт работы' },
+      { type: 'fill_blank', question: 'I have extensive ___ in digital marketing.', answer: 'experience', accept: ['expertise'], hint: 'Опыт работы' },
       { type: 'multiple_choice', question: 'A "cover letter" is:', options: ['A contract', 'A letter accompanying a CV', 'A reference letter', 'A resignation letter'], answer: 'A letter accompanying a CV' },
-      { type: 'fill_blank', question: 'My key ___ is problem-solving under pressure.', answer: 'strength', hint: 'Сильная сторона' },
+      { type: 'fill_blank', question: 'My key ___ is problem-solving under pressure.', answer: 'strength', accept: ['skill'], hint: 'Сильная сторона' },
       { type: 'multiple_choice', question: '"References" in a CV are:', options: ['Previous job descriptions', 'People who can vouch for you', 'Your qualifications', 'Your skills list'], answer: 'People who can vouch for you' },
     ],
     quiz: [
@@ -211,7 +210,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-2-8', level: 'B2', module: 'business', block: 2, blockName: 'Деловой язык',
-    order: 8, title: 'Маркетинг и брендинг', duration: '20 min',
+    order: 8, title: 'Маркетинг и брендинг', duration: '20 мин',
     theory: {
       explanation: `Ключевой маркетинговый словарь:\n\n• Target audience — целевая аудитория\n• Market share — доля рынка\n• Brand awareness — узнаваемость бренда\n• Campaign — маркетинговая кампания\n• Conversion rate — коэффициент конверсии\n• Engagement — вовлечённость\n• ROI — рентабельность инвестиций\n• USP (Unique Selling Proposition) — уникальное торговое предложение\n• B2B (Business-to-Business) / B2C (Business-to-Consumer)\n• Lead generation — генерация лидов\n• Customer retention — удержание клиентов\n• Funnel — воронка продаж`,
       examples: [
@@ -240,7 +239,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-2-9', level: 'B2', module: 'business', block: 2, blockName: 'Деловой язык',
-    order: 9, title: 'Управление проектами', duration: '20 min',
+    order: 9, title: 'Управление проектами', duration: '20 мин',
     theory: {
       explanation: `Словарь управления проектами:\n\n• Deadline — крайний срок\n• Milestone — контрольная точка\n• Deliverable — результат (то, что нужно сдать)\n• Stakeholder — заинтересованная сторона\n• Scope creep — расширение рамок проекта\n• Risk assessment — оценка рисков\n• KPI (Key Performance Indicator) — ключевой показатель эффективности\n• Timeline — временная шкала\n• Bottleneck — узкое место, тормозящее процесс\n• Sign-off — официальное одобрение\n\nФразы:\n• We're on track — мы укладываемся в график\n• We're behind schedule — мы отстаём\n• This is a blocker — это блокирует работу\n• We need to escalate this — нужно вынести на более высокий уровень`,
       examples: [
@@ -256,7 +255,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: '"We\'re on track" means:', options: ['We\'re behind schedule', 'We\'re following the plan', 'We\'ve finished', 'We have a problem'], answer: 'We\'re following the plan' },
       { type: 'fill_blank', question: 'Unplanned additions to a project cause ___ creep.', answer: 'scope', hint: 'Расширение рамок проекта' },
       { type: 'multiple_choice', question: 'A "deliverable" is:', options: ['A project risk', 'A specific output or result', 'A project timeline', 'A stakeholder meeting'], answer: 'A specific output or result' },
-      { type: 'fill_blank', question: 'We need to ___ this issue to senior management.', answer: 'escalate', hint: 'Вынести на более высокий уровень' },
+      { type: 'fill_blank', question: 'We need to ___ this issue to senior management.', answer: 'escalate', accept: ['raise', 'report', 'bring', 'take'], hint: 'Вынести на более высокий уровень' },
       { type: 'multiple_choice', question: 'A bottleneck is:', options: ['A project milestone', 'A constraint slowing progress', 'A type of contract', 'A KPI'], answer: 'A constraint slowing progress' },
     ],
     quiz: [
@@ -269,7 +268,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-2-10', level: 'C1', module: 'business', block: 2, blockName: 'Деловой язык',
-    order: 10, title: 'Деловая этика', duration: '20 min',
+    order: 10, title: 'Деловая этика', duration: '20 мин',
     theory: {
       explanation: `Деловая этика — важная область для C1-уровня.\n\n• CSR (Corporate Social Responsibility) — корпоративная социальная ответственность\n• Whistleblowing — информирование о нарушениях (разоблачение)\n• Conflict of interest — конфликт интересов\n• Transparency — прозрачность\n• Accountability — ответственность\n• Due diligence — должная осмотрительность\n• Compliance — соблюдение нормативных требований\n• Corporate governance — корпоративное управление\n\nЯзык дискуссии:\n• It can be argued that...\n• One could contend that...\n• There are significant ethical implications...\n• This raises questions about...\n• On balance, it would seem that...`,
       examples: [
@@ -285,7 +284,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: 'CSR stands for:', options: ['Corporate Sales Revenue', 'Corporate Social Responsibility', 'Customer Service Report', 'Credit Scheme Review'], answer: 'Corporate Social Responsibility' },
       { type: 'fill_blank', question: 'The company failed to carry out proper due ___ before the acquisition.', answer: 'diligence', hint: 'Должная осмотрительность' },
       { type: 'multiple_choice', question: '"Whistleblowing" means:', options: ['Ending a contract', 'Reporting internal wrongdoing', 'Advertising compliance', 'Auditing finances'], answer: 'Reporting internal wrongdoing' },
-      { type: 'fill_blank', question: 'It can be ___ that profit and ethics are not mutually exclusive.', answer: 'argued', hint: 'Академическая дискуссионная фраза' },
+      { type: 'fill_blank', question: 'It can be ___ that profit and ethics are not mutually exclusive.', answer: 'argued', accept: ['said', 'claimed', 'shown'], hint: 'Академическая дискуссионная фраза' },
       { type: 'multiple_choice', question: 'Compliance refers to:', options: ['Marketing strategy', 'Following rules and regulations', 'Financial reporting only', 'Employee training'], answer: 'Following rules and regulations' },
     ],
     quiz: [
@@ -298,7 +297,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-3-11', level: 'B2', module: 'business', block: 3, blockName: 'Продвинутый деловой',
-    order: 11, title: 'Отчёты и предложения', duration: '20 min',
+    order: 11, title: 'Отчёты и предложения', duration: '20 мин',
     theory: {
       explanation: `Структура делового отчёта:\n1. Executive Summary — краткое резюме для руководства\n2. Introduction — цель и контекст\n3. Findings — результаты исследования/анализа\n4. Conclusion — выводы\n5. Recommendations — рекомендации\n\nФормальный язык отчётов:\n• The data indicates / suggests / demonstrates that...\n• It is recommended that...\n• This report aims to examine...\n• In light of the findings...\n• Subject to approval...\n• The evidence points to...\n• It would appear that...\n• This report concludes that...`,
       examples: [
@@ -313,9 +312,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     exercises: [
       { type: 'fill_blank', question: 'The ___ summary provides a brief overview for senior management.', answer: 'executive', hint: 'Резюме для руководства' },
       { type: 'multiple_choice', question: '"The data indicates that..." introduces:', options: ['A recommendation', 'A finding from research', 'A section heading', 'A conclusion'], answer: 'A finding from research' },
-      { type: 'fill_blank', question: 'In ___ of the findings, we recommend a policy change.', answer: 'light', hint: 'С учётом результатов' },
+      { type: 'fill_blank', question: 'In ___ of the findings, we recommend a policy change.', answer: 'light', accept: ['view'], hint: 'С учётом результатов' },
       { type: 'multiple_choice', question: '"Subject to approval" means:', options: ['Already approved', 'Needing approval first', 'Without approval', 'After approval is denied'], answer: 'Needing approval first' },
-      { type: 'fill_blank', question: 'It is ___ that all staff complete the training by March.', answer: 'recommended', hint: 'Пассив + рекомендация' },
+      { type: 'fill_blank', question: 'It is ___ that all staff complete the training by March.', answer: 'recommended', accept: ['essential', 'required', 'important', 'vital', 'crucial', 'necessary', 'advised', 'suggested'], hint: 'Пассив + рекомендация' },
     ],
     quiz: [
       { question: 'What comes first in a formal report?', options: ['Recommendations', 'Findings', 'Executive Summary', 'Introduction'], answer: 'Executive Summary' },
@@ -327,7 +326,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-3-12', level: 'B2', module: 'business', block: 3, blockName: 'Продвинутый деловой',
-    order: 12, title: 'Данные и графики', duration: '20 min',
+    order: 12, title: 'Данные и графики', duration: '20 мин',
     theory: {
       explanation: `Описание трендов:\n• Рост: rose sharply / increased steadily / climbed gradually / surged\n• Падение: fell slightly / dropped significantly / declined / plummeted\n• Стабильность: remained stable / levelled off / plateaued\n• Пик: peaked at / reached a high of / hit a record\n• Минимум: hit a low of / bottomed out at\n• Колебания: fluctuated / varied\n\nСравнения: compared to / in contrast to / whereas / while\n\nОписание диаграмм:\n• The bar chart illustrates...\n• As shown in the graph...\n• The pie chart represents the proportion of...\n• The most striking feature is...`,
       examples: [
@@ -341,7 +340,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Peaked at" means:', options: ['Fell to a low', 'Reached the highest point', 'Remained stable', 'Fluctuated'], answer: 'Reached the highest point' },
-      { type: 'fill_blank', question: 'Sales ___ sharply in January, then declined in February.', answer: 'rose', hint: 'Прошедшее время от "rise"' },
+      { type: 'fill_blank', question: 'Sales ___ sharply in January, then declined in February.', answer: 'rose', accept: ['increased', 'grew', 'climbed', 'jumped', 'went up'], hint: 'Прошедшее время от "rise"' },
       { type: 'multiple_choice', question: '"Levelled off" means:', options: ['Increased steadily', 'Fell suddenly', 'Stopped changing', 'Fluctuated'], answer: 'Stopped changing' },
       { type: 'fill_blank', question: '___ to last year, profits have almost doubled.', answer: 'Compared', hint: 'Вводное слово для сравнения' },
       { type: 'multiple_choice', question: 'Which describes a sudden large fall?', options: ['Rose steadily', 'Remained stable', 'Plummeted', 'Peaked'], answer: 'Plummeted' },
@@ -356,7 +355,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-3-13', level: 'B1', module: 'business', block: 3, blockName: 'Продвинутый деловой',
-    order: 13, title: 'Деловые поездки', duration: '15 min',
+    order: 13, title: 'Деловые поездки', duration: '15 мин',
     theory: {
       explanation: `Полезная лексика для деловых путешествий:\n\nОтель:\n• Check in / check out — заселиться / выехать\n• Reservation — бронь\n• Room service — обслуживание в номере\n• Wake-up call — звонок-будильник\n• Conference room / meeting room — конференц-зал\n\nАэропорт:\n• Check in luggage — сдать багаж\n• Boarding pass — посадочный талон\n• Departure gate — выход на посадку\n• Hand luggage — ручная кладь\n• Delayed / cancelled — задержан / отменён\n\nОбщение:\n• I have a reservation under [name].\n• Could I have a receipt?\n• Is the meeting room available at 2 pm?\n• My flight has been delayed.`,
       examples: [
@@ -369,9 +368,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I have a ___ under the name Smith for three nights.', answer: 'reservation', hint: 'Бронирование' },
+      { type: 'fill_blank', question: 'I have a ___ under the name Smith for three nights.', answer: 'reservation', accept: ['booking', 'room'], hint: 'Бронирование' },
       { type: 'multiple_choice', question: 'A "boarding pass" is:', options: ['Your hotel key', 'Your flight ticket/document to board', 'Your luggage tag', 'Your passport'], answer: 'Your flight ticket/document to board' },
-      { type: 'fill_blank', question: 'My flight has been ___. It will now depart at 6 pm.', answer: 'delayed', hint: 'Задержан' },
+      { type: 'fill_blank', question: 'My flight has been ___. It will now depart at 6 pm.', answer: 'delayed', accept: ['postponed', 'rescheduled', 'changed', 'moved'], hint: 'Задержан' },
       { type: 'multiple_choice', question: '"Check out" at a hotel means:', options: ['Arriving and getting your room', 'Leaving and paying your bill', 'Booking a room', 'Getting room service'], answer: 'Leaving and paying your bill' },
       { type: 'fill_blank', question: 'Could I have a wake-up ___ at 7am please?', answer: 'call', hint: 'Звонок-будильник от отеля' },
     ],
@@ -385,7 +384,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-3-14', level: 'C1', module: 'business', block: 3, blockName: 'Продвинутый деловой',
-    order: 14, title: 'Кросс-культурная коммуникация', duration: '25 min',
+    order: 14, title: 'Кросс-культурная коммуникация', duration: '25 мин',
     theory: {
       explanation: `Межкультурная коммуникация — ключевой навык для глобального бизнеса.\n\nВысококонтекстные культуры (Япония, Китай, Ближний Восток): смысл передаётся неявно, важны отношения и иерархия.\nНизкоконтекстные культуры (США, Германия, Нидерланды): прямое общение, факты и логика.\n\nОтношение к иерархии:\n• Высокая дистанция власти (Russia, Brazil, China): уважение к статусу, решения сверху\n• Низкая дистанция власти (Sweden, Denmark): плоская иерархия, прямое обращение к руководству\n\nОтношение к пунктуальности:\n• Монохронные культуры (Germany, UK, USA): время линейно, опоздания неуважительны\n• Полихронные культуры (Italy, Spain, Latin America): гибкое отношение ко времени\n\nФразы для кросс-культурных ситуаций:\n• I want to make sure I understand correctly...\n• In our company culture, we tend to...\n• I appreciate that we may have different approaches to this.`,
       examples: [
@@ -402,7 +401,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       { type: 'fill_blank', question: 'I appreciate that we may have different ___ to this process.', answer: 'approaches', hint: 'Подходы' },
       { type: 'multiple_choice', question: 'Monochronic cultures view time as:', options: ['Flexible', 'Linear and strict', 'Unimportant', 'Relationship-based'], answer: 'Linear and strict' },
       { type: 'multiple_choice', question: 'High power distance means:', options: ['Everyone is treated equally', 'Status and hierarchy are highly respected', 'Decisions are made collectively', 'Communication is very direct'], answer: 'Status and hierarchy are highly respected' },
-      { type: 'fill_blank', question: 'Building ___ before business discussions is key in many cultures.', answer: 'rapport', hint: 'Доверительные отношения' },
+      { type: 'fill_blank', question: 'Building ___ before business discussions is key in many cultures.', answer: 'rapport', accept: ['trust', 'relationships'], hint: 'Доверительные отношения' },
     ],
     quiz: [
       { question: 'Germany is typically described as:', options: ['High-context, polychronic', 'Low-context, monochronic', 'High power distance, polychronic', 'High-context, monochronic'], answer: 'Low-context, monochronic' },
@@ -414,7 +413,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-3-15', level: 'C1', module: 'business', block: 3, blockName: 'Продвинутый деловой',
-    order: 15, title: 'Деловой C1: дискуссии', duration: '25 min',
+    order: 15, title: 'Деловой C1: дискуссии', duration: '25 мин',
     theory: {
       explanation: `Продвинутый язык деловых дискуссий на уровне C1:\n\nХеджирование (смягчение утверждений):\n• It could be argued that...\n• There is a case to be made for...\n• One might contend that...\n• It would appear that...\n\nУступка:\n• While it is true that... / Granted that... / I take your point, however...\n• Admittedly... / I concede that... / That said...\n\nУсиление:\n• What is particularly significant is...\n• Of paramount importance is...\n• It is worth noting that...\n• A key consideration is...\n\nПереформулирование:\n• In other words... / Put differently... / What I mean is...`,
       examples: [
@@ -427,11 +426,11 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'It could be ___ that remote work increases productivity.', answer: 'argued', hint: 'Хеджирование + пассив' },
+      { type: 'fill_blank', question: 'It could be ___ that remote work increases productivity.', answer: 'argued', accept: ['said', 'claimed', 'suggested'], hint: 'Хеджирование + пассив' },
       { type: 'multiple_choice', question: '"I take your point, however..." signals:', options: ['Full agreement', 'Polite disagreement after concession', 'Changing the subject', 'Ending the discussion'], answer: 'Polite disagreement after concession' },
-      { type: 'fill_blank', question: 'Of ___ importance is the client\'s satisfaction.', answer: 'paramount', hint: 'Первостепенного' },
+      { type: 'fill_blank', question: 'Of ___ importance is the client\'s satisfaction.', answer: 'paramount', accept: ['utmost', 'great', 'primary', 'particular'], hint: 'Первостепенного' },
       { type: 'multiple_choice', question: '"Granted that costs are high..." introduces:', options: ['A refusal', 'A concession before a counter-argument', 'A new topic', 'A final conclusion'], answer: 'A concession before a counter-argument' },
-      { type: 'fill_blank', question: 'What is particularly ___ is the lack of data on long-term effects.', answer: 'significant', hint: 'Усиливающее прилагательное' },
+      { type: 'fill_blank', question: 'What is particularly ___ is the lack of data on long-term effects.', answer: 'significant', accept: ['concerning', 'important', 'striking', 'interesting', 'worrying', 'notable'], hint: 'Усиливающее прилагательное' },
     ],
     quiz: [
       { question: 'Hedging language is used to:', options: ['State facts absolutely', 'Soften claims and show caution', 'Disagree strongly', 'Ask questions'], answer: 'Soften claims and show caution' },
@@ -443,7 +442,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-4-16', level: 'B2', module: 'business', block: 4, blockName: 'Карьера и развитие',
-    order: 16, title: 'Нетворкинг', duration: '20 min',
+    order: 16, title: 'Нетворкинг', duration: '20 мин',
     theory: {
       explanation: `Нетворкинг — построение профессиональных связей.\n\nНачало разговора на мероприятии:\n• What brings you to this event? / How do you know the organiser?\n• I don't think we've met — I'm [name] from [company].\n• What do you do? / What sector are you in?\n\nLinkedIn язык:\n• I'd love to connect with you on LinkedIn.\n• It was great meeting you — let's stay in touch.\n• I came across your profile and was impressed by your work in...\n• I'm reaching out because...\n\nSmall talk темы: recent projects, industry trends, the event itself, mutual connections.\n\nПрощание: It was great talking to you. / Let's exchange cards. / I'll send you a connection request.`,
       examples: [
@@ -472,7 +471,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-4-17', level: 'B2', module: 'business', block: 4, blockName: 'Карьера и развитие',
-    order: 17, title: 'Удалённая работа', duration: '20 min',
+    order: 17, title: 'Удалённая работа', duration: '20 мин',
     theory: {
       explanation: `Удалённая и гибридная работа — современная реальность.\n\nСловарь:\n• Remote work / WFH (Work From Home)\n• Hybrid model — гибридная модель\n• Async communication — асинхронное общение\n• Virtual meeting — видеоконференция\n• Collaboration tools — инструменты совместной работы\n• Bandwidth — пропускная способность / возможности\n• Micromanagement — микроуправление\n• Burnout — профессиональное выгорание\n\nЭтикет видеозвонков:\n• Please mute yourself when not speaking.\n• Could you turn on your camera?\n• Sorry, you were breaking up — could you repeat that?\n• I think there may be a connection issue on my end.\n• Shall we use the chat for questions?`,
       examples: [
@@ -501,7 +500,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-4-18', level: 'C1', module: 'business', block: 4, blockName: 'Карьера и развитие',
-    order: 18, title: 'Стартапы и инновации', duration: '25 min',
+    order: 18, title: 'Стартапы и инновации', duration: '25 мин',
     theory: {
       explanation: `Стартап-словарь для уровня C1:\n\n• Pitch deck — презентация для инвесторов\n• MVP (Minimum Viable Product) — минимально жизнеспособный продукт\n• Funding rounds — раунды финансирования (Seed, Series A/B/C)\n• Pivot — смена бизнес-модели\n• Unicorn — компания с оценкой $1 млрд+\n• Traction — рост/динамика (пользователи, выручка)\n• Burn rate — скорость расходования средств\n• Runway — запас времени до исчерпания средств\n• Bootstrapped — компания без внешних инвестиций\n• Disruption — нарушение устоявшихся рынков\n• Scalability — масштабируемость\n• Due diligence — проверка перед инвестицией`,
       examples: [
@@ -530,7 +529,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-4-19', level: 'C1', module: 'business', block: 4, blockName: 'Карьера и развитие',
-    order: 19, title: 'Деловые переговоры: продвинутые', duration: '25 min',
+    order: 19, title: 'Деловые переговоры: продвинутые', duration: '25 мин',
     theory: {
       explanation: `Продвинутые переговорные стратегии:\n\n• BATNA (Best Alternative To a Negotiated Agreement) — ваша лучшая альтернатива, если переговоры провалятся\n• Anchoring — первое предложение задаёт точку отсчёта\n• Win-win negotiation — поиск взаимовыгодного решения\n• Zone of Possible Agreement (ZOPA) — диапазон приемлемых условий для обеих сторон\n• Concession trading — обмен уступками: "If you... we can..."\n• Hard bargaining vs. principled negotiation\n\nПродвинутые фразы:\n• I'd like to table a proposal... (Brit: внести предложение)\n• We're prepared to be flexible on... provided that...\n• Let's explore where our interests align.\n• I think we can find a mutually beneficial solution here.\n• That's a significant movement from our opening position.`,
       examples: [
@@ -544,9 +543,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'BATNA stands for:', options: ['Basic Alternative To Negotiated Agreement', 'Best Alternative To a Negotiated Agreement', 'Better Approach To Negotiation Analysis', 'Business Agreement To Negotiate Again'], answer: 'Best Alternative To a Negotiated Agreement' },
-      { type: 'fill_blank', question: 'We\'re prepared to be flexible ___ that you increase the order quantity.', answer: 'provided', hint: 'Условное: "при условии что"' },
+      { type: 'fill_blank', question: 'We\'re prepared to be flexible ___ that you increase the order quantity.', answer: 'provided', accept: ['providing', 'on condition'], hint: 'Условное: "при условии что"' },
       { type: 'multiple_choice', question: 'Anchoring in negotiation means:', options: ['Refusing to negotiate', 'Setting the first offer to influence subsequent discussion', 'Accepting the first offer', 'Walking away'], answer: 'Setting the first offer to influence subsequent discussion' },
-      { type: 'fill_blank', question: 'Let\'s explore where our ___ align before discussing details.', answer: 'interests', hint: 'Интересы' },
+      { type: 'fill_blank', question: 'Let\'s explore where our ___ align before discussing details.', answer: 'interests', accept: ['goals', 'priorities'], hint: 'Интересы' },
       { type: 'multiple_choice', question: 'ZOPA refers to:', options: ['A negotiation tactic', 'The range where a deal is possible for both parties', 'The final agreement', 'A type of BATNA'], answer: 'The range where a deal is possible for both parties' },
     ],
     quiz: [
@@ -559,7 +558,7 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'be-4-20', level: 'C1', module: 'business', block: 4, blockName: 'Карьера и развитие',
-    order: 20, title: 'Деловой английский: итоговый', duration: '30 min',
+    order: 20, title: 'Деловой английский: итоговый', duration: '30 мин',
     theory: {
       explanation: `Итоговый урок Business English охватывает все ключевые области.\n\nКейс: Вы управляете проектом внедрения нового CRM-решения. Вам нужно:\n1. Написать email директору с обновлением статуса\n2. Провести встречу с командой\n3. Представить данные совету директоров\n4. Договориться с подрядчиком о сроках\n\nВ этом уроке вы применяете:\n• Email структуру и фразы\n• Фразы ведения встреч\n• Язык описания данных и трендов\n• Переговорные стратегии\n• Финансовую лексику\n• Кросс-культурные навыки`,
       examples: [
@@ -573,9 +572,9 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'Professional email update should start with:', options: ['I am writing to provide an update on...', 'Hey, just checking in on...', 'So what\'s happening with...', 'FYI on the project...'], answer: 'I am writing to provide an update on...' },
-      { type: 'fill_blank', question: 'In ___ of the findings, we recommend proceeding to Phase 2.', answer: 'light', hint: 'С учётом' },
+      { type: 'fill_blank', question: 'In ___ of the findings, we recommend proceeding to Phase 2.', answer: 'light', accept: ['view'], hint: 'С учётом' },
       { type: 'multiple_choice', question: 'To report positive progress in a project meeting:', options: ['We\'re behind schedule.', 'We\'re on track.', 'We have a blocker.', 'We need to escalate.'], answer: 'We\'re on track.' },
-      { type: 'fill_blank', question: 'User adoption has ___ sharply over the past month.', answer: 'risen', hint: 'Past participle of rise (для present perfect контекста)' },
+      { type: 'fill_blank', question: 'User adoption has ___ sharply over the past month.', answer: 'risen', accept: ['increased', 'grown', 'climbed'], hint: 'Past participle of rise (для present perfect контекста)' },
       { type: 'multiple_choice', question: 'A formal recommendation in a report uses:', options: ['You should...', 'It is recommended that...', 'We think you need to...', 'Maybe try...'], answer: 'It is recommended that...' },
     ],
     quiz: [
@@ -588,10 +587,10 @@ export const BUSINESS_LESSONS: ModuleLesson[] = [
   },
 ]
 // ── ACADEMIC WRITING ─────────────────────────────────────────────────────────
-export const ACADEMIC_LESSONS: ModuleLesson[] = [
+const ACADEMIC_LESSONS: ModuleLesson[] = [
   {
     id: 'aw-1-1', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
-    order: 1, title: 'Академический стиль', duration: '20 min',
+    order: 1, title: 'Академический стиль', duration: '20 мин',
     theory: {
       explanation: `Академическое письмо отличается от разговорного рядом принципов.\n\nОсновные характеристики:\n• Формальная лексика (avoid contractions: don't→do not)\n• Объективный тон (no "I think"→"It can be argued")\n• Хеджирование (tends to, may, is likely to)\n• Безличный стиль (passive voice, nominalisation)\n• Доказательная база (согласно исследованиям)\n\nЧастые замены:\n• lots of → a significant number of / a considerable amount of\n• big → substantial / considerable / significant\n• show → demonstrate / indicate / suggest\n• think → argue / contend / maintain\n• bad → detrimental / adverse / negative\n• good → beneficial / advantageous / positive`,
       examples: [
@@ -605,9 +604,9 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'Make formal: "I think technology is changing society."', options: ['Technology is like, changing society.', 'It can be argued that technology is transforming society.', 'Technology, I believe, is good for society.', 'Technology\'s changing things a lot.'], answer: 'It can be argued that technology is transforming society.' },
-      { type: 'fill_blank', question: 'Replace "show": Research ___ a link between diet and health.', answer: 'demonstrates', hint: 'Формальный синоним "show"' },
+      { type: 'fill_blank', question: 'Replace "show": Research ___ a link between diet and health.', answer: 'demonstrates', accept: ['indicates', 'reveals', 'establishes', 'illustrates', 'suggests'], hint: 'Формальный синоним "show"' },
       { type: 'multiple_choice', question: 'Which is the most formal?', options: ['lots of problems', 'a considerable number of challenges', 'so many problems', 'loads of issues'], answer: 'a considerable number of challenges' },
-      { type: 'fill_blank', question: 'Avoid contractions: "don\'t" becomes ___.', answer: 'do not', hint: 'Полная форма отрицания' },
+      { type: 'multiple_choice', question: 'Avoid contractions: "don\'t" becomes:', options: ['dont', 'do not', 'does not', 'not do'], answer: 'do not', hint: 'Полная форма отрицания' },
       { type: 'multiple_choice', question: 'Which word is NOT typically used in academic writing?', options: ['demonstrate', 'significant', 'analyse', 'loads'], answer: 'loads' },
     ],
     quiz: [
@@ -620,7 +619,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-1-2', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
-    order: 2, title: 'Структура эссе', duration: '20 min',
+    order: 2, title: 'Структура эссе', duration: '20 мин',
     theory: {
       explanation: `Структура академического эссе:\n\n1. Introduction (введение)\n   • Hook — захватывающее начало\n   • Background — контекст темы\n   • Thesis statement — главный аргумент эссе (конкретный, дискуссионный)\n\n2. Body paragraphs (основные абзацы)\n   • Topic sentence — тема абзаца\n   • Evidence — доказательства (исследования, статистика, примеры)\n   • Analysis — разбор доказательства\n   • Link — связь с тезисом\n\n3. Conclusion (заключение)\n   • Restate thesis (не копировать!)\n   • Summary of main points\n   • Final thought / broader implication\n\nТезис должен быть: конкретным, дискуссионным, отвечать на вопрос.\nПример: "Social media has fundamentally altered political discourse by creating echo chambers and enabling the rapid spread of misinformation."`,
       examples: [
@@ -637,7 +636,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
       { type: 'fill_blank', question: 'Each body paragraph should begin with a ___ sentence.', answer: 'topic', hint: 'Предложение, обозначающее тему абзаца' },
       { type: 'multiple_choice', question: 'The conclusion should:', options: ['Introduce new arguments', 'Copy the thesis word for word', 'Restate thesis differently and summarise', 'Only say "In conclusion"'], answer: 'Restate thesis differently and summarise' },
       { type: 'multiple_choice', question: 'The "hook" is:', options: ['The thesis', 'An opening sentence to engage the reader', 'A topic sentence', 'A conclusion'], answer: 'An opening sentence to engage the reader' },
-      { type: 'fill_blank', question: 'After presenting evidence, you must ___ it — explain why it matters.', answer: 'analyse', hint: 'Разобрать, объяснить значение' },
+      { type: 'fill_blank', question: 'After presenting evidence, you must ___ it — explain why it matters.', answer: 'analyse', accept: ['interpret', 'evaluate', 'discuss'], hint: 'Разобрать, объяснить значение' },
     ],
     quiz: [
       { question: 'The thesis statement appears in:', options: ['The conclusion', 'Each body paragraph', 'The introduction', 'The topic sentence'], answer: 'The introduction' },
@@ -649,7 +648,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-1-3', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
-    order: 3, title: 'Аргументативное эссе', duration: '20 min',
+    order: 3, title: 'Аргументативное эссе', duration: '20 мин',
     theory: {
       explanation: `Аргументативное эссе занимает ОДНУ позицию и защищает её.\n\nСтруктура:\nIntroduction (+ тезис с чёткой позицией)\n→ Point 1 (самый сильный аргумент)\n→ Point 2 (второй аргумент)\n→ Counter-argument + Refutation (контраргумент и его опровержение)\n→ Conclusion\n\nЯзык аргументативного эссе:\n• Утверждение (Claim): It is evident that... / It is clear that...\n• Доказательство (Evidence): According to research by... / Studies indicate that...\n• Анализ (Analysis): This demonstrates / suggests / implies that...\n• Уступка (Concession): Although critics argue... / While it is true that...\n• Опровержение (Refutation): Nevertheless... / However, the evidence suggests... / This argument fails to account for...`,
       examples: [
@@ -663,9 +662,9 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'In an argumentative essay, the writer:', options: ['Presents all views equally', 'Takes and defends one position', 'Only summarises other arguments', 'Asks the reader to decide'], answer: 'Takes and defends one position' },
-      { type: 'fill_blank', question: 'According to ___ by Smith (2021), screen time affects sleep quality.', answer: 'research', hint: 'Введение научных данных' },
+      { type: 'fill_blank', question: 'According to ___ by Smith (2021), screen time affects sleep quality.', answer: 'research', accept: ['a study', 'studies', 'findings'], hint: 'Введение научных данных' },
       { type: 'multiple_choice', question: 'A "refutation" is:', options: ['A counter-argument you agree with', 'A response that weakens the counter-argument', 'A piece of evidence', 'A conclusion'], answer: 'A response that weakens the counter-argument' },
-      { type: 'fill_blank', question: 'This ___ that urban green spaces improve mental wellbeing.', answer: 'demonstrates', hint: 'Формальный глагол для анализа' },
+      { type: 'fill_blank', question: 'This ___ that urban green spaces improve mental wellbeing.', answer: 'demonstrates', accept: ['shows', 'indicates', 'suggests', 'proves', 'confirms', 'implies', 'illustrates', 'reveals'], hint: 'Формальный глагол для анализа' },
       { type: 'multiple_choice', question: 'Where does the counter-argument typically appear?', options: ['In the introduction', 'Before the conclusion', 'In the thesis', 'In every paragraph'], answer: 'Before the conclusion' },
     ],
     quiz: [
@@ -678,7 +677,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-1-4', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
-    order: 4, title: 'Дискуссионное эссе', duration: '20 min',
+    order: 4, title: 'Дискуссионное эссе', duration: '20 мин',
     theory: {
       explanation: `Дискуссионное эссе представляет ОБЕ стороны сбалансированно, затем даёт вывод.\n\nСтруктура:\nIntroduction (контекст + обзор позиций)\n→ Arguments FOR (аргументы за)\n→ Arguments AGAINST (аргументы против)\n→ Conclusion (ваш взвешенный вывод)\n\nОтличие от аргументативного: вы не защищаете одну сторону с самого начала.\n\nЯзык дискуссионного эссе:\n• С одной стороны: On the one hand... / Proponents argue that... / Advocates of X maintain that...\n• С другой стороны: On the other hand... / Critics contend that... / Opponents of X argue that...\n• Взвешенный вывод: On balance... / Taking everything into account... / Overall, it would appear that...`,
       examples: [
@@ -693,7 +692,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'A discursive essay:', options: ['Defends only one side', 'Presents both sides then gives a balanced view', 'Has no conclusion', 'Is the same as a narrative essay'], answer: 'Presents both sides then gives a balanced view' },
       { type: 'fill_blank', question: 'On the ___ hand, critics argue that the costs are too high.', answer: 'other', hint: 'Противоположная сторона' },
-      { type: 'fill_blank', question: '___ of globalisation maintain that it reduces poverty.', answer: 'Advocates', hint: 'Сторонники' },
+      { type: 'fill_blank', question: '___ of globalisation maintain that it reduces poverty.', answer: 'Advocates', accept: ['Supporters', 'Proponents', 'Defenders'], hint: 'Сторонники' },
       { type: 'multiple_choice', question: '"On balance" is used to:', options: ['Introduce evidence', 'State a balanced conclusion', 'Present the first argument', 'Begin the essay'], answer: 'State a balanced conclusion' },
       { type: 'multiple_choice', question: 'Opponents "contend" means they:', options: ['Agree strongly', 'Argue against', 'Are neutral', 'Provide evidence'], answer: 'Argue against' },
     ],
@@ -707,7 +706,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-1-5', level: 'B2', module: 'academic', block: 1, blockName: 'Основы академического письма',
-    order: 5, title: 'Академическая лексика (AWL)', duration: '20 min',
+    order: 5, title: 'Академическая лексика (AWL)', duration: '20 мин',
     theory: {
       explanation: `AWL (Academic Word List) — 570 наиболее частых слов в академических текстах.\n\nКлючевые категории:\n\nКритическое мышление: analyse, assess, evaluate, examine, interpret, justify\n\nДоказательства: indicate, demonstrate, suggest, reveal, confirm, establish\n\nСтепень: significant, considerable, substantial, marginal, negligible, extensive\n\nКонтраст: whereas, although, despite, nevertheless, conversely, notwithstanding\n\nДобавление: furthermore, moreover, in addition, additionally, equally\n\nПричина/следствие: consequently, therefore, thus, as a result, hence\n\nПодведение итога: in conclusion, overall, to summarise, in summary`,
       examples: [
@@ -720,11 +719,11 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'The results ___ a strong link between poverty and poor health outcomes.', answer: 'indicate', hint: 'AWL глагол для доказательств' },
+      { type: 'fill_blank', question: 'The results ___ a strong link between poverty and poor health outcomes.', answer: 'indicate', accept: ['show', 'demonstrate', 'reveal', 'suggest', 'confirm', 'establish'], hint: 'AWL глагол для доказательств' },
       { type: 'multiple_choice', question: '"Substantial" means:', options: ['Very small', 'Large and significant', 'Uncertain', 'Negative'], answer: 'Large and significant' },
-      { type: 'fill_blank', question: '___, the new policy led to a 20% reduction in crime rates.', answer: 'Consequently', hint: 'Выражение следствия' },
+      { type: 'fill_blank', question: '___, the new policy led to a 20% reduction in crime rates.', answer: 'Consequently', accept: ['As a result', 'Therefore', 'Thus', 'Hence'], hint: 'Выражение следствия' },
       { type: 'multiple_choice', question: 'Which AWL word means "to carefully examine"?', options: ['show', 'look', 'analyse', 'check'], answer: 'analyse' },
-      { type: 'fill_blank', question: '___, further research is needed to confirm these findings.', answer: 'Furthermore', hint: 'Выражение добавления' },
+      { type: 'fill_blank', question: '___, further research is needed to confirm these findings.', answer: 'Furthermore', accept: ['Moreover', 'In addition', 'Additionally', 'Besides'], hint: 'Выражение добавления' },
     ],
     quiz: [
       { question: 'AWL stands for:', options: ['Advanced Writing Level', 'Academic Word List', 'Applied Writing Language', 'Academic Writing Law'], answer: 'Academic Word List' },
@@ -736,7 +735,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-2-6', level: 'B2', module: 'academic', block: 2, blockName: 'IELTS Academic Writing',
-    order: 6, title: 'IELTS Task 1: Описание графиков', duration: '25 min',
+    order: 6, title: 'IELTS Task 1: Описание графиков', duration: '25 мин',
     theory: {
       explanation: `IELTS Academic Task 1: описание визуальных данных (150+ слов, 20 минут).\n\nСтруктура ответа:\n1. Introduction — перефразируй задание (не копируй!)\n2. Overview — 2 главные тенденции (без цифр)\n3. Detail paragraph 1 — конкретные данные\n4. Detail paragraph 2 — дополнительные данные\n\nКлючевые фразы:\n• The graph illustrates / The chart shows / The table compares...\n• Overall, it is clear that... / It is notable that...\n• ... stood at / reached / peaked at / fell to...\n• There was a sharp increase / gradual decline in...\n• The most striking feature is...\n• By contrast... / In comparison...\n\nНЕ давай своё мнение в Task 1!`,
       examples: [
@@ -750,7 +749,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'The overview paragraph should:', options: ['Include specific figures', 'Describe 1-2 main trends without figures', 'Copy the question', 'Give your opinion'], answer: 'Describe 1-2 main trends without figures' },
-      { type: 'fill_blank', question: 'The line graph ___ changes in temperature over 50 years.', answer: 'illustrates', hint: 'Глагол для описания диаграммы' },
+      { type: 'fill_blank', question: 'The line graph ___ changes in temperature over 50 years.', answer: 'illustrates', accept: ['shows', 'depicts', 'displays', 'presents', 'represents', 'demonstrates'], hint: 'Глагол для описания диаграммы' },
       { type: 'fill_blank', question: 'Sales peaked ___ €3 million in March before declining.', answer: 'at', hint: 'Peaked at = достиг пика в' },
       { type: 'multiple_choice', question: 'Can you give your opinion in IELTS Task 1 Academic?', options: ['Yes, always', 'No, never', 'Only in the conclusion', 'Only in the overview'], answer: 'No, never' },
       { type: 'fill_blank', question: 'The ___ striking feature is the sharp rise after 2018.', answer: 'most', hint: 'Превосходная степень' },
@@ -765,7 +764,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-2-7', level: 'B2', module: 'academic', block: 2, blockName: 'IELTS Academic Writing',
-    order: 7, title: 'IELTS Task 1: типы заданий', duration: '20 min',
+    order: 7, title: 'IELTS Task 1: типы заданий', duration: '20 мин',
     theory: {
       explanation: `Типы Task 1 требуют разного подхода:\n\n• Line graph — тренды во времени → используй language of change\n• Bar chart — сравнения → используй comparative language\n• Pie chart — доли/проценты → ... accounted for / comprised / represented...\n• Table — числовые данные → сравнивай крайние значения\n• Process diagram — этапы процесса → First, Then, Subsequently, Finally...\n• Map — изменения на карте → was replaced by / has been developed / now stands\n\nДля диаграмм процесса:\n• В начале: First, Initially, At the first stage...\n• Промежуточные: Then, Subsequently, Following this, Next...\n• В конце: Finally, Eventually, At the final stage...\n• НЕ описывай причины или давай мнение!`,
       examples: [
@@ -781,7 +780,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: 'For a process diagram, you should:', options: ['Compare data from different times', 'Describe stages in sequence', 'Give your opinion on the process', 'Only use passive voice'], answer: 'Describe stages in sequence' },
       { type: 'fill_blank', question: 'Transport ___ for 25% of the total expenditure.', answer: 'accounted', hint: 'accounted for = составлял' },
       { type: 'multiple_choice', question: 'For a map showing change over time, useful language includes:', options: ['rose sharply / fell dramatically', 'was replaced by / has been developed', 'accounted for / represented', 'Initially / Subsequently'], answer: 'was replaced by / has been developed' },
-      { type: 'fill_blank', question: '___, the mixture is heated to 300 degrees for two hours.', answer: 'Subsequently', hint: 'Затем (для описания процесса)' },
+      { type: 'fill_blank', question: '___, the mixture is heated to 300 degrees for two hours.', answer: 'Subsequently', accept: ['Then', 'Next', 'After that', 'Afterwards', 'Finally'], hint: 'Затем (для описания процесса)' },
       { type: 'multiple_choice', question: 'A pie chart is best for showing:', options: ['Changes over time', 'Proportions of a whole', 'Step-by-step processes', 'Changes to a location'], answer: 'Proportions of a whole' },
     ],
     quiz: [
@@ -794,7 +793,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-2-8', level: 'B2', module: 'academic', block: 2, blockName: 'IELTS Academic Writing',
-    order: 8, title: 'IELTS Task 2: типы эссе', duration: '20 min',
+    order: 8, title: 'IELTS Task 2: типы эссе', duration: '20 мин',
     theory: {
       explanation: `IELTS Task 2 — 5 основных типов эссе (250+ слов, 40 мин).\n\n1. Opinion (Agree/Disagree)\n   → "Do you agree or disagree with the following statement?"\n   → Структура: Введение (позиция) + 2 параграфа за позицию + вывод\n\n2. Discussion (Both views)\n   → "Discuss both views and give your own opinion."\n   → Структура: Введение + параграф за + параграф против + вывод с позицией\n\n3. Problem-Solution\n   → "What are the causes of X? What can be done to address this?"\n   → Структура: Введение + параграф проблем + параграф решений + вывод\n\n4. Two-part question\n   → "Why is X happening? Is this a positive or negative development?"\n   → Ответь на ОБА вопроса!\n\n5. Advantages/Disadvantages\n   → "Discuss the advantages and disadvantages of X."\n   → Может требовать вашего мнения или нет — читай внимательно!\n\nОценивается по: Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy.`,
       examples: [
@@ -809,7 +808,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"Discuss both views and give your own opinion" is a:', options: ['Problem-solution essay', 'Discussion essay', 'Opinion essay', 'Advantages essay'], answer: 'Discussion essay' },
       { type: 'multiple_choice', question: 'A two-part question requires you to:', options: ['Answer only the second part', 'Ignore your own opinion', 'Answer both questions asked', 'Write only advantages'], answer: 'Answer both questions asked' },
-      { type: 'fill_blank', question: 'One primary ___ of youth unemployment is the skills gap.', answer: 'cause', hint: 'Причина (для problem essay)' },
+      { type: 'fill_blank', question: 'One primary ___ of youth unemployment is the skills gap.', answer: 'cause', accept: ['driver'], hint: 'Причина (для problem essay)' },
       { type: 'multiple_choice', question: 'In an Opinion essay, your thesis should:', options: ['Be neutral', 'Clearly state your position', 'Present both views equally', 'Avoid commitment'], answer: 'Clearly state your position' },
       { type: 'multiple_choice', question: 'Task 2 minimum word count is:', options: ['150 words', '200 words', '250 words', '300 words'], answer: '250 words' },
     ],
@@ -823,7 +822,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-2-9', level: 'C1', module: 'academic', block: 2, blockName: 'IELTS Academic Writing',
-    order: 9, title: 'IELTS Task 2: Band 7+ язык', duration: '25 min',
+    order: 9, title: 'IELTS Task 2: Band 7+ язык', duration: '25 мин',
     theory: {
       explanation: `Для Band 7+ необходимы:\n\n1. Коллокации (устойчивые словосочетания):\n   address an issue, tackle a problem, have a profound impact, reach a consensus, pose a threat, alleviate poverty, foster innovation, exacerbate inequality\n\n2. Точная лексика вместо общих слов:\n   • "helps" → fosters, facilitates, promotes, encourages\n   • "causes problems" → exacerbates, compounds, contributes to\n   • "important" → crucial, pivotal, paramount, indispensable\n   • "increase" → surge, escalate, proliferate\n\n3. Хеджирование:\n   tends to, is likely to, may well, would appear to, there is a risk that\n\n4. Грамматическое разнообразие (всё в одном эссе):\n   • Инверсия: Not only does X... but it also...\n   • Пассив: It has been argued that...\n   • Conditions: Were this policy to be adopted...\n   • Relative clauses: The policy, which has been widely criticised, fails to...`,
       examples: [
@@ -839,7 +838,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: 'Replace "cause more problems": the policy would ___ existing inequalities.', options: ['make', 'create', 'exacerbate', 'show'], answer: 'exacerbate' },
       { type: 'fill_blank', question: 'Not only ___ deforestation destroy habitats, but it also contributes to climate change.', answer: 'does', hint: 'Инверсия: Not only + does' },
       { type: 'multiple_choice', question: '"Alleviate poverty" means:', options: ['Increase poverty', 'Measure poverty', 'Reduce poverty', 'Study poverty'], answer: 'Reduce poverty' },
-      { type: 'fill_blank', question: 'The new law ___ to foster innovation in the green energy sector.', answer: 'aims', hint: 'Цель закона' },
+      { type: 'fill_blank', question: 'The new law ___ to foster innovation in the green energy sector.', answer: 'aims', accept: ['seeks', 'intends'], hint: 'Цель закона' },
       { type: 'multiple_choice', question: '"Were this to be implemented" is an example of:', options: ['Past simple', 'Conditional inversion (formal)', 'Present perfect', 'Passive voice'], answer: 'Conditional inversion (formal)' },
     ],
     quiz: [
@@ -852,7 +851,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'aw-2-10', level: 'C1', module: 'academic', block: 2, blockName: 'IELTS Academic Writing',
-    order: 10, title: 'IELTS Writing: полный тест', duration: '60 min',
+    order: 10, title: 'IELTS Writing: полный тест', duration: '60 мин',
     theory: {
       explanation: `Стратегия полного теста IELTS Writing:\n\nОбщая стратегия:\n• Начни с Task 2 — оно стоит больше баллов\n• Task 2: 40 мин → Task 1: 20 мин\n• Оставь 2–3 минуты на проверку каждого задания\n\nTask 2 чеклист:\n— Ответил ли я на ВСЕ части вопроса?\n— Есть ли чёткий тезис?\n— Подкреплён ли каждый аргумент примером?\n— Используется ли разнообразная лексика?\n— Разнообразны ли структуры предложений?\n— Нет ли грамматических ошибок?\n\nЧастые ошибки:\n• Копировать слова из вопроса (нужно перефразировать)\n• Писать общо без конкретных примеров\n• Отклоняться от темы\n• Слишком неформальный язык\n• Не достичь нужного объёма слов`,
       examples: [
@@ -866,7 +865,7 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'Which task should you do FIRST in IELTS Writing?', options: ['Task 1', 'Task 2', 'Either — it doesn\'t matter', 'The one you find easier'], answer: 'Task 2' },
-      { type: 'fill_blank', question: 'You should ___ the question prompt — never copy it word for word.', answer: 'paraphrase', hint: 'Перефразировать' },
+      { type: 'fill_blank', question: 'You should ___ the question prompt — never copy it word for word.', answer: 'paraphrase', accept: ['rephrase', 'reword'], hint: 'Перефразировать' },
       { type: 'multiple_choice', question: 'A common IELTS mistake is:', options: ['Writing too many words', 'Copying words from the question', 'Using formal vocabulary', 'Writing a clear thesis'], answer: 'Copying words from the question' },
       { type: 'fill_blank', question: 'Each body paragraph should have a ___ sentence at the beginning.', answer: 'topic', hint: 'Тема абзаца' },
       { type: 'multiple_choice', question: 'Task 1 overview paragraph should NOT include:', options: ['Main trends', 'Most important comparisons', 'Specific figures and numbers', 'The most significant pattern'], answer: 'Specific figures and numbers' },
@@ -880,156 +879,156 @@ export const ACADEMIC_LESSONS: ModuleLesson[] = [
     ],
   },
   {
-    id: 'aw-3-11', level: 'B2', module: 'academic', block: 3, blockName: 'TOEFL Writing',
-    order: 11, title: 'TOEFL: структура теста', duration: '20 min',
+    id: 'aw-3-11', level: 'B2', module: 'academic', block: 3, blockName: 'TOEFL iBT',
+    order: 11, title: 'Обзор TOEFL iBT', duration: '20 мин',
     theory: {
-      explanation: `TOEFL iBT (Internet-Based Test) — американский стандарт.\n\nЧасти теста:\n1. Reading — 54–72 мин, академические тексты\n2. Listening — 41–57 мин, лекции + диалоги\n3. Speaking — 17 мин, 4 задания\n4. Writing — 50 мин, 2 задания\n\nWriting Task 1 (Integrated, 20 мин):\n• Читаешь отрывок 3 мин (250–300 слов)\n• Слушаешь лекцию (2 мин)\n• Пишешь 150–225 слов: КАК лекция соотносится с текстом\n• Обычно лекция ОСПАРИВАЕТ текст\n\nWriting Task 2 (Independent, 30 мин):\n• Эссе мнения: 300+ слов\n• Вопрос типа: "Do you agree/disagree?" или "Which do you prefer?"\n• 5-абзацная структура\n• Оценка: 0–5 баллов за каждое задание → 0–30 итого\n\nОтличие от IELTS: американский английский, компьютерный, нет General Training.`,
+      explanation: `TOEFL iBT проверяет английский для учёбы в университете. С 21 января 2026 года у теста новый формат: он короче, а задания ближе к реальной жизни.\n\nЧасти теста:\n1. Reading: восстановить слова в тексте, прочитать бытовой и академический тексты\n2. Listening: выбрать ответ на реплику, понять диалог, объявление и короткую лекцию\n3. Writing, около 23 минут: собрать предложения, написать письмо, ответить в академическом обсуждении\n4. Speaking, около 8 минут: повторить фразы и дать интервью\n\nReading и Listening подстраиваются под тебя: вторая часть заданий легче или сложнее в зависимости от ответов в первой.\n\nБаллы: каждая часть и общий результат оцениваются по шкале от 1 до 6 с шагом 0,5. Общий балл равен среднему по четырём частям. В первые два года в отчёте указывают и сопоставимый балл по старой шкале 0–120.\n\nСтарые задания Integrated Writing и эссе на 300 слов из теста убраны. Перед записью проверь формат на сайте ets.org.`,
       examples: [
-        { english: 'TOEFL Writing Task 1 requires you to summarise how the lecture relates to the reading passage.', russian: 'Writing Task 1 TOEFL требует кратко изложить, как лекция соотносится с текстом.' },
-        { english: 'The lecture typically challenges or casts doubt on the points made in the reading.', russian: 'Лекция, как правило, оспаривает или ставит под сомнение точки зрения, высказанные в тексте.' },
-        { english: 'In Task 2, you must express and support a clear opinion in 300+ words.', russian: 'В Task 2 необходимо выразить и обосновать чёткое мнение в 300+ словах.' },
-        { english: 'TOEFL is preferred by universities in the USA, Canada, and some European institutions.', russian: 'TOEFL предпочитают университеты США, Канады и некоторых европейских стран.' },
-        { english: 'The total TOEFL iBT score ranges from 0 to 120, with 30 points per section.', russian: 'Общий балл TOEFL iBT варьируется от 0 до 120, по 30 баллов за каждый раздел.' },
-        { english: 'Unlike IELTS, TOEFL does not offer a General Training version — it is only Academic.', russian: 'В отличие от IELTS, TOEFL не предлагает версию General Training — только Academic.' },
+        { english: 'The TOEFL iBT measures academic English skills.', russian: 'TOEFL iBT проверяет владение академическим английским.' },
+        { english: 'The test has four sections: Reading, Listening, Writing and Speaking.', russian: 'В тесте четыре части: чтение, аудирование, письмо и говорение.' },
+        { english: 'Each section is scored on a scale from 1 to 6.', russian: 'Каждая часть оценивается по шкале от 1 до 6.' },
+        { english: 'The overall score is the average of the four section scores.', russian: 'Общий балл равен среднему по четырём частям.' },
+        { english: 'The Reading and Listening sections adapt to your answers.', russian: 'Чтение и аудирование подстраиваются под твои ответы.' },
+        { english: 'Always check the current format before you register.', russian: 'Всегда проверяй актуальный формат перед регистрацией.' },
       ],
     },
     exercises: [
-      { type: 'multiple_choice', question: 'TOEFL Writing Task 1 is called "Integrated" because:', options: ['It integrates grammar and vocabulary', 'It combines reading, listening, and writing', 'It integrates two writing tasks', 'It integrates speaking and writing'], answer: 'It combines reading, listening, and writing' },
-      { type: 'fill_blank', question: 'In Task 1, the lecture usually ___ the points in the reading.', answer: 'challenges', hint: 'Оспаривает, ставит под сомнение' },
-      { type: 'multiple_choice', question: 'TOEFL Writing Task 2 requires at least:', options: ['150 words', '200 words', '250 words', '300 words'], answer: '300 words' },
-      { type: 'fill_blank', question: 'The maximum total TOEFL score is ___.', answer: '120', hint: '30 за каждый из 4 разделов' },
-      { type: 'multiple_choice', question: 'TOEFL is most commonly required for:', options: ['UK immigration', 'EU travel', 'US and Canadian university admissions', 'Australian work visas'], answer: 'US and Canadian university admissions' },
+      { type: 'multiple_choice', question: 'What does the TOEFL iBT mainly measure?', options: ['Business English', 'Academic English', 'English literature', 'Translation skills'], answer: 'Academic English' },
+      { type: 'fill_blank', question: 'The overall score is the ___ of the four section scores.', answer: 'average', accept: ['mean'], hint: 'среднее' },
+      { type: 'multiple_choice', question: 'Which two sections adapt to your answers?', options: ['Writing and Speaking', 'Reading and Listening', 'Reading and Writing', 'Listening and Speaking'], answer: 'Reading and Listening' },
+      { type: 'fill_blank', question: 'Since January 2026, TOEFL sections are scored from 1 to ___.', answer: '6', accept: ['six'], hint: 'верхняя граница новой шкалы' },
+      { type: 'multiple_choice', question: 'Which task is NOT in the new TOEFL Writing section?', options: ['Build a Sentence', 'Write an Email', 'A 300-word essay', 'Write for an Academic Discussion'], answer: 'A 300-word essay' },
     ],
     quiz: [
-      { question: 'How long do you have to read the passage in Task 1?', options: ['1 minute', '2 minutes', '3 minutes', '5 minutes'], answer: '3 minutes' },
-      { question: 'TOEFL Task 1 response should be:', options: ['150–225 words', '250–300 words', '300+ words', '100–150 words'], answer: '150–225 words' },
-      { question: 'TOEFL uses which variety of English?', options: ['British English', 'Australian English', 'American English', 'International English'], answer: 'American English' },
-      { question: 'How many writing tasks does TOEFL have?', options: ['1', '2', '3', '4'], answer: '2' },
-      { question: 'In Task 1, you should NOT include:', options: ['A summary of the reading', 'How the lecture challenges the reading', 'Your personal opinion on the topic', 'Specific points from the lecture'], answer: 'Your personal opinion on the topic' },
+      { question: 'How many sections does the TOEFL iBT have?', options: ['2', '3', '4', '5'], answer: '4' },
+      { question: 'Which section is the shortest?', options: ['Reading', 'Listening', 'Writing', 'Speaking'], answer: 'Speaking' },
+      { question: 'The new score scale moves in steps of:', options: ['0.25', '0.5', '1', '5'], answer: '0.5' },
+      { question: '"Adaptive" means that:', options: ['the test is shorter for everyone', 'the difficulty depends on your answers', 'you choose the topics', 'the test is on paper'], answer: 'the difficulty depends on your answers' },
+      { question: 'Where should you check the current test format?', options: ['In an old textbook', 'On the ETS website', 'In a forum post', 'You do not need to check'], answer: 'On the ETS website' },
     ],
   },
   {
-    id: 'aw-3-12', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL Writing',
-    order: 12, title: 'TOEFL Integrated Writing', duration: '25 min',
+    id: 'aw-3-12', level: 'B2', module: 'academic', block: 3, blockName: 'TOEFL iBT',
+    order: 12, title: 'TOEFL: Write an Email', duration: '25 мин',
     theory: {
-      explanation: `TOEFL Integrated Task: структура ответа.\n\nВведение:\n"The reading passage argues [X]. However, the lecture challenges this by presenting evidence that [Y]."\n\nОсновные параграфы (3 штуки — по одному пункту лекции vs. текста):\n"The reading claims that [point 1]. However, the professor argues that [counter-point]. This undermines the reading\'s position by..."\n\nЯзык "cast doubt" (опровержение):\n• The professor challenges the claim that...\n• This undermines / contradicts / refutes the reading\'s position\n• The lecture casts doubt on the idea that...\n• The professor points out that the reading overlooks...\n• The evidence presented in the lecture suggests that...\n\nНЕ включай: своё мнение, информацию вне текста/лекции, прямые цитаты текста.`,
+      explanation: `В этом задании тебе описывают ситуацию и дают список того, что нужно сделать в письме. Обычно это три пункта, например: объяснить проблему, попросить о помощи, предложить решение.\n\nСтруктура письма:\n1. Приветствие: Dear Professor Lee, / Hi Anna,\n2. Зачем ты пишешь: I am writing to... / I'm writing about...\n3. По одному или два предложения на каждый пункт задания\n4. Что будет дальше: I look forward to your reply. / Let me know what you think.\n5. Прощание: Best regards, / Thanks,\n\nТон зависит от адресата. Профессору: Could you please...? I would appreciate it if... Другу: Can you...? It would be great if...\n\nНа что смотрят проверяющие: выполнены ли все пункты, вежливо ли письмо, понятно ли оно, разнообразны ли грамматика и слова.\n\nЧастая ошибка: ответить только на два пункта из трёх. Перед отправкой сверься со списком.`,
       examples: [
-        { english: 'The reading passage argues that ancient humans were primarily hunter-gatherers.', russian: 'Текст утверждает, что древние люди в основном были охотниками-собирателями.' },
-        { english: 'However, the lecture challenges this by presenting archaeological evidence of early agriculture.', russian: 'Однако лекция оспаривает это, представляя археологические свидетельства раннего земледелия.' },
-        { english: 'The professor casts doubt on the reading\'s claim that the phenomenon is rare.', russian: 'Профессор ставит под сомнение утверждение текста о редкости этого явления.' },
-        { english: 'This undermines the reading\'s position by demonstrating that the evidence is inconclusive.', russian: 'Это подрывает позицию текста, показывая, что доказательства неубедительны.' },
-        { english: 'The lecture contradicts the reading by arguing that costs far outweigh the benefits.', russian: 'Лекция противоречит тексту, утверждая, что затраты значительно превышают выгоды.' },
-        { english: 'The professor points out that the reading overlooks several critical factors.', russian: 'Профессор указывает, что текст упускает несколько важных факторов.' },
+        { english: 'I am writing to ask about the deadline for the history essay.', russian: 'Я пишу, чтобы уточнить срок сдачи эссе по истории.' },
+        { english: 'Unfortunately, I will not be able to attend the seminar on Friday.', russian: 'К сожалению, я не смогу прийти на семинар в пятницу.' },
+        { english: 'Could you please let me know what I should read before the next class?', russian: 'Подскажите, пожалуйста, что мне прочитать к следующему занятию?' },
+        { english: 'I would appreciate it if you could give me two more days.', russian: 'Я был бы благодарен, если бы вы дали мне ещё два дня.' },
+        { english: 'One possible solution would be to meet online instead.', russian: 'Одно из решений: встретиться онлайн.' },
+        { english: 'I look forward to hearing from you.', russian: 'Жду вашего ответа.' },
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'The reading passage argues X. However, the lecture ___ this claim.', answer: 'challenges', hint: 'Оспаривает' },
-      { type: 'multiple_choice', question: 'In Integrated Task, each body paragraph should connect:', options: ['Two reading points', 'A reading point to its lecture counter-point', 'Two lecture points', 'Your opinion to the reading'], answer: 'A reading point to its lecture counter-point' },
-      { type: 'fill_blank', question: 'The professor\'s evidence ___ the reading\'s position on climate change.', answer: 'undermines', hint: 'Подрывает, ослабляет' },
-      { type: 'multiple_choice', question: 'Should you include your own opinion in Task 1?', options: ['Yes, in the conclusion', 'Yes, throughout', 'No, never', 'Only if the lecture agrees with the reading'], answer: 'No, never' },
-      { type: 'fill_blank', question: 'The lecture ___ doubt on the reading\'s claim that automation creates unemployment.', answer: 'casts', hint: 'Выражение "cast doubt on"' },
+      { type: 'fill_blank', question: 'I am ___ to ask about the exam date.', answer: 'writing', accept: ['emailing'], hint: 'стандартное начало письма' },
+      { type: 'multiple_choice', question: 'Which request is best for a professor?', options: ['Give me more time.', 'I need more time, OK?', 'Could you please give me more time?', 'You have to give me more time.'], answer: 'Could you please give me more time?' },
+      { type: 'fill_blank', question: 'I would ___ it if you could reply by Monday.', answer: 'appreciate', hint: 'ценить, быть благодарным' },
+      { type: 'multiple_choice', question: 'The task lists three things to do. How many should you cover?', options: ['The easiest one', 'Any two', 'All three', 'It does not matter'], answer: 'All three' },
+      { type: 'build_sentence', question: 'Составь: from / forward / I / you / to / look / hearing', words: ['I', 'look', 'forward', 'to', 'hearing', 'from', 'you'], answer: 'I look forward to hearing from you' },
     ],
     quiz: [
-      { question: 'The lecture in TOEFL Task 1 usually:', options: ['Supports the reading', 'Challenges the reading', 'Repeats the reading', 'Ignores the reading'], answer: 'Challenges the reading' },
-      { question: '"This undermines the reading\'s position" means:', options: ['This supports the reading', 'This weakens the reading\'s argument', 'This explains the reading', 'This contradicts the lecture'], answer: 'This weakens the reading\'s argument' },
-      { question: 'How many main points should you address?', options: ['1–2', '2–3', '4–5', 'All of them'], answer: '2–3' },
-      { question: 'The introduction to Task 1 should include:', options: ['Your opinion', 'A summary of the reading and how the lecture relates', 'Only the lecture summary', 'Statistics'], answer: 'A summary of the reading and how the lecture relates' },
-      { question: '"Cast doubt on" means:', options: ['Confirm', 'Question the validity of', 'Explain', 'Support'], answer: 'Question the validity of' },
+      { question: 'Which opening fits an email to a professor?', options: ['Hey!', 'Dear Professor Lee,', 'What\'s up,', 'To the teacher,'], answer: 'Dear Professor Lee,' },
+      { question: 'What should the first sentence do?', options: ['Tell a joke', 'Explain why you are writing', 'Say goodbye', 'Describe your family'], answer: 'Explain why you are writing' },
+      { question: 'After "I look forward to", use:', options: ['hear', 'hearing', 'to hear', 'heard'], answer: 'hearing' },
+      { question: 'Which closing is suitable for a formal email?', options: ['Best regards,', 'See ya,', 'Bye-bye,', 'Kisses,'], answer: 'Best regards,' },
+      { question: 'What is a common mistake in this task?', options: ['Writing politely', 'Missing one of the points', 'Using a greeting', 'Checking the spelling'], answer: 'Missing one of the points' },
     ],
   },
   {
-    id: 'aw-3-13', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL Writing',
-    order: 13, title: 'TOEFL Independent Writing', duration: '30 min',
+    id: 'aw-3-13', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL iBT',
+    order: 13, title: 'TOEFL: Academic Discussion', duration: '25 мин',
     theory: {
-      explanation: `TOEFL Independent Task 2: эссе мнения (300+ слов, 30 мин).\n\nТипы вопросов: Do you agree/disagree? / Which do you prefer? / Describe/explain.\n\nСтруктура 5 абзацев:\n1. Introduction — hook + чёткий тезис с позицией\n2. Body 1 — самый сильный аргумент + конкретный пример\n3. Body 2 — второй аргумент + пример\n4. Body 3 (опционально) — третий аргумент ИЛИ контраргумент + опровержение\n5. Conclusion — перефразированный тезис + итог\n\nДля высокого балла (29–30): 400–500 слов, конкретные примеры, разнообразные структуры.\n\nЧёткая позиция с самого начала:\n"I strongly believe that..." / "In my view, ..." / "It is my firm contention that..."\n\nНЕ: "There are many aspects to consider..." (слишком расплывчато).`,
+      explanation: `Задание похоже на учебный форум: профессор задаёт вопрос, два студента уже ответили. Тебе нужно высказать своё мнение и добавить что-то новое.\n\nСтруктура ответа:\n1. Чёткая позиция: In my view, ... / I am convinced that...\n2. Связь с обсуждением: While I agree with Anna that..., I think... / Mark makes a good point, but...\n3. Причина и конкретный пример: For instance, ... / This is because...\n4. Короткий вывод: For this reason, ...\n\nПиши примерно 100 слов или немного больше. Времени мало, поэтому одна хорошо раскрытая мысль лучше трёх поверхностных.\n\nНе пересказывай чужие ответы. Можно согласиться, но обязательно добавь свою причину или пример.\n\nПолезные слова: moreover, however, as a result, whereas, in the long run.`,
       examples: [
-        { english: 'Introduction: The question of whether universities should be free is one that has generated considerable debate. I firmly believe that free higher education would benefit society as a whole.', russian: 'Введение: Вопрос о том, должны ли университеты быть бесплатными, вызвал значительные дискуссии. Я твёрдо убеждён, что бесплатное высшее образование принесёт пользу обществу в целом.' },
-        { english: 'Body 1 topic sentence: The most compelling argument in favour of free tuition is the reduction of socioeconomic inequality.', russian: 'Тема 1-го абзаца: Наиболее убедительный аргумент в пользу бесплатного обучения — сокращение социально-экономического неравенства.' },
-        { english: 'Example: For instance, in Germany, where tuition is free, university participation rates have increased by 20% among lower-income groups since 2014.', russian: 'Пример: Например, в Германии, где обучение бесплатное, участие в университетском образовании выросло на 20% среди малообеспеченных слоёв с 2014 года.' },
-        { english: 'Counter-argument + refutation: While critics argue that free universities would strain government budgets, the long-term economic return from a more educated workforce far outweighs initial costs.', russian: 'Контраргумент + опровержение: Хотя критики утверждают, что бесплатные университеты нагрузят государственный бюджет, долгосрочная экономическая отдача от более образованной рабочей силы значительно превысит первоначальные затраты.' },
-        { english: 'Conclusion: In conclusion, I maintain that free university education represents a sound investment that would promote both individual opportunity and national economic growth.', russian: 'Заключение: В заключение, я считаю, что бесплатное университетское образование — это обоснованная инвестиция, которая будет способствовать как индивидуальным возможностям, так и национальному экономическому росту.' },
-        { english: 'Target: Aim for 400–500 words with specific examples, varied sentence structures, and precise vocabulary.', russian: 'Цель: стремитесь к 400–500 словам с конкретными примерами, разнообразными структурами предложений и точной лексикой.' },
+        { english: 'In my view, universities should offer more online courses.', russian: 'На мой взгляд, университетам стоит предлагать больше онлайн-курсов.' },
+        { english: 'While I agree with Anna that online courses save money, I think flexibility matters more.', russian: 'Я согласен с Анной, что онлайн-курсы экономят деньги, но считаю, что гибкость важнее.' },
+        { english: 'Mark makes a good point, but he overlooks students who work.', russian: 'Марк прав, но он забывает о студентах, которые работают.' },
+        { english: 'For instance, my sister works full time and studies in the evening.', russian: 'Например, моя сестра работает полный день, а учится вечером.' },
+        { english: 'As a result, she can finish her degree without leaving her job.', russian: 'В результате она может получить диплом, не бросая работу.' },
+        { english: 'For this reason, I believe online courses are worth the investment.', russian: 'Поэтому я считаю, что онлайн-курсы стоят вложений.' },
       ],
     },
     exercises: [
-      { type: 'multiple_choice', question: 'Strong TOEFL Task 2 thesis: which is best?', options: ['"There are many views on technology."', '"Technology has both pros and cons."', '"I firmly believe that technology has fundamentally improved education."', '"In this essay I will discuss technology."'], answer: '"I firmly believe that technology has fundamentally improved education."' },
-      { type: 'fill_blank', question: 'For the highest TOEFL score, aim for ___ to 500 words.', answer: '400', hint: 'Минимальный рекомендованный объём для максимального балла' },
-      { type: 'multiple_choice', question: 'Each body paragraph MUST include:', options: ['Only your opinion', 'A topic sentence and a specific example', 'A quote from a famous person', 'A counter-argument'], answer: 'A topic sentence and a specific example' },
-      { type: 'fill_blank', question: 'It is my firm ___ that remote work increases productivity.', answer: 'contention', hint: 'Формальный синоним "I believe"' },
-      { type: 'multiple_choice', question: 'In the TOEFL conclusion, you should:', options: ['Introduce a new argument', 'Restate your thesis in different words', 'Copy your introduction', 'Ask a question'], answer: 'Restate your thesis in different words' },
+      { type: 'fill_blank', question: 'In my ___, public transport should be free.', answer: 'view', accept: ['opinion'], hint: 'на мой взгляд' },
+      { type: 'multiple_choice', question: 'What must your answer add to the discussion?', options: ['A summary of both students', 'A new reason or example', 'A joke', 'A list of questions'], answer: 'A new reason or example' },
+      { type: 'fill_blank', question: 'Mark makes a good ___, but he overlooks the cost.', answer: 'point', accept: ['argument'], hint: 'довод' },
+      { type: 'multiple_choice', question: 'Which sentence gives a specific example?', options: ['Many people think so.', 'It is good in general.', 'For instance, my town made buses free in 2022.', 'There are different opinions.'], answer: 'For instance, my town made buses free in 2022.' },
+      { type: 'fill_blank', question: 'While I ___ with Anna, I would like to add one more reason.', answer: 'agree', hint: 'соглашаться' },
     ],
     quiz: [
-      { question: 'The ideal length for TOEFL Task 2 is:', options: ['150–200 words', '250–300 words', '400–500 words', '600+ words'], answer: '400–500 words' },
-      { question: 'You should state your position:', options: ['Only in the conclusion', 'In the introduction and throughout', 'Only in the body', 'It is optional'], answer: 'In the introduction and throughout' },
-      { question: 'A specific example in TOEFL should be:', options: ['Vague and general', 'From a personal or real-world context', 'From the reading passage', 'Hypothetical only'], answer: 'From a personal or real-world context' },
-      { question: '"I firmly believe" signals:', options: ['Uncertainty', 'A clear, confident position', 'Hedging', 'A question'], answer: 'A clear, confident position' },
-      { question: 'Compared to IELTS Task 2, TOEFL Task 2:', options: ['Is shorter', 'Requires more words for a top score', 'Has no word requirement', 'Only requires agree/disagree answers'], answer: 'Requires more words for a top score' },
+      { question: 'Who asks the question in this task?', options: ['A student', 'A professor', 'An employer', 'A journalist'], answer: 'A professor' },
+      { question: 'Which is the clearest position?', options: ['There are many views.', 'It depends on many things.', 'I am convinced that homework is useful.', 'This is an interesting topic.'], answer: 'I am convinced that homework is useful.' },
+      { question: 'What is better when you have little time?', options: ['Three ideas without examples', 'One well-developed idea', 'Copying another answer', 'Writing only the introduction'], answer: 'One well-developed idea' },
+      { question: '"Overlook" means:', options: ['заметить', 'упустить из виду', 'пересмотреть', 'посмотреть вниз'], answer: 'упустить из виду' },
+      { question: 'Which phrase introduces a result?', options: ['For instance', 'As a result', 'Whereas', 'In my view'], answer: 'As a result' },
     ],
   },
   {
-    id: 'aw-3-14', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL Writing',
-    order: 14, title: 'TOEFL Speaking', duration: '25 min',
+    id: 'aw-3-14', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL iBT',
+    order: 14, title: 'TOEFL Speaking', duration: '25 мин',
     theory: {
-      explanation: `TOEFL Speaking: 4 задания, 17 минут.\n\nTask 1 (Independent): выражение предпочтения\n• 15 сек подготовка, 45 сек ответ\n• Шаблон: "I prefer X because of two reasons. First, [reason + example]. Second, [reason + example]. For these reasons, X is my clear preference."\n\nTasks 2–4 (Integrated): читай + слушай + говори\n• Task 2: кампусная ситуация (45+60 сек)\n• Tasks 3–4: академическая лекция\n\nСоветы по произношению:\n• Linking words: "I think_that", "sort_of", "going_to"(gonna — не в экзамене!)\n• Ударение на ключевых словах: "The MOST important reason is..."\n• Избегай "um/uh" — замени на "well, let me think..." или "that\'s a good point..."\n• Говори в умеренном темпе — ясность важнее скорости\n\nTemplate Task 1:\n"The speaker prefers X. He/She gives two reasons. First, ... Second, ... As a result, he/she concludes that..."`,
+      explanation: `В Speaking 11 коротких заданий двух типов, вся часть занимает около 8 минут. Ты говоришь в микрофон, времени на подготовку почти нет.\n\n1. Listen and Repeat: слушаешь фразу и повторяешь её дословно. Фразы постепенно становятся длиннее. Запоминай смысловые куски, а не отдельные слова: Please leave your bags / at the front desk.\n\n2. Take an Interview: отвечаешь на вопросы собеседника на одну тему. Первые вопросы о твоём опыте, последние о мнении.\n\nСхема ответа в интервью:\n• прямой ответ: Yes, I usually study in the library.\n• причина: The main reason is that it's quiet.\n• пример: For example, last week I...\n\nСоветы:\n• начинай сразу, а паузу заполняй фразой Let me think или Well, to be honest\n• говори в обычном темпе: ясность важнее скорости\n• если ошибся, спокойно исправься и продолжай`,
       examples: [
-        { english: 'Task 1 template: "I prefer studying alone because of two main reasons. First, I can focus better without distractions."', russian: 'Шаблон Task 1: "Я предпочитаю учиться в одиночку по двум основным причинам. Во-первых, я лучше концентрируюсь без отвлечений."' },
-        { english: '"Second, I can set my own pace — for example, I spend more time on difficult concepts."', russian: '"Во-вторых, я могу устанавливать собственный темп — например, трачу больше времени на сложные концепции."' },
-        { english: '"For these reasons, studying alone is clearly more effective for me."', russian: '"По этим причинам самостоятельная учёба явно эффективнее для меня."' },
-        { english: 'Avoid filler words: instead of "um", pause briefly or say "Let me think about that for a moment."', russian: 'Избегай слов-паразитов: вместо "um" сделай паузу или скажи "Позвольте мне подумать об этом."' },
-        { english: 'Task 3 template: "The reading introduces the concept of X. The professor elaborates on this by providing the example of Y."', russian: 'Шаблон Task 3: "В тексте вводится понятие X. Профессор развивает его, приводя пример Y."' },
-        { english: 'Task 2 template: "The university has announced X. The student in the conversation [agrees/disagrees] for two reasons..."', russian: 'Шаблон Task 2: "Университет объявил X. Студент в диалоге [соглашается/не соглашается] по двум причинам..."' },
+        { english: 'Please leave your bags at the front desk.', russian: 'Пожалуйста, оставьте сумки на стойке регистрации.' },
+        { english: 'I usually study in the library because it is quiet there.', russian: 'Обычно я занимаюсь в библиотеке, потому что там тихо.' },
+        { english: 'The main reason is that I can concentrate better.', russian: 'Главная причина в том, что я лучше сосредотачиваюсь.' },
+        { english: 'For example, last week I finished two essays there.', russian: 'Например, на прошлой неделе я закончил там два эссе.' },
+        { english: 'Well, to be honest, I have never thought about it.', russian: 'Ну, если честно, я никогда об этом не думал.' },
+        { english: 'Personally, I believe that cities should have more parks.', russian: 'Лично я считаю, что в городах должно быть больше парков.' },
       ],
     },
     exercises: [
-      { type: 'multiple_choice', question: 'TOEFL Task 1 Speaking gives you how long to prepare?', options: ['5 seconds', '15 seconds', '30 seconds', '1 minute'], answer: '15 seconds' },
-      { type: 'fill_blank', question: 'I prefer X ___ of two reasons. First...', answer: 'because', hint: 'Введение причин' },
-      { type: 'multiple_choice', question: 'Instead of saying "um", you should:', options: ['Stay silent for 5 seconds', 'Say "Let me think about that."', 'Start over', 'Speak faster'], answer: 'Say "Let me think about that."' },
-      { type: 'multiple_choice', question: 'TOEFL Speaking Task 2 is "integrated" because:', options: ['You speak for 2 minutes', 'You read and listen before speaking', 'It has 2 parts', 'It requires 2 examples'], answer: 'You read and listen before speaking' },
-      { type: 'fill_blank', question: 'For ___ reasons, studying in a library is my clear preference.', answer: 'these', hint: 'Завершение шаблона' },
+      { type: 'multiple_choice', question: 'What do you do in "Listen and Repeat"?', options: ['Translate the sentence', 'Say the same sentence', 'Answer a question', 'Summarise a lecture'], answer: 'Say the same sentence' },
+      { type: 'fill_blank', question: 'The main ___ is that I can concentrate better.', answer: 'reason', hint: 'причина' },
+      { type: 'multiple_choice', question: 'What is the best first sentence in the interview?', options: ['A direct answer', 'A long silence', 'A question to the interviewer', 'The history of the topic'], answer: 'A direct answer' },
+      { type: 'multiple_choice', question: 'You need a second to think. What can you say?', options: ['Uh... uh... uh...', 'Let me think.', 'Next question.', 'Nothing at all.'], answer: 'Let me think.' },
+      { type: 'fill_blank', question: 'To be ___, I prefer studying alone.', answer: 'honest', accept: ['frank'], hint: 'если честно' },
     ],
     quiz: [
-      { question: 'How many speaking tasks does TOEFL have?', options: ['2', '3', '4', '6'], answer: '4' },
-      { question: 'The total time for TOEFL Speaking is:', options: ['10 minutes', '17 minutes', '25 minutes', '30 minutes'], answer: '17 minutes' },
-      { question: 'In integrated speaking tasks, what do you do first?', options: ['Speak immediately', 'Read and/or listen to input', 'Write notes only', 'Ask questions'], answer: 'Read and/or listen to input' },
-      { question: 'Why is clarity more important than speed?', options: ['Raters cannot hear fast speakers', 'Raters evaluate pronunciation and fluency, not speed', 'Speed lowers your score automatically', 'Raters prefer slow speakers'], answer: 'Raters evaluate pronunciation and fluency, not speed' },
-      { question: '"Going to" in natural connected speech often sounds like:', options: ['"go to"', '"gonna" (informal speech only)', '"going"', '"went"'], answer: '"gonna" (informal speech only)' },
+      { question: 'How many task types are there in TOEFL Speaking?', options: ['1', '2', '4', '6'], answer: '2' },
+      { question: 'About how long is the Speaking section?', options: ['3 minutes', '8 minutes', '17 minutes', '30 minutes'], answer: '8 minutes' },
+      { question: 'How is it easier to remember a long sentence?', options: ['Letter by letter', 'In meaningful chunks', 'Only the last word', 'By translating every word'], answer: 'In meaningful chunks' },
+      { question: 'You made a small mistake. What should you do?', options: ['Stop speaking', 'Correct it and continue', 'Start the test again', 'Apologise for a long time'], answer: 'Correct it and continue' },
+      { question: 'What matters most?', options: ['Speaking as fast as possible', 'Speaking clearly', 'Using only long words', 'Speaking loudly'], answer: 'Speaking clearly' },
     ],
   },
   {
-    id: 'aw-3-15', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL Writing',
-    order: 15, title: 'TOEFL vs IELTS: сравнение', duration: '20 min',
+    id: 'aw-3-15', level: 'C1', module: 'academic', block: 3, blockName: 'TOEFL iBT',
+    order: 15, title: 'TOEFL и IELTS: сравнение', duration: '20 мин',
     theory: {
-      explanation: `TOEFL vs IELTS — ключевые различия:\n\nTOEFL iBT:\n• Организатор: Educational Testing Service (ETS)\n• Английский: американский\n• Формат: только компьютерный\n• Контекст: академический (нет General Training)\n• Баллы: 0–120 (секции: 0–30)\n• Speaking: говоришь в микрофон компьютера\n• Предпочтения: США, Канада, и мн. европейские вузы\n\nIELTS:\n• Организаторы: British Council / IDP / Cambridge\n• Английский: британский/международный\n• Формат: бумажный или компьютерный\n• Контекст: Academic ИЛИ General Training (для иммиграции)\n• Баллы: 1–9 бэндов\n• Speaking: живое интервью с экзаменатором\n• Предпочтения: UK, Australia, Canada (иммиграция), New Zealand\n\nОбщее: оба признаются большинством вузов мира, оба требуют ~B2+ для поступления.`,
+      explanation: `Оба экзамена принимают университеты по всему миру. Главное правило: сначала посмотри требования своего вуза.\n\nTOEFL iBT:\n• проводит ETS\n• сдаётся на компьютере\n• Speaking: говоришь в микрофон\n• баллы: 1–6 с 21 января 2026 года, раньше 0–120\n• короче: около полутора часов\n\nIELTS:\n• проводят British Council, IDP и Cambridge\n• версии Academic (учёба) и General Training (работа и переезд)\n• Speaking: живой разговор с экзаменатором, 11–14 минут\n• баллы: от 0 до 9 с шагом 0,5\n• около 2 часов 45 минут\n\nКак выбрать: если комфортнее говорить с человеком и писать развёрнутые эссе, подойдёт IELTS. Если удобнее компьютер и короткие задания, попробуй TOEFL. Пройди по одному пробному тесту и сравни.\n\nНе путай шкалы: 6 в TOEFL это максимум, а 6 в IELTS это средний результат.`,
       examples: [
-        { english: 'TOEFL is preferred by most universities in the United States and Canada.', russian: 'TOEFL предпочитают большинство университетов США и Канады.' },
-        { english: 'IELTS is required for UK university admission and Australian/Canadian immigration.', russian: 'IELTS требуется для поступления в британские университеты и иммиграции в Австралию/Канаду.' },
-        { english: 'Unlike IELTS, TOEFL Speaking involves speaking into a computer microphone, not to a human.', russian: 'В отличие от IELTS, Speaking в TOEFL предполагает речь в микрофон компьютера, а не разговор с человеком.' },
-        { english: 'IELTS General Training is designed for those applying for work visas or immigration, not university.', russian: 'IELTS General Training предназначен для тех, кто подаёт на рабочую визу или иммиграцию, а не в университет.' },
-        { english: 'A TOEFL score of 90+ generally meets the requirements of most US universities.', russian: 'Балл TOEFL 90+ обычно соответствует требованиям большинства американских университетов.' },
-        { english: 'An IELTS band of 6.5 or 7.0 is typically required for admission to UK universities.', russian: 'Для поступления в британские университеты обычно требуется бэнд IELTS 6.5 или 7.0.' },
+        { english: 'Check which tests your university accepts.', russian: 'Проверь, какие экзамены принимает твой университет.' },
+        { english: 'In the IELTS Speaking test, you talk to a real examiner.', russian: 'В IELTS Speaking ты разговариваешь с настоящим экзаменатором.' },
+        { english: 'In the TOEFL Speaking section, you speak into a microphone.', russian: 'В TOEFL Speaking ты говоришь в микрофон.' },
+        { english: 'IELTS General Training is often used for work and migration.', russian: 'IELTS General Training часто сдают для работы и переезда.' },
+        { english: 'A 6 is the top TOEFL score, but only an average IELTS band.', russian: '6 баллов в TOEFL это максимум, а в IELTS средний результат.' },
+        { english: 'Take a practice test before you decide.', russian: 'Прежде чем решить, пройди пробный тест.' },
       ],
     },
     exercises: [
-      { type: 'multiple_choice', question: 'IELTS General Training is used for:', options: ['University admission only', 'Immigration and work visas', 'PhD research', 'High school admission'], answer: 'Immigration and work visas' },
-      { type: 'fill_blank', question: 'TOEFL uses ___ English, while IELTS uses British/international English.', answer: 'American', hint: 'Американский' },
-      { type: 'multiple_choice', question: 'IELTS Speaking is different from TOEFL Speaking because:', options: ['IELTS has more tasks', 'IELTS involves a live interview with an examiner', 'IELTS gives more preparation time', 'IELTS is computer-based only'], answer: 'IELTS involves a live interview with an examiner' },
-      { type: 'fill_blank', question: 'TOEFL scores range from 0 to ___.', answer: '120', hint: '30 × 4 разделов' },
-      { type: 'multiple_choice', question: 'For UK university admission, which test is usually required?', options: ['TOEFL', 'IELTS', 'Either is equally preferred', 'Only TOEFL'], answer: 'IELTS' },
+      { type: 'multiple_choice', question: 'IELTS General Training is mostly used for:', options: ['PhD research', 'Work and migration', 'School exams', 'Tourism'], answer: 'Work and migration' },
+      { type: 'fill_blank', question: 'In IELTS Speaking, you talk to an ___.', answer: 'examiner', hint: 'экзаменатор' },
+      { type: 'multiple_choice', question: 'How is TOEFL Speaking different from IELTS Speaking?', options: ['You speak into a microphone', 'You speak to a group', 'You write your answers', 'There is no speaking'], answer: 'You speak into a microphone' },
+      { type: 'fill_blank', question: 'The highest IELTS band is ___.', answer: '9', accept: ['nine'], hint: 'максимум в IELTS' },
+      { type: 'multiple_choice', question: 'What should you do first when choosing a test?', options: ['Pay for both', 'Check the requirements of your university', 'Ask a friend for their score', 'Choose the cheapest one'], answer: 'Check the requirements of your university' },
     ],
     quiz: [
-      { question: 'TOEFL iBT is produced by:', options: ['British Council', 'Cambridge Assessment', 'Educational Testing Service (ETS)', 'IDP Education'], answer: 'Educational Testing Service (ETS)' },
+      { question: 'TOEFL iBT is produced by:', options: ['British Council', 'Cambridge', 'ETS', 'IDP'], answer: 'ETS' },
       { question: 'Which test has a General Training version?', options: ['TOEFL', 'IELTS', 'Both', 'Neither'], answer: 'IELTS' },
-      { question: 'For Canadian immigration, which is typically accepted?', options: ['TOEFL only', 'IELTS only', 'Both TOEFL and IELTS', 'Neither'], answer: 'Both TOEFL and IELTS' },
-      { question: 'IELTS scores use a scale of:', options: ['0–120', '0–100', '1–9 bands', '0–30'], answer: '1–9 bands' },
-      { question: 'TOEFL Speaking is done:', options: ['In front of an examiner', 'Via computer with a microphone', 'In a group', 'Via telephone'], answer: 'Via computer with a microphone' },
+      { question: 'Which test takes longer?', options: ['TOEFL', 'IELTS', 'They take the same time'], answer: 'IELTS' },
+      { question: 'A score of 6 is the maximum in:', options: ['the new TOEFL', 'IELTS', 'Both', 'Neither'], answer: 'the new TOEFL' },
+      { question: 'What is a good way to choose between the tests?', options: ['Toss a coin', 'Try a practice test of each', 'Read one review', 'Always take TOEFL'], answer: 'Try a practice test of each' },
     ],
   },
 ]
 // ── SPEAKING CLUB ─────────────────────────────────────────────────────────────
-export const SPEAKING_LESSONS: ModuleLesson[] = [
+const SPEAKING_LESSONS: ModuleLesson[] = [
   {
     id: 'sc-1-1', level: 'A2', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 1, title: 'Знакомство и small talk', duration: '20 min',
+    order: 1, title: 'Знакомство и small talk', duration: '20 мин',
     theory: {
       explanation: `Small talk — лёгкая непринуждённая беседа на нейтральные темы.\n\nТипичные темы:\n• Погода: "Lovely day, isn't it?"\n• Выходные: "Did you have a good weekend?"\n• Работа: "How's everything at work?"\n\nСтруктура знакомства:\n1. Greet: "Hi! Nice to meet you!"\n2. Introduce: "I'm [Name]."\n3. Ask back: "And you are?"\n4. Add context: "I work in [field]."\n5. Find common ground: "Oh, really? Me too!"\n\nПравила small talk:\n• Избегай политики, религии, денег\n• Слушай активно: "mm-hmm", "right", "exactly"\n• Заканчивай вежливо: "Well, it was great talking to you!"`,
       examples: [
@@ -1045,7 +1044,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: 'Which topic is SAFE for small talk?', options: ['Politics', 'Religion', 'Weekend plans', 'Salaries'], answer: 'Weekend plans' },
       { type: 'fill_blank', question: '"Did you have a good ___?" (стандартный вопрос о выходных)', answer: 'weekend', hint: 'Выходные' },
       { type: 'multiple_choice', question: '"Lovely day, isn\'t it?" is an example of:', options: ['Formal greeting', 'Small talk opener about weather', 'Business English', 'Academic language'], answer: 'Small talk opener about weather' },
-      { type: 'fill_blank', question: '"Well, it was great ___ to you!" (прощание)', answer: 'talking', hint: 'Разговаривать' },
+      { type: 'fill_blank', question: '"Well, it was great ___ to you!" (прощание)', answer: 'talking', accept: ['speaking', 'chatting'], hint: 'Разговаривать' },
       { type: 'multiple_choice', question: 'Active listening means:', options: ['Saying nothing', 'Responding with "mm-hmm", "right", "really?"', 'Always talking about yourself', 'Ending the conversation quickly'], answer: 'Responding with "mm-hmm", "right", "really?"' },
     ],
     quiz: [
@@ -1058,7 +1057,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-2', level: 'B1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 2, title: 'Выражение мнений', duration: '20 min',
+    order: 2, title: 'Выражение мнений', duration: '20 мин',
     theory: {
       explanation: `Выражение мнений — от мягкого к уверенному.\n\nМягкое:\n• I think / I believe / I feel that...\n• In my opinion / In my view...\n• It seems to me that...\n\nУверенное:\n• I'm convinced that...\n• There's no doubt in my mind that...\n\nСогласие:\n• Exactly! / Absolutely! / I couldn't agree more.\n• That's a good point. / You're right.\n\nНесогласие (вежливо):\n• I see what you mean, but...\n• That's interesting, however...\n• With respect, I think there's another way to look at it.\n\nPPF структура:\n• Position: "I think X is important"\n• Point: "because it helps people do Y"\n• Follow-up: "For example, in my experience..."`,
       examples: [
@@ -1073,9 +1072,9 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
     exercises: [
       { type: 'fill_blank', question: 'I ___ agree more — that\'s exactly how I see it.', answer: 'couldn\'t', hint: 'Полное согласие' },
       { type: 'multiple_choice', question: '"I see what you mean, but..." is used to:', options: ['Agree completely', 'Politely disagree', 'Change the subject', 'End the conversation'], answer: 'Politely disagree' },
-      { type: 'fill_blank', question: 'In my ___, exercise is the most important factor for health.', answer: 'opinion', hint: 'По моему мнению' },
+      { type: 'fill_blank', question: 'In my ___, exercise is the most important factor for health.', answer: 'opinion', accept: ['view', 'experience'], hint: 'По моему мнению' },
       { type: 'multiple_choice', question: 'PPF stands for:', options: ['Point, Proof, Final', 'Position, Point, Follow-up', 'Plain, Polite, Formal', 'Pause, Phrase, Finish'], answer: 'Position, Point, Follow-up' },
-      { type: 'fill_blank', question: 'It ___ to me that the situation is more complex than it appears.', answer: 'seems', hint: 'Кажется мне' },
+      { type: 'fill_blank', question: 'It ___ to me that the situation is more complex than it appears.', answer: 'seems', accept: ['appears', 'occurs'], hint: 'Кажется мне' },
     ],
     quiz: [
       { question: '"I\'m convinced that..." expresses:', options: ['Weak opinion', 'Strong opinion', 'Agreement', 'Disagreement'], answer: 'Strong opinion' },
@@ -1087,7 +1086,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-3', level: 'B1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 3, title: 'Обсуждение новостей', duration: '20 min',
+    order: 3, title: 'Обсуждение новостей', duration: '20 мин',
     theory: {
       explanation: `Как обсуждать актуальные события по-английски.\n\nВводные фразы:\n• "Have you heard about...?"\n• "I was reading that..."\n• "There's been a lot of talk about..."\n\nРеакция:\n• Удивление: "Really? I had no idea!"\n• Озабоченность: "That's worrying."\n• Интерес: "That's fascinating!"\n• Скептицизм: "I'd take that with a grain of salt."\n\nПолезные структуры:\n• "According to [source], [claim]..."\n• "From what I understand..."\n• "The thing is..." (ключевой момент)\n• "Having said that..." (оговорка)`,
       examples: [
@@ -1100,11 +1099,11 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'Have you ___ about the new space mission? It\'s incredible!', answer: 'heard', hint: 'Слышали о' },
+      { type: 'fill_blank', question: 'Have you ___ about the new space mission? It\'s incredible!', answer: 'heard', accept: ['read'], hint: 'Слышали о' },
       { type: 'multiple_choice', question: '"I\'d take that with a grain of salt" means:', options: ['I believe it completely', 'I am sceptical', 'I will research it', 'I agree'], answer: 'I am sceptical' },
       { type: 'fill_blank', question: 'According ___ the Guardian, electric cars now outsell petrol vehicles.', answer: 'to', hint: 'According to = по данным' },
       { type: 'multiple_choice', question: '"That\'s quite alarming" expresses:', options: ['Excitement', 'Concern/worry', 'Agreement', 'Disinterest'], answer: 'Concern/worry' },
-      { type: 'fill_blank', question: '"The ___ is, nobody really knows the truth about this story."', answer: 'thing', hint: 'The thing is = дело в том' },
+      { type: 'fill_blank', question: '"The ___ is, nobody really knows the truth about this story."', answer: 'thing', accept: ['truth', 'problem', 'point', 'fact'], hint: 'The thing is = дело в том' },
     ],
     quiz: [
       { question: '"Have you heard about...?" is used to:', options: ['Give your opinion', 'Introduce a news topic', 'End a conversation', 'Express agreement'], answer: 'Introduce a news topic' },
@@ -1116,7 +1115,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-4', level: 'B1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 4, title: 'Дискуссия и аргументация', duration: '20 min',
+    order: 4, title: 'Дискуссия и аргументация', duration: '20 мин',
     theory: {
       explanation: `Как вести дискуссию на английском.\n\nВзятие слова:\n• "If I could just add something here..."\n• "Building on what you said..."\n• "Sorry to jump in, but..."\n\nУдержание слова:\n• "Let me just finish my point..."\n• "Bear with me..."\n\nПередача слова:\n• "What do you think, [Name]?"\n• "I\'d be interested to hear your view."\n\nСтруктура PEEL:\n• P — Point: "I think X is important."\n• E — Explain: "The reason is..."\n• E — Evidence: "Studies show..."\n• L — Link: "This demonstrates that..."\n\nТемп:\n• Думаем вслух: "Let me think about that..."\n• Лучше пауза, чем быстрая неясная речь`,
       examples: [
@@ -1129,11 +1128,11 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: '"___ on what you said, I\'d add that timing is crucial."', answer: 'Building', hint: 'Развивая вашу мысль' },
+      { type: 'fill_blank', question: '"___ on what you said, I\'d add that timing is crucial."', answer: 'Building', accept: ['Expanding', 'Reflecting'], hint: 'Развивая вашу мысль' },
       { type: 'multiple_choice', question: 'PEEL stands for:', options: ['Point, Evidence, Expand, Link', 'Point, Explain, Evidence, Link', 'Pause, Explain, Example, Link', 'Point, Example, Expand, Loop'], answer: 'Point, Explain, Evidence, Link' },
-      { type: 'fill_blank', question: '"Sorry to ___ in, but I think we should consider the cost."', answer: 'jump', hint: 'Вмешаться в разговор' },
+      { type: 'fill_blank', question: '"Sorry to ___ in, but I think we should consider the cost."', answer: 'jump', accept: ['cut', 'butt', 'step', 'break'], hint: 'Вмешаться в разговор' },
       { type: 'multiple_choice', question: '"Bear with me" means:', options: ['Please be patient', 'I agree', 'I don\'t know', 'Let me look it up'], answer: 'Please be patient' },
-      { type: 'fill_blank', question: '"I\'d be interested to ___ your view on this question."', answer: 'hear', hint: 'Услышать чужое мнение' },
+      { type: 'fill_blank', question: '"I\'d be interested to ___ your view on this question."', answer: 'hear', accept: ['know', 'get'], hint: 'Услышать чужое мнение' },
     ],
     quiz: [
       { question: '"If I could just add something here..." is used to:', options: ['End the conversation', 'Take the floor politely', 'Agree completely', 'Introduce yourself'], answer: 'Take the floor politely' },
@@ -1145,7 +1144,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-5', level: 'B2', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 5, title: 'Описание и сторителлинг', duration: '20 min',
+    order: 5, title: 'Описание и сторителлинг', duration: '20 мин',
     theory: {
       explanation: `Как рассказывать истории по-английски.\n\nСтруктура (Story Arc):\n1. Setting: "It was a [time]. I was in [place]."\n2. Rising action: "Then, all of a sudden..."\n3. Climax: "That\'s when I realised..."\n4. Resolution: "In the end... / Eventually..."\n5. Reflection: "Looking back... / I learned that..."\n\nВовлечение слушателя:\n• Прямая речь: "And she said, \'Are you serious?\'"\n• Исторический презент: "So I\'m walking down the street..."\n• Паузы для эффекта: "And then... nothing."\n\nСвязки:\n• Meanwhile... / To make matters worse...\n• Needless to say... / Believe it or not...\n• Long story short...`,
       examples: [
@@ -1174,7 +1173,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-6', level: 'B2', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 6, title: 'Переговоры и убеждение', duration: '20 min',
+    order: 6, title: 'Переговоры и убеждение', duration: '20 мин',
     theory: {
       explanation: `Переговоры на английском.\n\nПринципы:\n• Win-win thinking — выгода для обеих сторон\n• Активное слушание — понимай интересы другой стороны\n• Гибкость — готов к компромиссу\n\nФразы:\n• Предложение: "How about if we...? / I\'d like to propose..."\n• Уступка: "I\'m prepared to accept X provided that Y..."\n• Встречное предложение: "That\'s not quite what I had in mind. What I\'d suggest is..."\n• Проверка понимания: "If I understand correctly..."\n• Согласие: "I think we have a deal."\n\nТактики убеждения:\n• Логика: "The data shows..."\n• Эмоции: "Imagine the impact this would have..."\n• Социальное доказательство: "Many leading companies have already adopted..."\n• Компромисс: "I\'m willing to meet you halfway on..."`,
       examples: [
@@ -1187,9 +1186,9 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: '"I\'m willing to meet you ___ on the price."', answer: 'halfway', hint: 'Пойти на компромисс' },
+      { type: 'fill_blank', question: '"I\'m willing to meet you ___ on the price."', answer: 'halfway', accept: ['half way', 'in the middle'], hint: 'Пойти на компромисс' },
       { type: 'multiple_choice', question: '"If I understand correctly..." is used to:', options: ['Make an offer', 'Confirm understanding', 'Agree to terms', 'Express frustration'], answer: 'Confirm understanding' },
-      { type: 'fill_blank', question: '"___ to accept the offer, provided the terms are revised."', answer: 'Prepared', hint: 'Готов принять' },
+      { type: 'fill_blank', question: '"___ to accept the offer, provided the terms are revised."', answer: 'Prepared', accept: ['Willing', 'Ready', 'Happy'], hint: 'Готов принять' },
       { type: 'multiple_choice', question: '"Social proof" in persuasion means:', options: ['Using personal feelings', 'Using data', 'Citing examples of others who have done it', 'Emotional appeal'], answer: 'Citing examples of others who have done it' },
       { type: 'fill_blank', question: '"I think we have a ___. Shall we put this in writing?"', answer: 'deal', hint: 'Мы договорились' },
     ],
@@ -1203,7 +1202,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-7', level: 'B2', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 7, title: 'Публичные выступления', duration: '20 min',
+    order: 7, title: 'Публичные выступления', duration: '20 мин',
     theory: {
       explanation: `Public speaking — как говорить уверенно перед аудиторией.\n\nСтруктура TED-стиль:\n• Hook: вопрос, история, факт — первые 30 секунд решают всё\n• Problem: "We face a major challenge..."\n• Solution: "I\'d like to share..."\n• Evidence: 3 аргумента с примерами\n• Call to action: "So what can YOU do?"\n\nГолос и подача:\n• Говори медленнее, чем кажется нужным\n• Пауза = мощь, не слабость\n• Варьируй тон — не монотонно!\n\nЯзык выступления:\n• "How many of you have ever...?"\n• "This brings me to..."\n• "The key takeaway here is..."\n• "To leave you with one thought..."`,
       examples: [
@@ -1217,9 +1216,9 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'A "hook" in public speaking is:', options: ['A cue card', 'An opening that grabs attention', 'The conclusion', 'A question from the audience'], answer: 'An opening that grabs attention' },
-      { type: 'fill_blank', question: '"This ___ me to my next point about renewable energy."', answer: 'brings', hint: 'Переходная фраза' },
+      { type: 'fill_blank', question: '"This ___ me to my next point about renewable energy."', answer: 'brings', accept: ['leads', 'takes'], hint: 'Переходная фраза' },
       { type: 'multiple_choice', question: 'Why are pauses powerful in speeches?', options: ['Give time to read notes', 'Show confidence and let key points land', 'Fill silence', 'Confuse the audience'], answer: 'Show confidence and let key points land' },
-      { type: 'fill_blank', question: '"The key ___ here is that teamwork drives innovation."', answer: 'takeaway', hint: 'Ключевой вывод' },
+      { type: 'fill_blank', question: '"The key ___ here is that teamwork drives innovation."', answer: 'takeaway', accept: ['point', 'message', 'idea'], hint: 'Ключевой вывод' },
       { type: 'multiple_choice', question: '"Raise your hand if..." is used to:', options: ['End the speech', 'Engage the audience', 'Introduce evidence', 'Signal a transition'], answer: 'Engage the audience' },
     ],
     quiz: [
@@ -1232,7 +1231,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-8', level: 'C1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 8, title: 'Интервью и профессиональный разговор', duration: '25 min',
+    order: 8, title: 'Интервью и профессиональный разговор', duration: '25 мин',
     theory: {
       explanation: `Собеседования на английском.\n\nМетод STAR:\n• Situation — контекст\n• Task — твоя роль\n• Action — что ты сделал\n• Result — результат (желательно с цифрами)\n\nЧастые вопросы:\n• "Tell me about yourself." → 30–90 секунд профессионального резюме\n• "What\'s your greatest weakness?" → честно + работа над собой\n• "Where do you see yourself in 5 years?" → амбиции + реализм\n• "Why do you want to work here?" → исследуй компанию!\n\nПолезные фразы:\n• "Throughout my career, I\'ve..."\n• "One achievement I\'m particularly proud of is..."\n• "I\'m keen to develop my skills in..."\n• "Could you tell me more about the team structure?"`,
       examples: [
@@ -1246,9 +1245,9 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'STAR stands for:', options: ['Skill, Task, Achievement, Result', 'Situation, Task, Action, Result', 'Specific, Targeted, Approach, Response', 'Strength, Task, Action, Reflection'], answer: 'Situation, Task, Action, Result' },
-      { type: 'fill_blank', question: '"___ my career, I\'ve specialised in data-driven marketing."', answer: 'Throughout', hint: 'На протяжении' },
+      { type: 'fill_blank', question: '"___ my career, I\'ve specialised in data-driven marketing."', answer: 'Throughout', accept: ['During', 'In'], hint: 'На протяжении' },
       { type: 'multiple_choice', question: 'When asked "What\'s your greatest weakness?", you should:', options: ['Say you have none', 'Describe a real weakness AND show improvement', 'Say you work too hard', 'Refuse to answer'], answer: 'Describe a real weakness AND show improvement' },
-      { type: 'fill_blank', question: '"I\'m ___ to develop my skills in machine learning."', answer: 'keen', hint: 'Стремлюсь (формальное "want to")' },
+      { type: 'fill_blank', question: '"I\'m ___ to develop my skills in machine learning."', answer: 'keen', accept: ['eager', 'looking', 'hoping', 'ready', 'excited'], hint: 'Стремлюсь (формальное "want to")' },
       { type: 'multiple_choice', question: 'Results in STAR should ideally be:', options: ['Vague', 'Quantifiable (with numbers)', 'Very long', 'From others\' work'], answer: 'Quantifiable (with numbers)' },
     ],
     quiz: [
@@ -1261,7 +1260,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-9', level: 'C1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 9, title: 'Спонтанная речь и fluency', duration: '20 min',
+    order: 9, title: 'Спонтанная речь и fluency', duration: '20 мин',
     theory: {
       explanation: `Fluency — говорить плавно, не зависая на каждом слове.\n\nСтратегии:\n1. Думай фразами, не словами — учи chunks\n2. Перифраз — опиши слово, которое забыл: "the thing you use to..."\n3. Самокоррекция: "...I mean..." / "...or rather..."\n4. Покупка времени: "That\'s a great question." / "Let me think..."\n\nПолезные chunks:\n• "As far as I\'m concerned..."\n• "To be honest with you..."\n• "Come to think of it..."\n• "It goes without saying that..."\n• "On the face of it..."\n• "All things considered..."\n• "It\'s a double-edged sword"\n• "There are two sides to every coin"\n\nПонижение тревожности:\n• Принимай ошибки — носители тоже ошибаются\n• Focus on communication, not perfection`,
       examples: [
@@ -1275,7 +1274,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'Paraphrasing means:', options: ['Repeating what someone said', 'Describing something when you don\'t know the word', 'Translating', 'Summarising a text'], answer: 'Describing something when you don\'t know the word' },
-      { type: 'fill_blank', question: '"As far as I\'m ___, the main issue is funding."', answer: 'concerned', hint: 'По моему мнению (chunk)' },
+      { type: 'fill_blank', question: '"As far as I\'m ___, the main issue is funding."', answer: 'concerned', accept: ['aware'], hint: 'По моему мнению (chunk)' },
       { type: 'multiple_choice', question: '"It goes without saying that..." means:', options: ['Something needs explanation', 'Something is very obvious', 'Something is controversial', 'You don\'t want to say it'], answer: 'Something is very obvious' },
       { type: 'fill_blank', question: '"Come to think ___ it, your point about automation is valid."', answer: 'of', hint: 'Вспомнив об этом' },
       { type: 'multiple_choice', question: '"It\'s a double-edged sword" means:', options: ['Very dangerous', 'Has both advantages and disadvantages', 'A weapon', 'Completely positive'], answer: 'Has both advantages and disadvantages' },
@@ -1290,7 +1289,7 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'sc-1-10', level: 'C1', module: 'speaking', block: 1, blockName: 'Разговорный клуб',
-    order: 10, title: 'Финальная дискуссия C1', duration: '30 min',
+    order: 10, title: 'Финальная дискуссия C1', duration: '30 мин',
     theory: {
       explanation: `C1-уровень разговорной речи: сложные дискуссии, нюансированная аргументация.\n\nС1-маркеры в речи:\n• Модальные оттенки: "It could be argued that... / One might say..."\n• Уступки: "Granted, X is true, but the broader point is..."\n• Инверсионные условные: "Had this policy been introduced earlier..."\n• Хеджирование: "There\'s a reasonable case to be made for..."\n\nЯзык C1:\n• "The crux of the matter is..."\n• "This raises a fundamental question about..."\n• "What underpins this argument is..."\n• "The implications of this are far-reaching"\n\nАктивное слушание C1:\n• Перефразирование: "If I\'m reading you correctly, you\'re suggesting that..."\n• Зондирование: "Could you elaborate on that?"`,
       examples: [
@@ -1303,9 +1302,9 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: '"The ___ of the matter is whether technology improves wellbeing."', answer: 'crux', hint: 'Суть (C1 выражение)' },
+      { type: 'fill_blank', question: '"The ___ of the matter is whether technology improves wellbeing."', answer: 'crux', accept: ['heart', 'core'], hint: 'Суть (C1 выражение)' },
       { type: 'multiple_choice', question: '"Granted, X is true, but..." acknowledges:', options: ['Only your own point', 'The other side\'s point before contrasting', 'A contradiction', 'An example'], answer: 'The other side\'s point before contrasting' },
-      { type: 'fill_blank', question: '"Had the government acted sooner, we ___ have avoided this."', answer: 'might', hint: 'Условное с инверсией (3-й тип)' },
+      { type: 'fill_blank', question: '"Had the government acted sooner, we ___ have avoided this."', answer: 'might', accept: ['could', 'would'], hint: 'Условное с инверсией (3-й тип)' },
       { type: 'multiple_choice', question: '"Could you elaborate on that?" is used to:', options: ['End a discussion', 'Ask for more detail', 'Express agreement', 'Introduce a new topic'], answer: 'Ask for more detail' },
       { type: 'fill_blank', question: '"The implications of this are far-___."', answer: 'reaching', hint: 'Далеко идущие последствия' },
     ],
@@ -1320,10 +1319,10 @@ export const SPEAKING_LESSONS: ModuleLesson[] = [
 ]
 
 // ── GRAMMAR DEEP DIVE ─────────────────────────────────────────────────────────
-export const GRAMMAR_LESSONS: ModuleLesson[] = [
+const GRAMMAR_LESSONS: ModuleLesson[] = [
   {
     id: 'gd-1-1', level: 'B1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 1, title: 'Артикли: a/an, the, zero', duration: '20 min',
+    order: 1, title: 'Артикли: a/an, the, zero', duration: '20 мин',
     theory: {
       explanation: `Артикли — одна из главных сложностей для русскоговорящих.\n\nA/AN (неопределённый):\n• Первое упоминание: "I saw a dog."\n• Одно из многих: "She is a teacher."\n• С числами: once a week, £10 a kilo\n\nTHE (определённый):\n• Известно обоим: "Pass the salt."\n• Повторное упоминание: "I saw a dog. The dog was huge."\n• Уникальные явления: the sun, the moon, the internet\n• Превосходная степень: the best, the tallest\n\nNULL (нулевой):\n• Множественное в общем: Dogs are loyal.\n• Абстрактные: freedom, love, happiness\n• Имена, города, большинство стран: Russia, London\n• НО: the USA, the UK, the Netherlands\n• Приёмы пищи: breakfast, lunch, dinner\n• Языки: English, Russian`,
       examples: [
@@ -1336,7 +1335,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I have ___ idea that might help.', answer: 'an', hint: 'Первое упоминание + гласный звук' },
+      { type: 'fill_blank', question: 'I have ___ idea that might help.', answer: 'an', accept: ['one'], hint: 'Первое упоминание + гласный звук' },
       { type: 'multiple_choice', question: 'Which is CORRECT?', options: ['I had the breakfast.', 'I had a breakfast.', 'I had breakfast.', 'I had breakfasts.'], answer: 'I had breakfast.' },
       { type: 'fill_blank', question: '___ Amazon is the longest river in South America.', answer: 'The', hint: 'Реки используют "the"' },
       { type: 'multiple_choice', question: 'Which country takes "the"?', options: ['France', 'Russia', 'China', 'Netherlands'], answer: 'Netherlands' },
@@ -1352,7 +1351,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-2', level: 'B1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 2, title: 'Времена: прошедшие', duration: '20 min',
+    order: 2, title: 'Времена: прошедшие', duration: '20 мин',
     theory: {
       explanation: `Четыре прошедших времени.\n\nSimple Past:\n• Завершённое действие: "I visited Rome in 2019."\n\nPast Continuous:\n• Действие в процессе: "At 8pm, I was watching TV."\n• Фон: "I was walking when it started raining."\n\nPast Perfect:\n• Завершилось ДО другого прошлого: "She had left when I arrived."\n\nPast Perfect Continuous:\n• Длительное до момента в прошлом: "I had been waiting two hours when he called."`,
       examples: [
@@ -1381,7 +1380,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-3', level: 'B1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 3, title: 'Модальные глаголы', duration: '20 min',
+    order: 3, title: 'Модальные глаголы', duration: '20 мин',
     theory: {
       explanation: `Модальные глаголы выражают оттенки значения.\n\nВозможность:\n• can / could: "I can swim."\n• may / might: "It may rain."\n\nОбязанность:\n• must: от говорящего: "You must try this!"\n• have to: внешняя: "I have to work tomorrow."\n• should: рекомендация: "You should see a doctor."\n\nЗапрет / отсутствие необходимости:\n• mustn\'t: запрет: "You mustn\'t smoke here."\n• don\'t have to: необязательно: "You don\'t have to come early."\n\nМодальные + Perfect (о прошлом):\n• should have done: "You should have called." (нужно было, но не сделал)\n• could have done: "I could have helped." (мог, но не помог)\n• must have done: "She must have forgotten." (почти уверен)\n• might have done: "He might have missed the bus."`,
       examples: [
@@ -1395,9 +1394,9 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"You ___ have called me — I was worried!" (past regret)', options: ['should', 'must', 'could', 'would'], answer: 'should' },
-      { type: 'fill_blank', question: 'You ___ use your phone during the test. (запрет)', answer: 'mustn\'t', hint: 'Запрет = mustn\'t' },
+      { type: 'fill_blank', question: 'You ___ use your phone during the test. (запрет)', answer: 'mustn\'t', accept: ['can\'t'], hint: 'Запрет = mustn\'t' },
       { type: 'multiple_choice', question: '"He ___ have taken the wrong bus — he\'s very late."', options: ['should', 'must', 'would', 'shall'], answer: 'must' },
-      { type: 'fill_blank', question: 'I ___ to submit the report by noon — my boss requires it.', answer: 'have', hint: 'Внешняя обязанность = have to' },
+      { type: 'fill_blank', question: 'I ___ to submit the report by noon — my boss requires it.', answer: 'have', accept: ['need'], hint: 'Внешняя обязанность = have to' },
       { type: 'multiple_choice', question: '"You don\'t have to bring anything" means:', options: ['Forbidden', 'Not necessary', 'You must', 'You should'], answer: 'Not necessary' },
     ],
     quiz: [
@@ -1410,7 +1409,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-4', level: 'B2', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 4, title: 'Условные предложения', duration: '20 min',
+    order: 4, title: 'Условные предложения', duration: '20 мин',
     theory: {
       explanation: `Conditionals — 4 основных типа.\n\nType 0 — общие истины:\nIf + Present Simple → Present Simple\n"If you heat water, it boils."\n\nType 1 — реальное будущее:\nIf + Present Simple → will + V\n"If it rains, I will stay home."\n\nType 2 — нереальное/маловероятное:\nIf + Past Simple → would + V\n"If I had a million dollars, I would travel." (не имею)\n\nType 3 — нереальное прошлое:\nIf + Past Perfect → would have + V3\n"If I had studied harder, I would have passed." (не учился → не сдал)\n\nMixed — смешанный:\nIf + Past Perfect → would + V\n"If I had chosen medicine, I would be a doctor now."`,
       examples: [
@@ -1424,9 +1423,9 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"If I ___ the lottery, I would donate half." (Type 2)', options: ['win', 'won', 'had won', 'will win'], answer: 'won' },
-      { type: 'fill_blank', question: 'If she ___ earlier, she would have caught the bus. (Type 3)', answer: 'had left', hint: 'Type 3: if + Past Perfect' },
+      { type: 'fill_blank', question: 'If she ___ (leave) earlier, she would have caught the bus. (Type 3)', answer: 'had left', hint: 'Type 3: if + Past Perfect' },
       { type: 'multiple_choice', question: '"If you heat ice, it melts." This is:', options: ['Type 1', 'Type 2', 'Type 3', 'Type 0'], answer: 'Type 0' },
-      { type: 'fill_blank', question: 'If I ___ you, I would accept the offer.', answer: 'were', hint: 'Type 2 с "If I were you"' },
+      { type: 'fill_blank', question: 'If I ___ you, I would accept the offer.', answer: 'were', accept: ['was'], hint: 'Type 2 с "If I were you"' },
       { type: 'multiple_choice', question: 'A mixed conditional combines:', options: ['Type 0 and 1', 'Type 1 and 2', 'Type 3 (past unreal) + Type 2 (present result)', 'Type 0 and 3'], answer: 'Type 3 (past unreal) + Type 2 (present result)' },
     ],
     quiz: [
@@ -1439,7 +1438,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-5', level: 'B2', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 5, title: 'Пассивный залог', duration: '20 min',
+    order: 5, title: 'Пассивный залог', duration: '20 мин',
     theory: {
       explanation: `Пассивный залог: to be + Past Participle (V3)\n\nКогда использовать:\n• Исполнитель неизвестен: "The window was broken."\n• Исполнитель неважен: "The report has been submitted."\n• Формальный/академический стиль\n\nФормы:\n• Present Simple: The meeting is held every Monday.\n• Past Simple: The report was written last week.\n• Future: Results will be announced tomorrow.\n• Present Perfect: The email has been sent.\n• Modal: It should be done immediately.\n\nС агентом (by):\n"The Eiffel Tower was designed by Gustave Eiffel."\n→ by только когда агент важен и нов.\n\nАкадемическое письмо:\n"It has been argued that... / Data were collected using..."`,
       examples: [
@@ -1456,7 +1455,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: '"The results will be published next week." This is:', options: ['Active voice', 'Passive voice', 'Present tense', 'Past perfect'], answer: 'Passive voice' },
       { type: 'fill_blank', question: 'It ___ widely believed that renewable energy is the future.', answer: 'is', hint: 'Present Simple Passive' },
       { type: 'multiple_choice', question: 'When should you include "by + agent"?', options: ['Always', 'Never', 'When the agent is important and new information', 'Only in past tense'], answer: 'When the agent is important and new information' },
-      { type: 'fill_blank', question: 'The report ___ (submit) before you arrived.', answer: 'had been submitted', hint: 'Past Perfect Passive' },
+      { type: 'fill_blank', question: 'The report ___ (submit) before you arrived.', answer: 'had been submitted', accept: ['was submitted'], hint: 'Past Perfect Passive' },
     ],
     quiz: [
       { question: 'The passive is formed with:', options: ['to have + V3', 'to be + V3', 'to do + V', 'to have + been + V'], answer: 'to be + V3' },
@@ -1468,7 +1467,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-6', level: 'B2', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 6, title: 'Герундий и инфинитив', duration: '20 min',
+    order: 6, title: 'Герундий и инфинитив', duration: '20 мин',
     theory: {
       explanation: `Герундий (-ing) или инфинитив (to + V)?\n\nПосле этих — ГЕРУНДИЙ:\nenjoy, avoid, suggest, consider, deny, admit, miss, imagine, finish, practise, risk, mind\n"She enjoys swimming."\n\nПосле этих — ИНФИНИТИВ:\nwant, need, decide, plan, hope, expect, promise, refuse, manage, agree, seem, afford\n"I want to learn."\n\nОба — но со ЗНАЧЕНИЕМ:\n• remember + ing: прошлое: "I remember locking the door."\n• remember + to: будущее: "Remember to lock the door."\n• stop + ing: бросить: "He stopped smoking."\n• stop + to: остановился чтобы: "He stopped to smoke."\n• try + ing: эксперимент: "Try eating less."\n• try + to: постарайся: "Try to eat less."\n\nГерундий = существительное:\n"Swimming is good for you."`,
       examples: [
@@ -1484,7 +1483,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: '"She avoided ___ eye contact during the interview."', options: ['to make', 'making', 'make', 'made'], answer: 'making' },
       { type: 'fill_blank', question: 'I forgot ___ (buy) the tickets — now we can\'t go!', answer: 'to buy', hint: 'Забыл сделать что-то → инфинитив' },
       { type: 'multiple_choice', question: '"She stopped ___ to ask for directions." (stopped in order to)', options: ['driving', 'to drive', 'drive', 'driven'], answer: 'to drive' },
-      { type: 'fill_blank', question: 'He admitted ___ (take) the money.', answer: 'taking', hint: 'admit + герундий' },
+      { type: 'fill_blank', question: 'He admitted ___ (take) the money.', answer: 'taking', accept: ['having taken'], hint: 'admit + герундий' },
       { type: 'multiple_choice', question: 'Which is CORRECT?', options: ['"I enjoy to swim."', '"She decided swimming."', '"He managed finishing."', '"They agreed to meet at noon."'], answer: '"They agreed to meet at noon."' },
     ],
     quiz: [
@@ -1497,7 +1496,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-7', level: 'B2', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 7, title: 'Относительные придаточные', duration: '20 min',
+    order: 7, title: 'Относительные придаточные', duration: '20 мин',
     theory: {
       explanation: `Relative clauses — уточняют существительное.\n\nОпределительные (defining) — без запятых:\n"The book that I recommended is a bestseller."\n→ убери — непонятно о чём\n→ who (люди), that/which (вещи)\n\nНеопределительные (non-defining) — с запятыми:\n"My new book, which took three years to write, is published."\n→ убери — смысл остаётся\n→ НЕ используй that! Только who/which/whose\n\nКлючевые слова:\n• who / that — люди (defining)\n• which — вещи (non-defining)\n• whose — притяжательное: "the woman whose car was stolen"\n• when — время: "the year when I graduated"\n• where — место: "the city where I was born"\n\nПредложные:\n• Формально: "The company for which I work"\n• Разговорно: "The company that I work for"`,
       examples: [
@@ -1513,7 +1512,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: '"My car, ___ I bought last year, broke down." (non-defining)', options: ['that', 'which', 'who', 'whose'], answer: 'which' },
       { type: 'fill_blank', question: 'The manager ___ team won the award received a bonus.', answer: 'whose', hint: 'Притяжательное — чья команда' },
       { type: 'multiple_choice', question: '"The city ___ I grew up has changed dramatically."', options: ['which', 'who', 'where', 'whose'], answer: 'where' },
-      { type: 'fill_blank', question: 'The report ___ she wrote was very well-received. (defining)', answer: 'that', hint: 'Определительное о вещи' },
+      { type: 'fill_blank', question: 'The report ___ she wrote was very well-received. (defining)', answer: 'that', accept: ['which'], hint: 'Определительное о вещи' },
       { type: 'multiple_choice', question: 'Which sentence has correct punctuation?', options: ['"The book which I read was great."', '"My brother, that lives in Berlin, is a chef."', '"Oxford, which was founded in 1096, is one of the oldest universities."', '"The woman who she works there is kind."'], answer: '"Oxford, which was founded in 1096, is one of the oldest universities."' },
     ],
     quiz: [
@@ -1526,7 +1525,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-8', level: 'C1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 8, title: 'Инверсия и акцент', duration: '20 min',
+    order: 8, title: 'Инверсия и акцент', duration: '20 мин',
     theory: {
       explanation: `Инверсия — вспомогательный глагол перед подлежащим для акцента.\nИспользуется в формальном/письменном английском.\n\nОтрицательные наречия:\n• Not only... but also: "Not only did she win, but she broke the record."\n• Never: "Never have I seen such dedication."\n• Rarely / Seldom: "Rarely does this fail."\n• Hardly ... when: "Hardly had I sat down when the phone rang."\n• No sooner ... than: "No sooner had she left than he called."\n• Little: "Little did he know everything was about to change."\n\nУсловия без if:\n• "Had I known, I would have helped." (= If I had known...)\n• "Were this true, consequences would be severe." (= If this were true...)\n• "Should you need assistance, call us." (= If you need...)\n\nДругие:\n• "So important is education that..."\n• "Such was the impact that..."`,
       examples: [
@@ -1542,7 +1541,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
       { type: 'multiple_choice', question: '"___ had she arrived than the meeting started."', options: ['Hardly', 'No sooner', 'Never', 'Rarely'], answer: 'No sooner' },
       { type: 'fill_blank', question: 'Not only ___ she miss the deadline, but she forgot to notify the team.', answer: 'did', hint: 'Инверсия: Not only + did + subject' },
       { type: 'multiple_choice', question: '"Had I known..." is equivalent to:', options: ['"If I would have known..."', '"If I had known..."', '"If I knew..."', '"If I would know..."'], answer: '"If I had known..."' },
-      { type: 'fill_blank', question: 'Rarely ___ this strategy produce immediate results.', answer: 'does', hint: 'Инверсия с Rarely' },
+      { type: 'fill_blank', question: 'Rarely ___ this strategy produce immediate results.', answer: 'does', accept: ['did'], hint: 'Инверсия с Rarely' },
       { type: 'multiple_choice', question: '"So great was the demand that..." uses inversion to:', options: ['Ask a question', 'Add emphasis to the adjective', 'Form a passive', 'Express regret'], answer: 'Add emphasis to the adjective' },
     ],
     quiz: [
@@ -1555,7 +1554,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-9', level: 'C1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 9, title: 'Косвенная речь', duration: '20 min',
+    order: 9, title: 'Косвенная речь', duration: '20 мин',
     theory: {
       explanation: `Reported speech — передаёшь чужие слова.\n\nСдвиг времён (backshift):\n• Present Simple → Past Simple: "I work." → She said she worked.\n• Present Continuous → Past Continuous: "I\'m leaving." → He said he was leaving.\n• Past Simple → Past Perfect: "I finished." → She said she had finished.\n• will → would: "I\'ll help." → He said he would help.\n• can → could: "I can." → She said she could.\n• must → had to: "You must." → He said we had to.\n\nВопросы (без инверсии!):\n• "Where do you live?" → She asked where I lived.\n• "Are you coming?" → He asked if/whether I was coming.\n\nПросьбы:\n• "Please open the window." → She asked me to open.\n• "Don\'t touch that!" → He told me not to touch it.\n\nБэкшифт НЕ нужен для постоянных фактов:\n"The Earth orbits the sun." → She said the Earth orbits the sun.`,
       examples: [
@@ -1584,7 +1583,7 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
   {
     id: 'gd-1-10', level: 'C1', module: 'grammar', block: 1, blockName: 'Грамматика глубоко',
-    order: 10, title: 'Причастия и усложнённые конструкции', duration: '25 min',
+    order: 10, title: 'Причастия и усложнённые конструкции', duration: '25 мин',
     theory: {
       explanation: `Причастия и усложнённые конструкции C1.\n\nPast Participle конструкции:\n• "Written in 1984, the novel remains relevant." (описывает "novel")\n• Пассивное значение: "Surrounded by difficulties, he persevered."\n\nPresent Participle:\n• "Having submitted the report, she relaxed." (= After she had submitted)\n• "Walking home, I noticed something strange." (= While I was walking)\n\nAbsolute constructions:\n• "The report complete, the team left."\n• "Weather permitting, the event will be outdoors."\n\nПридаточные → причастные:\n• "Because she was exhausted, she slept." → Exhausted, she slept.\n• "After he finished, he left." → Having finished, he left.\n\nДанглинг (ОШИБКА):\nНеверно: "Walking to the station, the rain started."\nВерно: "Walking to the station, I got caught in the rain."`,
       examples: [
@@ -1598,9 +1597,9 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"___ the meeting, she headed to the airport." (After she had finished)', options: ['Finished', 'Having finished', 'Being finished', 'Finish'], answer: 'Having finished' },
-      { type: 'fill_blank', question: '"___ in 1889, the Eiffel Tower was originally a temporary structure."', answer: 'Built', hint: 'Прошедшее причастие (построенный)' },
+      { type: 'fill_blank', question: '"___ in 1889, the Eiffel Tower was originally a temporary structure."', answer: 'Built', accept: ['Constructed', 'Completed', 'Opened'], hint: 'Прошедшее причастие (построенный)' },
       { type: 'multiple_choice', question: 'Which sentence has a dangling participle?', options: ['"Having studied hard, she passed."', '"Crossing the road, a car nearly hit me."', '"Exhausted, he fell asleep."', '"Driven by ambition, she reached the top."'], answer: '"Crossing the road, a car nearly hit me."' },
-      { type: 'fill_blank', question: '"Weather ___, the concert will go ahead." (absolute)', answer: 'permitting', hint: 'Если позволит погода' },
+      { type: 'fill_blank', question: '"Weather ___, the concert will go ahead." (absolute)', answer: 'permitting', accept: ['allowing'], hint: 'Если позволит погода' },
       { type: 'multiple_choice', question: '"Surrounded by his supporters, the president spoke." The participle describes:', options: ['supporters', 'speech', 'president', 'The action'], answer: 'president' },
     ],
     quiz: [
@@ -1613,65 +1612,11 @@ export const GRAMMAR_LESSONS: ModuleLesson[] = [
   },
 ]
 
-// ── MODULE METADATA & HELPERS ─────────────────────────────────────────────────
-export type ModuleId = 'business' | 'academic' | 'speaking' | 'grammar'
-
-export interface ModuleMeta {
-  id: ModuleId
-  title: string
-  description: string
-  icon: LucideIcon
-  levels: string
-  lessonCount: number
-  lessons: ModuleLesson[]
+export const MODULE_LESSONS: Record<ModuleId, ModuleLesson[]> = {
+  business: BUSINESS_LESSONS,
+  academic: ACADEMIC_LESSONS,
+  speaking: SPEAKING_LESSONS,
+  grammar: GRAMMAR_LESSONS,
 }
 
-export const MODULES: ModuleMeta[] = [
-  {
-    id: 'business',
-    title: 'Business English',
-    description: 'Деловая коммуникация: переговоры, презентации, отчёты',
-    icon: Briefcase,
-    levels: 'B1–C1',
-    lessonCount: BUSINESS_LESSONS.length,
-    lessons: BUSINESS_LESSONS,
-  },
-  {
-    id: 'academic',
-    title: 'Academic Writing',
-    description: 'IELTS и TOEFL: эссе, Task 1 & 2, академический стиль',
-    icon: GraduationCap,
-    levels: 'B2–C1',
-    lessonCount: ACADEMIC_LESSONS.length,
-    lessons: ACADEMIC_LESSONS,
-  },
-  {
-    id: 'speaking',
-    title: 'Speaking Club',
-    description: 'Разговорная практика: дискуссии, истории, переговоры',
-    icon: MessagesSquare,
-    levels: 'A2–C1',
-    lessonCount: SPEAKING_LESSONS.length,
-    lessons: SPEAKING_LESSONS,
-  },
-  {
-    id: 'grammar',
-    title: 'Grammar Deep Dive',
-    description: 'Глубокое погружение: артикли, времена, условные, инверсия',
-    icon: Type,
-    levels: 'B1–C1',
-    lessonCount: GRAMMAR_LESSONS.length,
-    lessons: GRAMMAR_LESSONS,
-  },
-]
-
-export function getModuleLessons(moduleId: ModuleId): ModuleLesson[] {
-  return MODULES.find(m => m.id === moduleId)?.lessons ?? []
-}
-
-export const ALL_MODULE_LESSONS: ModuleLesson[] = [
-  ...BUSINESS_LESSONS,
-  ...ACADEMIC_LESSONS,
-  ...SPEAKING_LESSONS,
-  ...GRAMMAR_LESSONS,
-]
+export const ALL_MODULE_LESSONS: ModuleLesson[] = Object.values(MODULE_LESSONS).flat()

@@ -49,12 +49,12 @@ export default function LandingPage() {
           <h1 className="text-[clamp(36px,5.2vw,64px)] leading-[1.12] !tracking-[-0.04em]">
             Говори <span className="whitespace-nowrap">по-английски</span>{' '}
             <span className="block">
-              <span aria-hidden className="relative inline-block text-struck/80 mr-[.22em]">
+              <span aria-hidden className="relative inline-block text-struck/80">
                 идеально
                 <svg viewBox="0 0 500 30" preserveAspectRatio="none" className="absolute -left-[3%] top-1/2 w-[106%] h-[.24em] overflow-visible">
                   <path className="pen-strike" pathLength={1} d="M4 17C90 6 180 24 270 12S430 8 496 17" fill="none" stroke="var(--pen)" strokeWidth="9" strokeLinecap="round" />
                 </svg>
-              </span>
+              </span>{' '}
               <span className="inline-block -rotate-[4deg]"><span className="hand pen-write inline-block text-[1.2em]">уверенно</span></span>
             </span>
           </h1>

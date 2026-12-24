@@ -1,15 +1,18 @@
 'use client'
 
+import { WithLevel } from '@/components/WithLevel'
+import type { Level } from '@/lib/levels'
 import { useRef, useState } from 'react'
 import { Bookmark, Check, RefreshCw, Sparkles, Square, Volume2, X } from 'lucide-react'
 import { TextQuestions, TextResult } from '@/components/TextQuestions'
 import { Chip, LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak, stopSpeaking } from '@/lib/speech'
-import { getReadingTexts, type ReadingText } from '@/lib/reading-data'
+import { nextText, type ReadingText } from '@/lib/reading-data'
 import { toast } from '@/components/ui/Toast'
 import { SkeletonCard } from '@/components/ui/Skeleton'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
+import { useDialog } from '@/hooks/useDialog'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { count, WORDS } from '@/lib/plural'
@@ -54,7 +57,7 @@ function renderText(text: string, vocabulary: Record<string, string>, onWordClic
       <span key={i}
         role="button" tabIndex={0}
         onClick={() => onWordClick(p.vocab!)}
-        onKeyDown={(e) => { if (e.key === 'Enter') onWordClick(p.vocab!) }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onWordClick(p.vocab!) } }}
         className="bg-tint-yellow rounded-md px-0.5 cursor-pointer">
         {p.text}
       </span>
@@ -65,8 +68,12 @@ function renderText(text: string, vocabulary: Record<string, string>, onWordClic
 }
 
 export default function ReadingPage() {
-  const [activeLevel, setActiveLevel] = useState('A1')
-  const [entry, setEntry] = useState<ReadingText>(() => getReadingTexts('A1', 1)[0])
+  return <WithLevel>{(level) => <Reading startLevel={level} />}</WithLevel>
+}
+
+function Reading({ startLevel }: { startLevel: Level }) {
+  const [activeLevel, setActiveLevel] = useState(startLevel)
+  const [entry, setEntry] = useState<ReadingText>(() => nextText(startLevel))
   const [popup, setPopup] = useState<VocabItem | null>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const savedWords = useSavedWords()
@@ -77,19 +84,19 @@ export default function ReadingPage() {
 
   const scrollToText = () => topRef.current?.scrollIntoView({ block: 'start' })
 
-  function selectLevel(level: string) {
+  function selectLevel(level: Level) {
     stopSpeaking()
     setActiveLevel(level)
-    setEntry(getReadingTexts(level, 1)[0])
+    setEntry(nextText(level))
     setPopup(null)
     setAnswers({})
     setSpeaking(false)
   }
 
-  function nextText() {
+  function openNext() {
     stopSpeaking()
     scrollToText()
-    setEntry(getReadingTexts(activeLevel, 1)[0])
+    setEntry(nextText(activeLevel, entry.id))
     setPopup(null)
     setAnswers({})
     setSpeaking(false)
@@ -116,7 +123,7 @@ export default function ReadingPage() {
         const vocab: Record<string, string> = data.vocabulary ?? {}
         setEntry({
           id: `ai-${Date.now()}`,
-          level: activeLevel as 'A1' | 'A2' | 'B1' | 'B2' | 'C1',
+          level: activeLevel,
           title: data.title,
           text: data.text,
           highlightWords: data.highlightWords ?? Object.keys(vocab),
@@ -139,7 +146,10 @@ export default function ReadingPage() {
   function answerQuestion(index: number, option: string) {
     const next = { ...answers, [index]: option }
     setAnswers(next)
-    if (entry.questions.every((_, i) => next[i] !== undefined)) awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {})
+    const right = entry.questions.filter((q, i) => next[i] === q.answer).length
+    if (Object.keys(next).length === entry.questions.length && right * 2 >= entry.questions.length) {
+      void awardOnce(`text:${entry.id}`, XP_REWARDS.FLASHCARD_SESSION)
+    }
   }
   const savedInText = Object.keys(entry.vocabulary).filter(savedWords.has).length
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
@@ -179,7 +189,7 @@ export default function ReadingPage() {
         </article>
       )}
 
-      <button onClick={nextText}
+      <button onClick={openNext}
         className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors">
         <RefreshCw className="w-5 h-5" />Новый текст
       </button>
@@ -195,25 +205,39 @@ export default function ReadingPage() {
       </section>
 
       {popup && (
-        <div role="dialog" aria-label={`Перевод: ${popup.word}`}
-          className="fixed z-40 inset-x-4 bottom-24 md:bottom-8 md:left-auto md:right-8 md:w-96 bg-tint-yellow rounded-3xl p-5 shadow-xl shadow-black/15">
-          <div className="flex items-start gap-3">
-            <div className="flex-1 min-w-0 break-words">
-              <p className="text-xl font-semibold">{popup.word}</p>
-              <p className="text-on-yellow">{popup.translation}</p>
-            </div>
-            <button onClick={() => setPopup(null)} aria-label="Закрыть перевод" className="-mt-2 -mr-2 flex items-center justify-center rounded-xl">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          {savedWords.has(popup.word) ? (
-            <p className="flex items-center gap-2 mt-3 font-medium text-on-yellow"><Check className="w-5 h-5" />Уже в словаре</p>
-          ) : (
-            <button onClick={() => handleAddToVocab(popup)} className="w-full mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-background font-medium">
-              <Bookmark className="w-4 h-4" />Сохранить слово
-            </button>
-          )}
+        <WordPopup key={popup.word} item={popup} saved={savedWords.has(popup.word)}
+          onSave={() => handleAddToVocab(popup)} onClose={() => setPopup(null)} />
+      )}
+    </div>
+  )
+}
+
+function WordPopup({ item, saved, onSave, onClose }: {
+  item: VocabItem
+  saved: boolean
+  onSave: () => void
+  onClose: () => void
+}) {
+  // Текст остаётся доступен, поэтому Tab из окна не запираем.
+  const dialog = useDialog<HTMLDivElement>(onClose, false)
+  return (
+    <div ref={dialog} role="dialog" aria-label={`Перевод: ${item.word}`}
+      className="fixed z-40 inset-x-4 bottom-24 md:bottom-8 md:left-auto md:right-8 md:w-96 bg-tint-yellow rounded-3xl p-5 shadow-xl shadow-black/15">
+      <div className="flex items-start gap-3">
+        <div role="status" className="flex-1 min-w-0 break-words">
+          <p lang="en" className="text-xl font-semibold">{item.word}</p>
+          <p className="text-on-yellow">{item.translation}</p>
         </div>
+        <button onClick={onClose} aria-label="Закрыть перевод" className="-mt-2 -mr-2 flex items-center justify-center rounded-xl">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      {saved ? (
+        <p className="flex items-center gap-2 mt-3 font-medium text-on-yellow"><Check className="w-5 h-5" />Уже в словаре</p>
+      ) : (
+        <button onClick={onSave} className="w-full mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-background font-medium">
+          <Bookmark className="w-4 h-4" />Сохранить слово
+        </button>
       )}
     </div>
   )

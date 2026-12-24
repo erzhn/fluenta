@@ -3,8 +3,9 @@ import { useState, useMemo } from 'react'
 import { PHRASAL_VERBS_DATA, searchPhrasalVerbs, getAllPhrasalVerbs } from '@/lib/phrasal-verbs-data'
 import { useSavedWords } from '@/hooks/useSavedWords'
 import { count, plural } from '@/lib/plural'
-import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Check, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { Sparkles, Loader2, Home, Users, Briefcase, Plane, Heart, BookOpen, Check, Search, X, type LucideIcon } from 'lucide-react'
 import { Chip, ChipRow } from '@/components/ui/Chip'
+import { SaveWordButton } from '@/components/vocabulary/SaveWordButton'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 
@@ -69,6 +70,7 @@ export default function PhrasalVerbsPage() {
           type="text"
           value={search}
           onChange={e => setSearch(e.target.value)}
+          aria-label="Поиск фразовых глаголов"
           placeholder="Поиск: turn on, включать, lights..."
           className="w-full bg-card rounded-xl pl-10 pr-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
         />
@@ -113,7 +115,7 @@ export default function PhrasalVerbsPage() {
       <div className="mb-4 p-4 bg-tint-blue rounded-2xl">
         <p className="text-sm font-semibold text-primary mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5"/>AI фразовые глаголы</p>
         <div className="flex gap-2">
-          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} placeholder="work, travel, relationships..."
+          <input value={aiTopic} onChange={e=>setAiTopic(e.target.value)} aria-label="Тема для AI" placeholder="work, travel, relationships..."
             className="flex-1 bg-background rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none min-h-[44px]"/>
           <button onClick={generateVerbs} disabled={aiLoading}
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary-solid hover:opacity-90 disabled:opacity-50 text-white rounded-xl text-sm font-medium min-h-[44px]">
@@ -122,10 +124,14 @@ export default function PhrasalVerbsPage() {
         </div>
         {aiVerbs.length>0&&<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {aiVerbs.map((v,i)=>(
-            <div key={i} className="p-3 rounded-xl bg-background">
-              <p className="text-foreground font-bold text-sm">{v.verb}</p>
-              <p className="text-primary text-sm">{v.meaning}</p>
-              <p className="text-muted-foreground text-sm italic mt-1">&quot;{v.example}&quot;</p>
+            <div key={i} className="flex items-start justify-between gap-3 p-3 rounded-xl bg-background">
+              <div className="min-w-0 break-words">
+                <p lang="en" className="text-foreground font-bold text-sm">{v.verb}</p>
+                <p className="text-primary text-sm">{v.meaning}</p>
+                <p lang="en" className="text-muted-foreground text-sm italic mt-1">&quot;{v.example}&quot;</p>
+              </div>
+              <SaveWordButton word={v.verb} saved={savedWords.has(v.verb)}
+                onToggle={() => void savedWords.toggle({ word: v.verb, translation: v.meaning, context: v.example })} />
             </div>
           ))}
         </div>}
@@ -138,44 +144,29 @@ export default function PhrasalVerbsPage() {
           const isExpanded = expandedVerb === verb.id
 
           return (
-            <div
-              key={verb.id}
-              onClick={() => setExpandedVerb(isExpanded ? null : verb.id)}
-              className="relative border-t border-border py-5 cursor-pointer"
-            >
-              {/* Learned toggle */}
-              <button
-                onClick={e => { e.stopPropagation(); void savedWords.toggle({ word: verb.verb, translation: verb.translation, context: verb.examples[0] }) }}
-                aria-label={isLearned ? 'Убрать из словаря' : 'Добавить в словарь'}
-                className={`absolute top-4 right-0 w-9 h-9 rounded-lg flex items-center justify-center text-sm transition-all ${
-                  isLearned
-                    ? 'bg-marker text-[#1C1633]'
-                    : 'bg-secondary text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {isLearned ? <Check className="w-4 h-4" strokeWidth={2.5} /> : <Plus className="w-4 h-4" />}
-              </button>
+            <div key={verb.id} className="relative border-t border-border py-5">
+              <SaveWordButton word={verb.verb} saved={isLearned} className="absolute top-4 right-0 z-10"
+                onToggle={() => void savedWords.toggle({ word: verb.verb, translation: verb.translation, context: verb.examples[0] })} />
 
-              {/* Verb + translation */}
-              <div className="pr-12">
-                <p className="text-lg font-semibold mb-1"><span className={isLearned ? 'marked' : ''}>{verb.verb}</span></p>
+              <div className="pr-14">
+                <p className="text-lg font-semibold mb-1"><span lang="en" className={isLearned ? 'marked' : ''}>{verb.verb}</span></p>
                 <p className="text-muted-foreground">{verb.translation}</p>
               </div>
 
-              {/* Expanded: examples + flip */}
               {isExpanded && (
                 <div className="mt-3 space-y-2">
                   {verb.examples.map((ex, i) => (
-                    <p key={i} className="text-muted-foreground text-sm italic">«{ex}»</p>
+                    <p key={i} lang="en" className="text-muted-foreground text-sm italic">«{ex}»</p>
                   ))}
                 </div>
               )}
 
-              {!isExpanded && (
-                <p className="text-muted-foreground text-sm mt-3">
-                  {verb.examples.length} {plural(verb.examples.length, ['пример', 'примера', 'примеров'])} · нажми, чтобы открыть
-                </p>
-              )}
+              {/* Нажатие ловит вся карточка, а с клавиатуры доступна сама кнопка. */}
+              <button onClick={() => setExpandedVerb(isExpanded ? null : verb.id)} aria-expanded={isExpanded}
+                className="text-muted-foreground text-sm text-left after:absolute after:inset-0">
+                {isExpanded ? 'Скрыть примеры' : `Показать ${count(verb.examples.length, ['пример', 'примера', 'примеров'])}`}
+                <span className="sr-only">: {verb.verb}</span>
+              </button>
             </div>
           )
         })}

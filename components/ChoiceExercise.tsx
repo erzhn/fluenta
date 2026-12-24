@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { AnswerOption, Feedback } from '@/components/ui/Answer'
+import { AnswerOptions, Feedback } from '@/components/ui/Answer'
 
 export interface Choice { question: string; options: string[]; answer: string; explanation?: string }
 
@@ -20,11 +20,7 @@ export function ChoiceExercise({ exercise, onAnswer, onNext }: {
   return (
     <div className="space-y-5">
       <p className="text-2xl font-semibold leading-snug">{exercise.question}</p>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {exercise.options.map((option) => (
-          <AnswerOption key={option} option={option} answer={exercise.answer} picked={picked} onPick={pick} />
-        ))}
-      </div>
+      <AnswerOptions className="grid sm:grid-cols-2 gap-3" options={exercise.options} answer={exercise.answer} picked={picked} onPick={pick} />
       {picked !== undefined && (
         <Feedback correct={picked === exercise.answer} answer={exercise.answer} note={exercise.explanation} onNext={onNext} />
       )}

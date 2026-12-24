@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { sameAnswer } from '@/lib/answers'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 import { AFFIXES } from '@/lib/word-formation-data'
 
 export default function WordFormationPage() {
@@ -23,7 +23,7 @@ export default function WordFormationPage() {
     const correct = sameAnswer(answer, quizItem.formed)
     setResult(correct)
     setScore(s => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
-    if (correct) awardXP(XP_REWARDS.EXERCISE_CORRECT, 1).catch(() => {})
+    if (correct) void awardOnce(`word:${selected.id}:${quizItem.formed}`, XP_REWARDS.EXERCISE_CORRECT)
   }
 
   function nextQuiz() {

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Lightbulb, MessageSquare, RotateCcw, Volume2, VolumeX } from 'lucide-react'
-import { NEXT_AFTER_CORRECT, sameAnswer } from '@/lib/answers'
+import { matchesAnswer, NEXT_AFTER_CORRECT } from '@/lib/answers'
 import type { ExerciseItem, Lesson } from '@/lib/lessons-data'
 import { PASS_THRESHOLD, xpForLesson } from '@/lib/lesson-progress'
+import { shuffle } from '@/lib/shuffle'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { triggerConfetti } from '@/components/ui/Confetti'
-import { AnswerOption, Feedback } from '@/components/ui/Answer'
+import { AnswerOptions, Feedback } from '@/components/ui/Answer'
 import { Progress } from '@/components/ui/Progress'
 import { Zhan } from '@/components/Zhan'
 import { LessonNotes } from '@/components/LessonNotes'
@@ -17,7 +18,7 @@ import SpeakingExercise from './SpeakingExercise'
 
 function shuffledWords(exercise: ExerciseItem): string[] {
   if (exercise.type !== 'build_sentence' || !exercise.words) return []
-  return [...exercise.words].sort(() => Math.random() - 0.5)
+  return shuffle(exercise.words)
 }
 
 /** Таймер, который сам сбрасывается при уходе с шага. */
@@ -178,7 +179,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
   }
 
   function checkInput() {
-    if (!answered && input.trim()) grade(sameAnswer(input, ex.answer))
+    if (!answered && input.trim()) grade(matchesAnswer(input, ex))
   }
 
   function pickOption(option: string) {
@@ -193,7 +194,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
     setBuilt(sentence)
     setAvail(avail.filter((_, j) => j !== index))
     // Последнее слово на месте: предложение собрано, проверяем сразу.
-    if (avail.length === 1) grade(sentence.join(' ') === ex.answer)
+    if (avail.length === 1) grade(matchesAnswer(sentence.join(' '), ex))
   }
 
   function resetWords() {
@@ -262,11 +263,7 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
           {ex.type === 'multiple_choice' && (
             <>
               <p className={QUESTION}>{ex.question}</p>
-              <div className="space-y-3">
-                {ex.options.map((opt) => (
-                  <AnswerOption key={opt} option={opt} answer={ex.answer} picked={selected ?? undefined} onPick={pickOption} />
-                ))}
-              </div>
+              <AnswerOptions options={ex.options} answer={ex.answer} picked={selected ?? undefined} onPick={pickOption} />
             </>
           )}
 
@@ -302,8 +299,9 @@ function ExercisesStep({ lesson, onNext, module: mod }: { lesson: Lesson; onNext
 }
 
 // ─── Шаг 4: тест ────────────────────────────────────────────
-function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
+function QuizStep({ lesson, guest, alreadyCompleted, onFinish, onBack }: {
   lesson: Lesson
+  guest: boolean
   alreadyCompleted: boolean
   onFinish: (score: number) => void
   onBack: () => void
@@ -347,11 +345,15 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         <p>{finalScore} из {total} правильно</p>
         <p className="mt-1">
           {!pass ? `Чтобы засчитать урок, ответь верно на ${Math.ceil(total * PASS_THRESHOLD)} из ${total}`
+            : guest ? `Войди, чтобы сохранить урок и получить ${xpForLesson(lesson.level)} XP`
             : repeat ? 'Урок уже был пройден, XP за него начислены раньше'
             : <strong className="text-foreground">+{xpForLesson(lesson.level)} XP</strong>}
         </p>
+        {pass && guest && <Link href="/auth/login" className="btn-violet w-full mt-6">Войти и сохранить</Link>}
         {pass
-          ? <button onClick={onBack} className="btn-violet w-full sm:w-auto mt-6">К списку уроков</button>
+          ? guest
+            ? <button onClick={onBack} className="w-full mt-2 font-medium">К списку уроков</button>
+            : <button onClick={onBack} className="btn-violet w-full sm:w-auto mt-6">К списку уроков</button>
           : <button onClick={() => { setCur(0); setChosen([]); setFinalScore(null) }} className="btn-violet w-full sm:w-auto mt-6">
               <RotateCcw className="w-4 h-4" />Пройти тест снова
             </button>}
@@ -365,18 +367,16 @@ function QuizStep({ lesson, alreadyCompleted, onFinish, onBack }: {
         <Feedback key={cur} correct={picked === q.answer} answer={q.answer} nextLabel={isLast ? 'Посмотреть результат' : 'Дальше'} onNext={next} />
       )}>
       <p className={QUESTION}>{q.question}</p>
-      <div className="space-y-3">
-        {q.options.map((opt) => (
-          <AnswerOption key={`${cur}-${opt}`} option={opt} answer={q.answer} picked={picked} onPick={pick} />
-        ))}
-      </div>
+      <AnswerOptions key={cur} options={q.options} answer={q.answer} picked={picked} onPick={pick} />
     </StepFrame>
   )
 }
 
 // ─── Плеер урока ────────────────────────────────────────────
-export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
+export function LessonPlayer({ lesson, guest, alreadyCompleted, onBack, onComplete }: {
   lesson: Lesson
+  /** Без входа урок сохраняется только в этом браузере. */
+  guest: boolean
   alreadyCompleted: boolean
   onBack: () => void
   onComplete: (score: number) => void
@@ -404,7 +404,7 @@ export function LessonPlayer({ lesson, alreadyCompleted, onBack, onComplete }: {
             {step === 'Теория' && <TheoryStep lesson={lesson} onNext={() => setStep('Примеры')} />}
             {step === 'Примеры' && <ExamplesStep lesson={lesson} onNext={() => setStep('Упражнения')} />}
             {step === 'Упражнения' && <ExercisesStep lesson={lesson} onNext={() => setStep('Тест')} module={'module' in lesson ? String(lesson.module) : undefined} />}
-            {step === 'Тест' && <QuizStep lesson={lesson} alreadyCompleted={alreadyCompleted} onFinish={onComplete} onBack={onBack} />}
+            {step === 'Тест' && <QuizStep lesson={lesson} guest={guest} alreadyCompleted={alreadyCompleted} onFinish={onComplete} onBack={onBack} />}
           </motion.div>
         </AnimatePresence>
       </div>

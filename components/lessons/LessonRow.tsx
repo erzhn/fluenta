@@ -1,9 +1,9 @@
 import { ArrowRight, Lock } from 'lucide-react'
 import { PenCheck } from '@/components/ui/Pen'
-import type { Lesson } from '@/lib/lessons-data'
+import type { LessonInfo } from '@/lib/lessons-data'
 
 export function LessonRow({ lesson, unlocked, completed, onClick }: {
-  lesson: Lesson
+  lesson: LessonInfo
   unlocked: boolean
   completed: boolean
   onClick: () => void

@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { extractJSON } from '@/lib/server/json'
 import { hitMemoryLimit } from '@/lib/server/rate-limit'
@@ -20,7 +21,11 @@ it('лимит запросов отдельный для каждого пол�
   expect(hitMemoryLimit('user-a', 3, 60_000)).toBe(true)
 })
 
-it('без входа открыты только лендинг, вход, уроки и API', () => {
+it('без входа закрыты все разделы, кроме уроков', () => {
+  const sections = readdirSync('app/(dashboard)', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `/${e.name}`)
+  expect(sections.filter(isPublicPath)).toEqual(['/lessons'])
   expect(['/', '/auth/login', '/lessons', '/api/ai/chat'].every(isPublicPath)).toBe(true)
-  expect(['/dashboard', '/profile', '/lessons-secret', '/authors'].some(isPublicPath)).toBe(false)
+  expect(['/dashboard', '/profile/edit'].some(isPublicPath)).toBe(false)
+  // Неизвестный адрес не ведёт на вход: гость увидит страницу 404.
+  expect(['/no-such-page', '/reading-list'].every(isPublicPath)).toBe(true)
 })

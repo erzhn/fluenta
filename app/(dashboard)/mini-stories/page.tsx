@@ -2,16 +2,23 @@
 import { useState } from 'react'
 import { MINI_STORIES, MiniStory } from '@/lib/mini-stories-data'
 import { Sparkles, Loader2, Volume2, BookOpen, HelpCircle, ChevronUp, ChevronDown, Check, Plus } from 'lucide-react'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
+import { WithLevel } from '@/components/WithLevel'
+import type { Level } from '@/lib/levels'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { toast } from '@/components/ui/Toast'
 import { count, WORDS } from '@/lib/plural'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { addWords } from '@/lib/user-words'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 export default function MiniStoriesPage() {
-  const [level, setLevel] = useState('A1')
+  return <WithLevel>{(level) => <MiniStories startLevel={level} />}</WithLevel>
+}
+
+function MiniStories({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel] = useState(startLevel)
   const [selected, setSelected] = useState<MiniStory | null>(null)
   const [showVocab, setShowVocab] = useState(false)
   const [showQuestions, setShowQuestions] = useState(false)
@@ -48,6 +55,13 @@ export default function MiniStoriesPage() {
       console.error('[stories]', error)
       toast('Не удалось сохранить слова. Попробуй ещё раз.', 'error')
     }
+  }
+
+  function showAnswers() {
+    if (!selected) return
+    setChecked(true)
+    // XP только за ответы на все вопросы, а не за просмотр готовых.
+    if (selected.questions.every((_, i) => answers[i]?.trim())) void awardOnce(`story:${selected.id}`, XP_REWARDS.FLASHCARD_SESSION)
   }
 
   function close() {
@@ -126,7 +140,7 @@ export default function MiniStoriesPage() {
                     onChange={e => {
                       const n = [...answers]; n[i] = e.target.value; setAnswers(n)
                     }}
-                    placeholder="Твой ответ..."
+                    aria-label={`Ответ на вопрос ${i + 1}`} placeholder="Твой ответ..."
                     className="w-full bg-background rounded-xl px-3 py-2
                       text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50" />
                 ) : (
@@ -138,7 +152,7 @@ export default function MiniStoriesPage() {
               </div>
             ))}
             {!checked && (
-              <button onClick={() => { setChecked(true); awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {}) }}
+              <button onClick={showAnswers}
                 className="w-full py-3 bg-primary-solid hover:opacity-90 text-white font-medium rounded-xl transition-colors">
                 Показать ответы
               </button>
@@ -154,13 +168,8 @@ export default function MiniStoriesPage() {
       <PageHero title="Мини-истории"
         subtitle="Читай историю, учи слова и отвечай на вопросы" />
 
-      <div className="flex items-center gap-2 mb-6 flex-wrap">
-        {['A1','A2','B1','B2','C1'].map(l => (
-          <button key={l} onClick={() => setLevel(l)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-              level === l ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground hover:text-foreground'
-            }`}>{l}</button>
-        ))}
+      <div className="space-y-3 mb-6">
+        <LevelTabs value={level} onChange={setLevel} />
         <button onClick={generateStory} disabled={aiLoading}
           className="flex items-center gap-1.5 px-4 py-2 bg-tint-blue text-primary rounded-xl text-sm font-medium min-h-[44px] disabled:opacity-50">
           {aiLoading?<Loader2 className="w-4 h-4 animate-spin"/>:<Sparkles className="w-4 h-4"/>}

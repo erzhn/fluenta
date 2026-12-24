@@ -4,7 +4,8 @@ import { Check, Rocket, ThumbsUp, BookOpen, Turtle } from 'lucide-react'
 import { scoreTone } from '@/lib/score'
 import { PageHero } from '@/components/ui/PageHero'
 import { count, WORDS } from '@/lib/plural'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { readingSpeed } from '@/lib/reading-speed'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const TEXTS = [
   {
@@ -44,7 +45,7 @@ export default function ReadingSpeedPage() {
   const [textIdx, setTextIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('intro')
   const [startTime, setStartTime] = useState(0)
-  const [wpm, setWpm] = useState(0)
+  const [wpm, setWpm] = useState<number | null>(0)
   const [elapsed, setElapsed] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -64,21 +65,24 @@ export default function ReadingSpeedPage() {
 
   function finishReading() {
     if (timerRef.current) clearInterval(timerRef.current)
-    const minutes = (Date.now() - startTime) / 60000
-    setWpm(Math.round(wordCount / minutes))
+    const speed = readingSpeed(wordCount, Date.now() - startTime)
+    setWpm(speed)
     setPhase('result')
-    awardXP(XP_REWARDS.FLASHCARD_SESSION, 3).catch(() => {})
+    if (speed !== null) void awardOnce(`speed:${text.title}`, XP_REWARDS.FLASHCARD_SESSION)
   }
 
   function nextText() {
     setTextIdx(i => (i + 1) % TEXTS.length)
+    repeat()
+  }
+
+  function repeat() {
     setPhase('intro')
     setElapsed(0)
-    setWpm(0)
   }
 
   const norm = WPM_NORMS[text.level] ?? 180
-  const percentage = Math.min(150, Math.round((wpm / norm) * 100))
+  const percentage = Math.min(150, Math.round(((wpm ?? 0) / norm) * 100))
 
   return (
     <div className="max-w-3xl mx-auto pb-8">
@@ -97,11 +101,11 @@ export default function ReadingSpeedPage() {
 
           <div className="flex gap-2 mb-6 flex-wrap">
             {TEXTS.map((t, i) => (
-              <button key={i} onClick={() => setTextIdx(i)}
+              <button key={i} onClick={() => setTextIdx(i)} aria-pressed={i === textIdx}
                 className={`px-3 py-1.5 rounded-xl text-sm transition-all ${
                   i === textIdx ? 'bg-primary-solid text-white' : 'bg-card text-muted-foreground'
                 }`}>
-                {t.level} · {t.title.split(' ').slice(0, 2).join(' ')}
+                {t.level} · {t.title}
               </button>
             ))}
           </div>
@@ -130,7 +134,17 @@ export default function ReadingSpeedPage() {
         </>
       )}
 
-      {phase === 'result' && (
+      {phase === 'result' && wpm === null && (
+        <div role="status" className="bg-card rounded-3xl p-8 text-center">
+          <h2 className="text-xl font-semibold">Слишком быстро</h2>
+          <p className="text-muted-foreground mt-2">
+            За это время нельзя прочитать {count(wordCount, WORDS)}. Нажми «Прочитал», когда дочитаешь текст до конца.
+          </p>
+          <button onClick={repeat} className="btn-violet w-full mt-6">Попробовать ещё раз</button>
+        </div>
+      )}
+
+      {phase === 'result' && wpm !== null && (
         <>
           <div className="bg-card rounded-3xl p-8 mb-6 text-center">
             <p className="text-muted-foreground text-sm mb-2">Твой результат</p>
@@ -167,7 +181,7 @@ export default function ReadingSpeedPage() {
               className="flex-1 py-3 bg-primary-solid hover:opacity-90 text-white font-semibold rounded-xl transition-colors">
               Следующий текст
             </button>
-            <button onClick={() => { setPhase('intro'); setElapsed(0) }}
+            <button onClick={repeat}
               className="px-5 py-3 bg-secondary hover:bg-secondary/70 text-muted-foreground rounded-xl transition-colors">
               Повторить
             </button>

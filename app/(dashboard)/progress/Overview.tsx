@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowRight, Bookmark, BookOpen, Flame, GraduationCap, Lock, MessageSquare, Zap, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Bookmark, BookOpen, Flame, Lock, MessageSquare, Zap, type LucideIcon } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { AIInsight } from '@/components/ui/AIInsight'
 import { Progress } from '@/components/ui/Progress'
@@ -16,7 +16,8 @@ import { completedLessonIds, countRows, loadActivity, type DayActivity } from '@
 import { listConversations, type ConversationPreview } from '@/lib/chat-history'
 import { localDate, localDateOffset } from '@/lib/date'
 import { getLevelFromXP } from '@/lib/gamification'
-import { LESSONS } from '@/lib/lessons-data'
+import { buildBadges, nearestBadges } from '@/lib/achievements'
+import type { LessonInfo } from '@/lib/lessons-data'
 import { LEVELS, toLevel } from '@/lib/levels'
 import { DAYS, LESSONS_FORMS, plural, WORDS } from '@/lib/plural'
 import { lastDates } from '@/lib/streak'
@@ -39,7 +40,7 @@ interface Stats {
   recent: ConversationPreview[]
 }
 
-export function Overview() {
+export function Overview({ course }: { course: LessonInfo[] }) {
   const { userId, profile, profileLoaded } = useProfile()
   const [stats, setStats] = useState<Stats | null>(null)
   const [failed, setFailed] = useState(false)
@@ -76,11 +77,11 @@ export function Overview() {
   const lessonsCount = stats.lessons.size
   const week = lastDates(7).map((date) => ({ date, minutes: stats.activity.get(date)?.minutes ?? 0 }))
   const weekMinutes = week.reduce((sum, d) => sum + d.minutes, 0)
-  const course = LEVELS.map((lv) => {
-    const lessons = LESSONS.filter((l) => l.level === lv)
+  const byLevel = LEVELS.map((lv) => {
+    const lessons = course.filter((l) => l.level === lv)
     return { level: lv, total: lessons.length, done: lessons.filter((l) => stats.lessons.has(l.id)).length }
   })
-  const currentCourse = course.find((c) => c.level === level)!
+  const currentCourse = byLevel.find((c) => c.level === level)!
 
   async function getInsight() {
     setInsight(await generate<{ insight: string; focus: string }>(
@@ -88,12 +89,7 @@ export function Overview() {
     ))
   }
 
-  const achievements: { icon: LucideIcon; title: string; unlocked: boolean }[] = [
-    { icon: MessageSquare, title: 'Первый диалог', unlocked: stats.dialogs >= 1 },
-    { icon: BookOpen, title: '10 слов', unlocked: stats.words >= 10 },
-    { icon: Flame, title: '7 дней подряд', unlocked: streak >= 7 },
-    { icon: GraduationCap, title: '5 уроков', unlocked: lessonsCount >= 5 },
-  ]
+  const achievements = nearestBadges(buildBadges({ xp, streak, level, lessons: lessonsCount, words: stats.words }), 4)
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-8">
@@ -121,7 +117,7 @@ export function Overview() {
       <section>
         <h2 className="text-xl mb-4">Уроки по уровням</h2>
         <ul className="space-y-3.5">
-          {course.map((c) => (
+          {byLevel.map((c) => (
             <li key={c.level} className="flex items-center gap-4">
               <span className={`w-7 font-semibold ${c.level === level ? 'text-primary' : ''}`}>{c.level}</span>
               <Progress value={c.done / c.total} label={`Уроки ${c.level}`} track="bg-secondary" className="flex-1" />
@@ -146,7 +142,7 @@ export function Overview() {
         </div>
         <ul className="grid grid-cols-4 gap-2 text-center text-sm">
           {achievements.map((a) => (
-            <li key={a.title} className={a.unlocked ? '' : 'text-muted-foreground'}>
+            <li key={a.id} className={a.unlocked ? '' : 'text-muted-foreground'}>
               <span className={`w-14 h-14 rounded-2xl mx-auto mb-2 flex items-center justify-center ${a.unlocked ? 'bg-marker text-[#1C1633]' : 'bg-card'}`}>
                 {a.unlocked ? <a.icon className="w-6 h-6" /> : <Lock className="w-5 h-5" />}
               </span>

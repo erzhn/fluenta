@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Send, RefreshCw } from 'lucide-react'
+import { PenLine, Send, RefreshCw } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
+import { toast } from '@/components/ui/Toast'
 import { WritingFeedback, type FeedbackData } from '@/components/WritingFeedback'
+import { useDraft } from '@/hooks/useDraft'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
+import type { Level } from '@/lib/levels'
 import { count, WORDS } from '@/lib/plural'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const TOPICS: Record<string, string[]> = {
   A1: ['My family', 'My home', 'My daily routine', 'My favourite food', 'My weekend'],
@@ -18,21 +21,22 @@ const TOPICS: Record<string, string[]> = {
 }
 
 const MIN_WORDS: Record<string, number> = {
-  A1: 100, A2: 200, B1: 300, B2: 300, C1: 300,
+  A1: 30, A2: 60, B1: 120, B2: 180, C1: 250,
 }
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
+const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1']
 
+interface Draft { level: Level; topic: string; text: string }
+
+const newDraft = (level: Level): Draft => ({ level, topic: TOPICS[level][0], text: '' })
 
 function wordCount(text: string) {
   return text.trim().split(/\s+/).filter(Boolean).length
 }
 
-
-export function Essay() {
-  const [level, setLevel] = useState('A1')
-  const [topic, setTopic] = useState(TOPICS['A1'][0])
-  const [text, setText] = useState('')
+export function Essay({ startLevel }: { startLevel: Level }) {
+  const [draft, setDraft] = useDraft('essay', () => newDraft(startLevel))
+  const { level, topic, text } = draft
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<FeedbackData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +51,7 @@ export function Essay() {
     setError(null)
     try {
       setResult(await postJSON<FeedbackData>('/api/ai/writing-check', { text, level, topic }))
-      void awardXP(XP_REWARDS.WRITING_CHECK)
+      void awardOnce(`essay:${topic}`, XP_REWARDS.WRITING_CHECK)
     } catch (e) {
       setError(apiErrorMessage(e))
     } finally {
@@ -55,10 +59,17 @@ export function Essay() {
     }
   }
 
-  function reset() {
-    setText('')
+  /** Закрывает разбор. Текст остаётся, чтобы его можно было исправить и проверить ещё раз. */
+  function edit() {
     setResult(null)
     setError(null)
+  }
+
+  function clear() {
+    const previous = draft
+    setDraft({ ...draft, text: '' })
+    edit()
+    toast('Текст удалён', 'info', { label: 'Вернуть', onClick: () => setDraft(previous) })
   }
 
   return (
@@ -73,7 +84,7 @@ export function Essay() {
             <label className="text-foreground text-sm font-semibold mb-3 block">Твой уровень</label>
             <div className="flex gap-2 flex-wrap">
               {LEVELS.map(l => (
-                <button key={l} onClick={() => { setLevel(l); setTopic(TOPICS[l][0]) }}
+                <button key={l} onClick={() => { setDraft({ ...draft, level: l, topic: TOPICS[l][0] }) }}
                   aria-pressed={level === l}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${level === l ? 'bg-primary-solid text-white' : 'bg-background text-muted-foreground hover:text-foreground'}`}>
                   {l}
@@ -87,7 +98,7 @@ export function Essay() {
             <label className="text-foreground text-sm font-semibold mb-3 block">Тема</label>
             <div className="flex flex-col gap-2">
               {TOPICS[level].map(t => (
-                <button key={t} onClick={() => setTopic(t)}
+                <button key={t} onClick={() => setDraft({ ...draft, topic: t })} aria-pressed={topic === t}
                   className={`text-left px-4 py-2.5 rounded-xl text-sm transition-all ${topic === t ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground bg-secondary'}`}>
                   {t}
                 </button>
@@ -105,7 +116,7 @@ export function Essay() {
             </div>
             <textarea
               value={text}
-              onChange={e => setText(e.target.value)}
+              onChange={e => setDraft({ ...draft, text: e.target.value })}
               maxLength={5000}
               aria-label="Текст сочинения"
               placeholder="Начни писать здесь..."
@@ -132,7 +143,7 @@ export function Essay() {
       )}
 
       {error && (
-        <div className="bg-tint-coral rounded-2xl px-5 py-4 text-destructive text-sm">
+        <div role="alert" className="bg-tint-coral rounded-2xl px-5 py-4 text-destructive text-sm">
           {error}
         </div>
       )}
@@ -141,12 +152,18 @@ export function Essay() {
       <AnimatePresence>
         {result && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h3 className="text-foreground font-bold text-lg">Результат · Тема: {topic} · {level}</h3>
-              <button onClick={reset}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-muted-foreground hover:text-foreground text-sm transition-colors">
-                <RefreshCw className="w-3.5 h-3.5" /> Написать снова
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={edit}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-solid text-white text-sm font-semibold hover:opacity-90 transition-opacity">
+                  <PenLine className="w-3.5 h-3.5" /> Исправить текст
+                </button>
+                <button onClick={clear}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-muted-foreground hover:text-foreground text-sm transition-colors">
+                  <RefreshCw className="w-3.5 h-3.5" /> Новое сочинение
+                </button>
+              </div>
             </div>
             <WritingFeedback data={result} originalText={text} />
           </motion.div>

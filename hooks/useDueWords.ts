@@ -3,11 +3,11 @@ import { usePathname } from 'next/navigation'
 import { countDueWords } from '@/lib/user-words'
 import { useProfile } from '@/components/ProfileProvider'
 
-/** Число слов на повторение. Обновляется при переходе между страницами. */
-export function useDueWords(): number {
+/** Число слов на повторение, null пока не загружено. Обновляется при переходе между страницами. */
+export function useDueWords(): number | null {
   const { userId } = useProfile()
   const pathname = usePathname()
-  const [due, setDue] = useState(0)
+  const [due, setDue] = useState<number | null>(null)
 
   useEffect(() => {
     if (!userId) return

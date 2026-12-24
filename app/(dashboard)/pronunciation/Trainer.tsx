@@ -4,54 +4,16 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mic, MicOff, Volume2, ChevronRight, RefreshCw, Play, Check, X, Turtle, Rabbit, Footprints, Target, BarChart3, Lightbulb, Flame, Drama, BookOpen, Users, Waves } from 'lucide-react'
 import { scoreTone } from '@/lib/score'
+import { LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
+import type { Level } from '@/lib/levels'
 import { useRecognition } from '@/hooks/useRecognition'
 import { DAYS, plural } from '@/lib/plural'
-import { matchScore, speak, stopSpeaking } from '@/lib/speech'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { READ_PARAGRAPHS, SHADOW_PHRASES } from '@/lib/pronunciation-data'
+import { diffWords, matchScore, speak, stopSpeaking } from '@/lib/speech'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 // ── Data ───────────────────────────────────────────────────────────────────────
-type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1'
-const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1']
-
-interface Phrase { text: string; phonetics: string[] }
-
-const SHADOW_PHRASES: Record<Level, Phrase[]> = {
-  A1: [
-    { text: 'Hello my name is Alex',    phonetics: ['həˈloʊ','maɪ','neɪm','ɪz','ˈælɪks'] },
-    { text: 'I live in a big city',     phonetics: ['aɪ','lɪv','ɪn','ə','bɪɡ','ˈsɪti'] },
-    { text: 'What time is it',          phonetics: ['wɒt','taɪm','ɪz','ɪt'] },
-    { text: 'I like coffee and tea',    phonetics: ['aɪ','laɪk','ˈkɒfi','ænd','tiː'] },
-    { text: 'She has a beautiful house',phonetics: ['ʃiː','hæz','ə','ˈbjuːtɪfʊl','haʊs'] },
-  ],
-  A2: [
-    { text: 'Could you help me find the station',   phonetics: ['kʊd','juː','help','miː','faɪnd','ðə','ˈsteɪʃən'] },
-    { text: 'I usually wake up at seven o clock',   phonetics: ['aɪ','ˈjuːʒuəli','weɪk','ʌp','æt','ˈsevən','əˈklɒk'] },
-    { text: 'The weather is nice today isn it',     phonetics: ['ðə','ˈweðər','ɪz','naɪs','təˈdeɪ','ˈɪznt'] },
-  ],
-  B1: [
-    { text: 'I ve been learning English for two years now',       phonetics: ['aɪv','bɪn','ˈlɜːnɪŋ','ˈɪŋɡlɪʃ','fɔː','tuː','jɪərz','naʊ'] },
-    { text: 'If I had more time I would travel the world',        phonetics: ['ɪf','aɪ','hæd','mɔː','taɪm','aɪ','wʊd','ˈtræv(ə)l','ðə','wɜːld'] },
-    { text: 'She said she was feeling much better',               phonetics: ['ʃiː','sed','ʃiː','wɒz','ˈfiːlɪŋ','mʌtʃ','ˈbetər'] },
-  ],
-  B2: [
-    { text: 'The results of the study were quite surprising to the researchers',  phonetics: ['ðə','rɪˈzʌlts','əv','ðə','ˈstʌdi','wər','kwaɪt','səˈpraɪzɪŋ','tə','ðə','rɪˈsɜːtʃərz'] },
-    { text: 'Despite the rain they decided to go ahead with the outdoor event',   phonetics: ['dɪˈspaɪt','ðə','reɪn','ðeɪ','dɪˈsaɪdɪd','tə','ɡəʊ','əˈhed','wɪð','ðə','ˈaʊtdɔː','ɪˈvent'] },
-  ],
-  C1: [
-    { text: 'The extent to which technology has transformed our daily lives is truly remarkable',       phonetics: ['ðə','ɪkˈstent','tə','wɪtʃ','tekˈnɒlədʒi','hæz','trænsˈfɔːmd','ˈaʊər','ˈdeɪli','laɪvz','ɪz','ˈtruːli','rɪˈmɑːkəb(ə)l'] },
-    { text: 'Notwithstanding the challenges the team persevered and ultimately succeeded', phonetics: ['ˌnɒtwɪθˈstændɪŋ','ðə','ˈtʃælɪndʒɪz','ðə','tiːm','ˌpɜːsɪˈvɪəd','ænd','ˈʌltɪmɪtli','səkˈsiːdɪd'] },
-  ],
-}
-
-const READ_PARAGRAPHS: Record<Level, string> = {
-  A1: 'My name is Anna. I am from Russia. I live in Moscow. I have a cat. Her name is Luna. I love my cat.',
-  A2: 'Every morning I wake up at seven. I have breakfast and then I go to work. I take the bus. My office is in the city centre. I finish work at five o clock.',
-  B1: "Last summer, I decided to travel to London for the first time. The city was amazing — full of history, culture, and incredible food. I visited the British Museum and took a boat trip on the Thames. It was an unforgettable experience.",
-  B2: "Remote work has fundamentally changed how people think about productivity and work-life balance. While some employees thrive in home environments, others struggle with isolation and the blurring of professional boundaries.",
-  C1: "The proliferation of digital technologies has engendered profound transformations in societal structures, challenging long-established norms and prompting a re-evaluation of what it means to be connected in the modern era.",
-}
-
 const FREE_TOPICS = [
   'Опиши свою комнату',
   'Расскажи о вчерашнем дне',
@@ -104,7 +66,7 @@ function parseSession(raw: string | null): SessionData {
   try { return raw ? { ...emptySession(), ...JSON.parse(raw) } : emptySession() } catch { return emptySession() }
 }
 
-function saveScore(mode: string, score: number, sound?: string) {
+function saveScore(mode: string, phrase: string, score: number, sound?: string) {
   const d = parseSession(localStorage.getItem(SESSION_KEY))
   d.attempts++
   d.totalScore += score
@@ -121,19 +83,11 @@ function saveScore(mode: string, score: number, sound?: string) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(d))
   window.dispatchEvent(new Event(SESSION_EVENT))
   // Начисляем XP за удачную попытку произношения (единый пункт для всех режимов)
-  if (score >= 80) void awardXP(XP_REWARDS.PRONUNCIATION, 1)
+  if (score >= 80) void awardOnce(`phrase:${phrase}`, XP_REWARDS.PRONUNCIATION)
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const glass = 'bg-card backdrop-blur-xl'
-
-function norm(t: string) { return t.toLowerCase().replace(/[^a-z\s]/g, '').trim() }
-
-function diffWords(target: string, spoken: string) {
-  const tw = norm(target).split(/\s+/)
-  const sw = norm(spoken).split(/\s+/)
-  return tw.map((w) => ({ word: w, ok: sw.includes(w) }))
-}
 
 const toneFor = (score: number) => scoreTone(score, 90, 60)
 function labelFor(score: number) {
@@ -170,23 +124,9 @@ function Waveform({ active }: { active: boolean }) {
   )
 }
 
-function LevelTabs({ value, onChange }: { value: Level; onChange: (l: Level) => void }) {
-  return (
-    <div className="flex gap-1">
-      {LEVELS.map((l) => (
-        <button key={l} onClick={() => onChange(l)}
-          className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${
-            value === l ? 'bg-primary-solid text-white' : 'text-muted-foreground hover:text-foreground bg-background'
-          }`}>{l}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 // ── Mode 1: Shadowing ──────────────────────────────────────────────────────────
-function ShadowingTab() {
-  const [level, setLevel]     = useState<Level>('A1')
+function ShadowingTab({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel]     = useState(startLevel)
   const [idx, setIdx]         = useState(0)
   const speech = useRecognition()
   const recording = speech.recording
@@ -230,7 +170,7 @@ function ShadowingTab() {
       const s = matchScore(phrase.text, text)
       setScore(s)
       setDiff(diffWords(phrase.text, text))
-      saveScore('shadowing', s)
+      saveScore('shadowing', phrase.text, s)
     })
     if (!started) stopVoice()
   }
@@ -264,10 +204,7 @@ function ShadowingTab() {
 
   return (
     <div className={`${glass} rounded-2xl p-5 sm:p-6 space-y-5`}>
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <span className="text-muted-foreground text-sm">Уровень</span>
-        <LevelTabs value={level} onChange={changeLevel} />
-      </div>
+      <LevelTabs value={level} onChange={changeLevel} />
 
       {/* Progress dots */}
       <div className="flex gap-1.5">
@@ -346,8 +283,8 @@ function ShadowingTab() {
 }
 
 // ── Mode 2: Read Aloud ─────────────────────────────────────────────────────────
-function ReadAloudTab() {
-  const [level, setLevel]   = useState<Level>('A1')
+function ReadAloudTab({ startLevel }: { startLevel: Level }) {
+  const [level, setLevel]   = useState(startLevel)
   const speech = useRecognition()
   const recording = speech.recording
   const [score, setScore]   = useState<number | null>(null)
@@ -362,7 +299,7 @@ function ReadAloudTab() {
       const s = matchScore(para, text)
       setScore(s)
       setDiff(diffWords(para, text))
-      saveScore('read-aloud', s)
+      saveScore('read-aloud', para, s)
     }, true)
   }
 
@@ -370,10 +307,7 @@ function ReadAloudTab() {
 
   return (
     <div className={`${glass} rounded-2xl p-5 sm:p-6 space-y-5`}>
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <span className="text-muted-foreground text-sm">Уровень</span>
-        <LevelTabs value={level} onChange={(l) => { speech.reset(); setLevel(l); reset() }} />
-      </div>
+      <LevelTabs value={level} onChange={(l) => { speech.reset(); setLevel(l); reset() }} />
 
       <div className="bg-background rounded-xl p-4">
         <p className="text-muted-foreground text-sm mb-2">Читай вслух:</p>
@@ -418,6 +352,7 @@ function ReadAloudTab() {
 
 // ── Mode 3: 30 Seconds Free Speech ────────────────────────────────────────────
 const FREE_SECONDS = 30
+const MIN_FREE_WORDS = 10
 
 function FreeSpeechTab() {
   const [topicIdx, setTopicIdx] = useState(0)
@@ -436,7 +371,7 @@ function FreeSpeechTab() {
     setTimeLeft(FREE_SECONDS)
     const started = speech.start((text) => {
       setDone(true)
-      if (text) void awardXP(XP_REWARDS.EXERCISE_CORRECT, 1)
+      if (text.split(/\s+/).length >= MIN_FREE_WORDS) void awardOnce(`speech:${topic}`, XP_REWARDS.EXERCISE_CORRECT)
     }, true)
     if (started) deadline.current = Date.now() + FREE_SECONDS * 1000
   }
@@ -546,7 +481,7 @@ function MinimalPairsTab() {
     setGuess(which)
     const ok = which === target
     setCorrect(ok)
-    saveScore('minimal-pairs', ok ? 100 : 0, pair.sound)
+    saveScore('minimal-pairs', `${pair.word1} / ${pair.word2}`, ok ? 100 : 0, pair.sound)
     setTimeout(() => setPhase('speak'), 1000)
   }
 
@@ -556,7 +491,7 @@ function MinimalPairsTab() {
       if (!text) return
       const s = matchScore(word, text)
       setSpokenScore(s)
-      saveScore('minimal-pairs', s, pair.sound)
+      saveScore('minimal-pairs', word, s, pair.sound)
       setPhase('result')
     })
   }
@@ -588,9 +523,9 @@ function MinimalPairsTab() {
       </div>
       {phase === 'listen' && (
         <div className="space-y-3">
-          <p className="text-center text-muted-foreground text-sm">Нажми на слова чтобы услышать разницу, потом:</p>
+          <p className="text-center text-muted-foreground text-sm">Нажми на слова, чтобы услышать разницу, потом:</p>
           <button onClick={startGuess} className="w-full py-3 rounded-xl bg-primary-solid text-white font-bold text-sm inline-flex items-center justify-center gap-2">
-            <Target className="w-4 h-4" strokeWidth={2} /> Угадай какое слово!
+            <Target className="w-4 h-4" strokeWidth={2} /> Угадай, какое слово!
           </button>
         </div>
       )}
@@ -651,7 +586,7 @@ function TongueTwistersTab() {
       if (!text) return
       const s = matchScore(tt, text)
       setScores((prev) => ({ ...prev, [speed]: s }))
-      saveScore('tongue-twister', s)
+      saveScore('tongue-twister', tt, s)
     })
   }
 
@@ -670,7 +605,7 @@ function TongueTwistersTab() {
       </div>
       <div className="flex gap-2 justify-center">
         {(['slow','normal','fast'] as const).map((s) => (
-          <button key={s} onClick={() => setSpeed(s)}
+          <button key={s} onClick={() => setSpeed(s)} aria-pressed={speed === s}
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
               speed === s ? 'bg-primary-solid text-white' : 'bg-background text-muted-foreground hover:text-foreground'
             }`}>
@@ -733,7 +668,7 @@ function ProgressPanel() {
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="bg-background rounded-xl p-3">
           <p className="text-2xl font-bold text-primary">{data.attempts}</p>
-          <p className="text-muted-foreground text-sm">попыток</p>
+          <p className="text-muted-foreground text-sm">{plural(data.attempts, ['попытка', 'попытки', 'попыток'])}</p>
         </div>
         <div className="bg-background rounded-xl p-3">
           <p className={`text-2xl font-bold ${data.attempts > 0 ? toneFor(avg) : ''}`}>{avg}%</p>
@@ -770,7 +705,7 @@ const MODES: { id: Mode; label: string; icon: typeof Drama }[] = [
   { id: 'twister', label: 'Скороговорки',     icon: Waves },
 ]
 
-export function Trainer() {
+export function Trainer({ startLevel }: { startLevel: Level }) {
   const [mode, setMode]           = useState<Mode>('shadow')
 
   return (
@@ -782,7 +717,7 @@ export function Trainer() {
         {/* Mode tabs */}
         <div className="flex flex-wrap gap-2">
           {MODES.map((m) => (
-            <button key={m.id} onClick={() => setMode(m.id)}
+            <button key={m.id} onClick={() => setMode(m.id)} aria-pressed={mode === m.id}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 mode === m.id
                   ? 'bg-primary-solid text-white'
@@ -797,8 +732,8 @@ export function Trainer() {
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
               <motion.div key={mode} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                {mode === 'shadow'  && <ShadowingTab />}
-                {mode === 'read'    && <ReadAloudTab />}
+                {mode === 'shadow'  && <ShadowingTab startLevel={startLevel} />}
+                {mode === 'read'    && <ReadAloudTab startLevel={startLevel} />}
                 {mode === 'free'    && <FreeSpeechTab />}
                 {mode === 'pairs'   && <MinimalPairsTab />}
                 {mode === 'twister' && <TongueTwistersTab />}

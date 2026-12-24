@@ -17,8 +17,9 @@ import { useProfile } from '@/components/ProfileProvider'
 import { importLegacyWords } from '@/lib/legacy-words'
 import { grade, LAST_BOX, studyQueue, type SRSState } from '@/lib/leitner'
 import { count, DAYS, plural, WORDS } from '@/lib/plural'
-import { addWords, listWords, removeWord, saveCardState, toCardState, wordKey } from '@/lib/user-words'
+import { addWords, listWords, removeWord, restoreWord, saveCardState, toCardState, wordKey } from '@/lib/user-words'
 import { VOCABULARY, type VocabWord } from '@/lib/vocabulary-data'
+import { shuffle } from '@/lib/shuffle'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 import type { VocabWord as SavedWord } from '@/types'
 
@@ -69,15 +70,6 @@ type Mode = (typeof MODES)[number]['id']
 
 const DONE = 'bg-tint-blue text-on-blue rounded-2xl text-center p-8'
 const GRADE = 'flex-1 flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium min-h-14 transition-colors'
-
-function shuffle<T>(items: readonly T[]): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 export default function VocabularyPage() {
   const { userId } = useProfile()
@@ -346,10 +338,21 @@ function MyWords({ words, reload }: { words: SavedWord[]; reload: () => Promise<
   const [session, setSession] = useState<SavedWord[] | null>(null)
   const due = words.filter((w) => new Date(w.next_review).toISOString() <= now)
 
-  async function remove(word: string) {
+  async function restore(word: SavedWord) {
     try {
-      await removeWord(word)
+      await restoreWord(word)
       await reload()
+    } catch (error) {
+      console.error('[vocabulary]', error)
+      toast('Не удалось вернуть слово.', 'error')
+    }
+  }
+
+  async function remove(word: SavedWord) {
+    try {
+      await removeWord(word.word)
+      await reload()
+      toast(`Слово «${word.word}» удалено`, 'info', { label: 'Вернуть', onClick: () => void restore(word) })
     } catch (error) {
       console.error('[vocabulary]', error)
       toast('Не удалось удалить слово.', 'error')
@@ -395,7 +398,7 @@ function MyWords({ words, reload }: { words: SavedWord[]; reload: () => Promise<
             <button onClick={() => void speak(w.word, { rate: 0.9 })} aria-label={`Послушать ${w.word}`} className={ROW_ICON}>
               <Volume2 className="w-5 h-5" />
             </button>
-            <button onClick={() => void remove(w.word)} aria-label={`Удалить ${w.word}`} className={`${ROW_ICON} -mr-3 hover:text-destructive`}>
+            <button onClick={() => void remove(w)} aria-label={`Удалить ${w.word}`} className={`${ROW_ICON} -mr-3 hover:text-destructive`}>
               <Trash2 className="w-5 h-5" />
             </button>
           </li>

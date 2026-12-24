@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { LogIn, LogOut, User, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { NAV_GROUPS, isActivePath } from "@/lib/navigation";
 import { useProfile } from "@/components/ProfileProvider";
 import { Logo } from "@/components/Logo";
+import { useDialog } from "@/hooks/useDialog";
 import { useDueWords } from "@/hooks/useDueWords";
 
 function NavContent({ onItemClick }: { onItemClick?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { status } = useProfile();
-  const vocabDueCount = useDueWords();
+  const vocabDueCount = useDueWords() ?? 0;
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -80,6 +80,23 @@ function NavContent({ onItemClick }: { onItemClick?: () => void }) {
   );
 }
 
+function Drawer({ onClose }: { onClose: () => void }) {
+  const ref = useDialog<HTMLDivElement>(onClose);
+  return (
+    <div
+      ref={ref}
+      role="dialog" aria-modal="true" aria-label="Меню"
+      className="drawer-in md:hidden fixed inset-y-0 left-0 z-50 w-72"
+    >
+      <button onClick={onClose} aria-label="Закрыть меню"
+        className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-secondary flex items-center justify-center">
+        <X className="w-4 h-4 text-muted-foreground" />
+      </button>
+      <NavContent onItemClick={onClose} />
+    </div>
+  );
+}
+
 export function Sidebar({ mobileOpen, onMobileClose }: { mobileOpen: boolean; onMobileClose: () => void }) {
   return (
     <>
@@ -89,31 +106,12 @@ export function Sidebar({ mobileOpen, onMobileClose }: { mobileOpen: boolean; on
       </aside>
 
       {/* Mobile */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="md:hidden fixed inset-0 z-50 bg-black/40"
-            onClick={onMobileClose}
-          />
-        )}
-        {mobileOpen && (
-          <motion.div
-            key="drawer"
-            role="dialog" aria-modal="true" aria-label="Меню"
-            initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="md:hidden fixed inset-y-0 left-0 z-50 w-72"
-          >
-            <button onClick={onMobileClose} aria-label="Закрыть меню"
-              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
-            <NavContent onItemClick={onMobileClose} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <>
+          <div className="anim-in md:hidden fixed inset-0 z-50 bg-black/40" onClick={onMobileClose} />
+          <Drawer onClose={onMobileClose} />
+        </>
+      )}
     </>
   );
 }

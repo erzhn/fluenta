@@ -1,4 +1,4 @@
-/** Логотип Fluenta: буква F, перекладина которой проведена ручкой. Те же фигуры в public/logo-icon.svg и иконках. */
+/** Логотип Fluenta: буква F, перекладина которой проведена ручкой. Те же фигуры в app/icon.svg и иконках. */
 export function Logo({ className = 'w-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" aria-hidden className={`shrink-0 h-auto ${className}`}>

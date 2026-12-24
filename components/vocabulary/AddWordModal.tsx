@@ -1,23 +1,19 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from '@/components/ui/Toast'
+import { useDialog } from '@/hooks/useDialog'
 import { addWords } from '@/lib/user-words'
 
 const INPUT = 'w-full bg-card rounded-2xl px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const LABEL = 'block text-sm text-muted-foreground mb-2'
 
 export function AddWordModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
+  const dialog = useDialog<HTMLFormElement>(onClose)
   const [word, setWord] = useState('')
   const [translation, setTranslation] = useState('')
   const [context, setContext] = useState('')
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   async function submit() {
     setSaving(true)
@@ -39,7 +35,7 @@ export function AddWordModal({ onClose, onAdded }: { onClose: () => void; onAdde
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <form role="dialog" aria-modal="true" aria-labelledby="add-word-title"
+      <form ref={dialog} role="dialog" aria-modal="true" aria-labelledby="add-word-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); void submit() }}
         className="bg-popover rounded-3xl p-6 w-full max-w-sm space-y-4">

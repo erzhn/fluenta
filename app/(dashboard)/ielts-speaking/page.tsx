@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/Toast'
 import { useRecognition } from '@/hooks/useRecognition'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { speak, stopSpeaking } from '@/lib/speech'
+import { shuffle } from '@/lib/shuffle'
 import { awardXP, XP_REWARDS } from '@/lib/xp'
 
 // ─── Data ──────────────────────────────────────────────────────────────
@@ -62,7 +63,7 @@ const PART3_QUESTIONS = [
 
 function pickPart1Questions(): string[] {
   const topicKeys = Object.keys(TOPICS) as (keyof typeof TOPICS)[]
-  const shuffled = [...topicKeys].sort(() => Math.random() - 0.5)
+  const shuffled = shuffle(topicKeys)
   const primary = shuffled[0]
   const secondary = shuffled[1]
   const qs = [...TOPICS[primary]]
@@ -78,10 +79,11 @@ interface FeedbackResult {
   fluency: number
   lexical: number
   grammar: number
-  pronunciation: number
   band: number
   tips: string[]
 }
+
+const NO_ANSWER = '(no answer)'
 
 type Phase = 'intro' | 'speaking' | 'done'
 
@@ -93,6 +95,7 @@ export default function IELTSSpeakingPage() {
   const [part1Questions, setPart1Questions] = useState<string[]>(pickPart1Questions)
   const [cardIdx, setCardIdx] = useState(pickCard)
   const [transcript, setTranscript] = useState('')
+  const [answered, setAnswered] = useState(false)
   const [feedback, setFeedback] = useState<FeedbackResult | null>(null)
   const [feedbackLoading, setFeedbackLoading] = useState(false)
   const [ttsActive, setTtsActive] = useState(false)
@@ -131,7 +134,8 @@ export default function IELTSSpeakingPage() {
   }
 
   function submitAnswer() {
-    const answer = partTranscript || '(no answer)'
+    const answer = partTranscript || NO_ANSWER
+    if (partTranscript) setAnswered(true)
     const label = part === 2 ? 'Part 2 (Long Turn)' : `Part ${part} Q${questionIdx + 1}`
     setTranscript((t) => `${t}\n${label}: ${answer}`)
     speech.reset()
@@ -158,7 +162,7 @@ export default function IELTSSpeakingPage() {
     stopSpeaking()
     speech.reset()
     setPart(0); setPhase('intro'); setQuestionIdx(0)
-    setTranscript(''); setFeedback(null)
+    setTranscript(''); setAnswered(false); setFeedback(null)
     setPart1Questions(pickPart1Questions()); setCardIdx(pickCard())
   }
 
@@ -190,9 +194,9 @@ export default function IELTSSpeakingPage() {
               className="bg-card rounded-3xl p-6 space-y-5">
               <div className="text-center space-y-3">
                 <GraduationCap className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
-                <h2 className="text-foreground font-bold text-xl">Готовы к экзамену?</h2>
+                <h2 className="text-foreground font-bold text-xl">Готов к экзамену?</h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Симуляция IELTS Speaking состоит из 3 частей. Говорите чётко по-английски — AI оценит вас по официальным критериям.
+                  Симуляция IELTS Speaking состоит из 3 частей. Говори по-английски, а AI оценит ответы по трём официальным критериям.
                 </p>
               </div>
               <div className="space-y-2">
@@ -248,6 +252,7 @@ export default function IELTSSpeakingPage() {
                   maxTime={maxSpeakTime}
                   onStop={speech.stop}
                   onSubmit={submitAnswer}
+                  onRetry={startRecording}
                   phase={phase}
                   showDoneMsg={showDoneMsg}
                 />
@@ -284,6 +289,7 @@ export default function IELTSSpeakingPage() {
                   maxTime={maxSpeakTime}
                   onStop={speech.stop}
                   onSubmit={submitAnswer}
+                  onRetry={startRecording}
                   phase={phase}
                   showDoneMsg={false}
                 />
@@ -296,6 +302,7 @@ export default function IELTSSpeakingPage() {
                   maxTime={maxSpeakTime}
                   onStop={speech.stop}
                   onSubmit={submitAnswer}
+                  onRetry={startRecording}
                   phase="done"
                   showDoneMsg={showDoneMsg}
                 />
@@ -336,6 +343,7 @@ export default function IELTSSpeakingPage() {
                   maxTime={maxSpeakTime}
                   onStop={speech.stop}
                   onSubmit={submitAnswer}
+                  onRetry={startRecording}
                   phase={phase}
                   showDoneMsg={showDoneMsg}
                 />
@@ -351,10 +359,11 @@ export default function IELTSSpeakingPage() {
                 <div className="bg-card rounded-3xl p-6 text-center space-y-4">
                   <PartyPopper className="w-12 h-12 mx-auto text-primary" strokeWidth={1.5} />
                   <h2 className="text-foreground font-bold text-xl">Экзамен завершён!</h2>
-                  <p className="text-muted-foreground text-sm">Нажмите кнопку ниже, чтобы получить оценку IELTS от AI-экзаменатора.</p>
-                  <button onClick={getFeedback}
-                    className="btn-violet w-full">
-                    Получить оценку IELTS
+                  <p className="text-muted-foreground text-sm">
+                    {answered ? 'Нажми кнопку ниже, чтобы получить оценку от AI-экзаменатора.' : 'Ни один ответ не записался, поэтому оценивать нечего. Проверь микрофон и пройди экзамен ещё раз.'}
+                  </p>
+                  <button onClick={answered ? getFeedback : reset} className="btn-violet w-full">
+                    {answered ? 'Получить оценку IELTS' : 'Начать заново'}
                   </button>
                 </div>
               )}
@@ -369,7 +378,7 @@ export default function IELTSSpeakingPage() {
               {feedback && !feedbackLoading && (
                 <div className="space-y-4">
                   <div className="bg-card rounded-3xl p-6 text-center space-y-2">
-                    <p className="text-muted-foreground text-sm">Общий балл IELTS</p>
+                    <p className="text-muted-foreground text-sm">Примерный балл IELTS</p>
                     <div className={`text-7xl font-bold tabular-nums ${bandColor}`}>{feedback.band}</div>
                     <p className="text-muted-foreground text-sm">из 9 возможных</p>
                   </div>
@@ -380,7 +389,6 @@ export default function IELTSSpeakingPage() {
                       { label: 'Fluency & Coherence', score: feedback.fluency },
                       { label: 'Lexical Resource', score: feedback.lexical },
                       { label: 'Grammatical Range', score: feedback.grammar },
-                      { label: 'Pronunciation', score: feedback.pronunciation },
                     ].map(({ label, score }) => (
                       <div key={label} className="space-y-1.5">
                         <div className="flex justify-between text-sm">
@@ -397,6 +405,7 @@ export default function IELTSSpeakingPage() {
                         </div>
                       </div>
                     ))}
+                    <p className="text-muted-foreground text-sm">Произношение не оценивается: AI видит только текст ответа. Проверь его в разделе «Произношение».</p>
                   </div>
 
                   <div className="bg-card rounded-3xl p-5 space-y-3">
@@ -436,6 +445,7 @@ interface RecordingPanelProps {
   showDoneMsg: boolean
   onStop: () => void
   onSubmit: () => void
+  onRetry: () => void
 }
 
 /** Секунды до нуля, затем onDone. Отсчёт идёт от момента появления компонента. */
@@ -491,7 +501,9 @@ function SpeakTimer({ seconds, onDone }: { seconds: number; onDone: () => void }
   )
 }
 
-function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg, onStop, onSubmit }: RecordingPanelProps) {
+const SECONDARY = 'flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-semibold text-sm transition-colors'
+
+function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg, onStop, onSubmit, onRetry }: RecordingPanelProps) {
   if (showDoneMsg) {
     return (
       <div className="flex items-center justify-center gap-3 py-5 rounded-3xl bg-card">
@@ -505,6 +517,9 @@ function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg
     <div className="space-y-3">
       {phase === 'speaking' && <SpeakTimer seconds={maxTime} onDone={onStop} />}
 
+      {phase === 'done' && !partTranscript && (
+        <p role="status" className="px-4 py-3 rounded-xl bg-tint-yellow text-sm">Ответ не записался. Проверь микрофон и попробуй ещё раз.</p>
+      )}
       {partTranscript && (
         <div className="px-4 py-3 rounded-xl bg-background text-sm text-foreground min-h-[60px] leading-relaxed">
           {partTranscript}
@@ -520,11 +535,15 @@ function RecordingPanel({ recording, partTranscript, maxTime, phase, showDoneMsg
           </button>
         )}
         {phase === 'done' && (
-          <button onClick={onSubmit}
-            className="btn-violet flex-1">
-            Следующий вопрос
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="flex-1 grid sm:grid-cols-2 gap-3">
+            <button onClick={onSubmit} className={`${partTranscript ? 'btn-violet' : SECONDARY} sm:order-last`}>
+              {partTranscript ? 'Следующий вопрос' : 'Пропустить вопрос'}
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <button onClick={onRetry} className={partTranscript ? SECONDARY : 'btn-violet'}>
+              <Mic className="w-4 h-4" />Записать ещё раз
+            </button>
+          </div>
         )}
       </div>
     </div>

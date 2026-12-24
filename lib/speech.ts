@@ -137,11 +137,29 @@ export function startRecognition({ onText, onEnd, continuous = false }: {
   return recognition
 }
 
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+
+/** Слова без знаков. Распознавание пишет числа цифрами: «7:00» вместо seven o'clock. */
+function spokenWords(text: string): string[] {
+  return text.toLowerCase()
+    .replace(/\b(\d+):00\b/g, "$1 o'clock")
+    .replace(/\b\d+\b/g, (n) => NUMBERS[Number(n)] ?? n)
+    .replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean)
+}
+
+/** Какие слова образца прозвучали. */
+export function diffWords(target: string, spoken: string): { word: string; ok: boolean }[] {
+  const heard = spokenWords(spoken)
+  return target.split(/\s+/)
+    .map((word) => ({ word, key: spokenWords(word)[0] }))
+    .filter(({ key }) => key)
+    .map(({ word, key }) => ({ word, ok: heard.includes(key) }))
+}
+
 /** Доля слов образца, которые удалось распознать, в процентах. Повторы и порядок учитываются. */
 export function matchScore(original: string, heard: string): number {
-  const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean)
-  const a = words(original)
-  const b = words(heard)
+  const a = spokenWords(original)
+  const b = spokenWords(heard)
   if (!a.length) return 0
   // Длина наибольшей общей подпоследовательности слов
   let row = new Array<number>(b.length + 1).fill(0)

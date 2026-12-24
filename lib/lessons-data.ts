@@ -1,7 +1,8 @@
 export type ExerciseItem =
-  | { type: 'fill_blank'; question: string; answer: string; hint?: string; options?: never; words?: never }
-  | { type: 'multiple_choice'; question: string; options: string[]; answer: string; hint?: string; words?: never }
-  | { type: 'build_sentence'; question?: string; words: string[]; answer: string; hint?: string; options?: never }
+  // accept: другие верные ответы, кроме основного
+  | { type: 'fill_blank'; question: string; answer: string; accept?: string[]; hint?: string; options?: never; words?: never }
+  | { type: 'multiple_choice'; question: string; options: string[]; answer: string; accept?: never; hint?: string; words?: never }
+  | { type: 'build_sentence'; question?: string; words: string[]; answer: string; accept?: string[]; hint?: string; options?: never }
 
 export interface Lesson {
   id: string
@@ -22,6 +23,10 @@ export interface Lesson {
     answer: string
   }>
 }
+
+/** Строка оглавления: урок без теории и заданий. */
+export type LessonInfo = Omit<Lesson, 'theory' | 'exercises' | 'quiz'>
+
 export const LESSONS: Lesson[] = [
 
   // ── A1 Block 1: Знакомство ──────────────────────────────────────────────────
@@ -102,7 +107,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'Как пишется число 15?', options: ['fifty', 'fifteen', 'fiveteen', 'fifth'], answer: 'fifteen' },
       { type: 'multiple_choice', question: 'Как пишется число 40?', options: ['fourty', 'forty', 'four-ty', 'fority'], answer: 'forty' },
-      { type: 'fill_blank', question: 'I am ___ years old. (20)', answer: 'twenty', hint: 'напиши число словом' },
+      { type: 'fill_blank', question: 'I am ___ years old. (20)', answer: 'twenty', accept: ['20'], hint: 'напиши число словом' },
       { type: 'multiple_choice', question: 'Что означает "thirty-five"?', options: ['13', '53', '35', '55'], answer: '35' },
       { type: 'multiple_choice', question: 'Как написать 100?', options: ['hundred', 'one hundreds', 'one hundred', 'a hundreds'], answer: 'one hundred' },
     ],
@@ -168,7 +173,7 @@ export const LESSONS: Lesson[] = [
     ],
     quiz: [
       { question: 'Как по-английски "фиолетовый"?', options: ['pink', 'purple', 'orange', 'grey'], answer: 'purple' },
-      { question: 'Правильный порядок: "новая маленькая машина"?', options: ['a small new car', 'a new small car', 'new small a car', 'car new small a'], answer: 'a new small car' },
+      { question: 'Правильный порядок: "новая маленькая машина"?', options: ['a small new car', 'a car small new', 'new small a car', 'car new small a'], answer: 'a small new car' },
       { question: '"Cold" — антоним к...', options: ['slow', 'small', 'hot', 'bad'], answer: 'hot' },
       { question: 'Как по-английски "серый"?', options: ['brown', 'green', 'grey', 'black'], answer: 'grey' },
       { question: '"Good" — антоним к...', options: ['slow', 'small', 'cold', 'bad'], answer: 'bad' },
@@ -224,7 +229,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'Как по-английски "бабушка" (неформально)?', options: ['grandmother', 'grandma', 'grandpa', 'granny-mother'], answer: 'grandma' },
       { type: 'multiple_choice', question: 'Как сказать "сестра Марии"?', options: ['Maria sister', 'sister of Maria', 'Maria\'s sister', 'Marias sister'], answer: 'Maria\'s sister' },
       { type: 'multiple_choice', question: '"Aunt" — это...', options: ['дядя', 'двоюродная сестра', 'тётя', 'невестка'], answer: 'тётя' },
-      { type: 'fill_blank', question: 'My father\'s mother is my ___.', answer: 'grandmother', hint: 'мать отца — это...' },
+      { type: 'fill_blank', question: 'My father\'s mother is my ___.', answer: 'grandmother', accept: ['grandma', 'granny'], hint: 'мать отца — это...' },
       { type: 'multiple_choice', question: '"Cousin" — это...', options: ['брат', 'сестра', 'дядя', 'двоюродный брат или сестра'], answer: 'двоюродный брат или сестра' },
     ],
     quiz: [
@@ -372,18 +377,18 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'multiple_choice', question: 'Правильный порядок: "Я обычно читаю перед сном"', options: ['I read usually before bed.', 'Usually I before bed read.', 'I usually read before bed.', 'I read before bed usually.'], answer: 'I usually read before bed.' },
+      { type: 'multiple_choice', question: 'Правильный порядок: "Я обычно читаю перед сном"', options: ['I read usually before bed.', 'Usually I before bed read.', 'I usually read before bed.', 'I before bed usually read.'], answer: 'I usually read before bed.' },
       { type: 'fill_blank', question: 'She is ___ late for class. (никогда)', answer: 'never' },
       { type: 'multiple_choice', question: '"Sometimes" означает...', options: ['всегда', 'обычно', 'иногда', 'никогда'], answer: 'иногда' },
       { type: 'fill_blank', question: 'He ___ goes to the gym. (часто — often)', answer: 'often' },
-      { type: 'multiple_choice', question: 'Правильно: "Он всегда счастлив"', options: ['He always is happy.', 'Always he is happy.', 'He is always happy.', 'He is happy always.'], answer: 'He is always happy.' },
+      { type: 'multiple_choice', question: 'Правильно: "Он всегда счастлив"', options: ['He always is happy.', 'Always he is happy.', 'He is always happy.', 'He happy always is.'], answer: 'He is always happy.' },
     ],
     quiz: [
       { question: '"Always" означает...', options: ['иногда', 'никогда', 'редко', 'всегда'], answer: 'всегда' },
       { question: 'I ___ eat breakfast. (никогда)', options: ['always', 'usually', 'never', 'often'], answer: 'never' },
-      { question: 'Правильно: "Мы часто готовим вместе"', options: ['We often cook together.', 'We cook often together.', 'Often we cook together.', 'We cook together often.'], answer: 'We often cook together.' },
+      { question: 'Правильно: "Мы часто готовим вместе"', options: ['We often cook together.', 'We cook we often together.', 'Often cook we together.', 'We are often cook together.'], answer: 'We often cook together.' },
       { question: '"Rarely" означает...', options: ['всегда', 'часто', 'редко', 'иногда'], answer: 'редко' },
-      { question: 'Правильно: "Она обычно устаёт по понедельникам"', options: ['She is usually tired on Mondays.', 'She usually is tired on Mondays.', 'Usually she tired is on Mondays.', 'She tired usually is on Mondays.'], answer: 'She is usually tired on Mondays.' },
+      { question: 'Правильно: "Она обычно устаёт по понедельникам"', options: ['She is usually tired on Mondays.', 'She usually tired on Mondays.', 'Usually she tired is on Mondays.', 'She tired usually is on Mondays.'], answer: 'She is usually tired on Mondays.' },
     ],
   },
 
@@ -675,7 +680,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'fill_blank', question: 'She ___ swim very well.', answer: 'can' },
-      { type: 'fill_blank', question: 'I ___ drive. I never learned.', answer: 'can\'t' },
+      { type: 'fill_blank', question: 'I ___ drive. I never learned.', answer: 'can\'t', accept: ['don\'t'] },
       { type: 'multiple_choice', question: 'Can you cook? ___, I can.', options: ['No', 'Not', 'Yes', 'Do'], answer: 'Yes' },
       { type: 'multiple_choice', question: 'Как спросить "Умеешь ли ты петь?"', options: ['Do you can sing?', 'Can you sing?', 'Are you can sing?', 'Can you to sing?'], answer: 'Can you sing?' },
       { type: 'multiple_choice', question: 'Прошедшее от "can" — это...', options: ['canned', 'could', 'can\'t', 'was can'], answer: 'could' },
@@ -736,7 +741,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'She is ___ teacher.', options: ['a', 'an', 'the', '—'], answer: 'a' },
       { type: 'multiple_choice', question: 'He is ___ engineer.', options: ['a', 'an', 'the', '—'], answer: 'an' },
-      { type: 'fill_blank', question: 'Close ___ door, please.', answer: 'the', hint: 'конкретная дверь = the' },
+      { type: 'fill_blank', question: 'Close ___ door, please.', answer: 'the', accept: ['your', 'that', 'this'], hint: 'конкретная дверь = the' },
       { type: 'multiple_choice', question: 'I drink ___ coffee every morning. (вообще)', options: ['a', 'an', 'the', '—'], answer: '—' },
       { type: 'multiple_choice', question: 'I saw ___ film. ___ film was great.', options: ['a / The', 'the / A', 'an / The', 'a / A'], answer: 'a / The' },
     ],
@@ -764,8 +769,8 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'You ___ wear a seatbelt. (обязательно)', answer: 'must' },
-      { type: 'fill_blank', question: 'You ___ run in the corridor. (запрет)', answer: 'mustn\'t' },
+      { type: 'fill_blank', question: 'You ___ wear a seatbelt. (обязательно)', answer: 'must', accept: ['have to'] },
+      { type: 'fill_blank', question: 'You ___ run in the corridor. (запрет)', answer: 'mustn\'t', accept: ['can\'t'] },
       { type: 'multiple_choice', question: '"Mustn\'t" означает...', options: ['не нужно', 'нельзя', 'можно не', 'надо'], answer: 'нельзя' },
       { type: 'multiple_choice', question: 'Прошедшее от must:', options: ['musted', 'must have', 'had to', 'was must'], answer: 'had to' },
       { type: 'multiple_choice', question: 'Пациент болен. Совет:', options: ['You must see a doctor.', 'You mustn\'t see a doctor.', 'You should not see a doctor.', 'You can\'t see a doctor.'], answer: 'You must see a doctor.' },
@@ -829,7 +834,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'I promise I ___ be late. (не опоздаю)', answer: 'won\'t' },
       { type: 'multiple_choice', question: '"Won\'t" — это...', options: ['will', 'will not', 'would not', 'was not'], answer: 'will not' },
       { type: 'multiple_choice', question: '___ you help me, please?', options: ['Do', 'Are', 'Will', 'Going to'], answer: 'Will' },
-      { type: 'fill_blank', question: 'She ___ be here at 8 tomorrow.', answer: 'will' },
+      { type: 'fill_blank', question: 'She ___ be here at 8 tomorrow.', answer: 'will', accept: ['should', 'might', 'may'] },
     ],
     quiz: [
       { question: 'Спонтанное решение — "Я открою окно":', options: ['I\'m going to open the window.', 'I\'ll open the window.', 'I open the window.', 'I am opening the window.'], answer: 'I\'ll open the window.' },
@@ -1042,7 +1047,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'fill_blank', question: 'I ___ (used to) smoke, but I stopped.', answer: 'used to' },
-      { type: 'fill_blank', question: 'She ___ (used to, отрицание) like vegetables.', answer: 'didn\'t use to' },
+      { type: 'fill_blank', question: 'She ___ (used to, отрицание) like vegetables.', answer: 'didn\'t use to', accept: ['never used to'] },
       { type: 'multiple_choice', question: '"Used to" означает...', options: ['привычка сейчас', 'привычка в прошлом (уже нет)', 'будущая привычка', 'текущее действие'], answer: 'привычка в прошлом (уже нет)' },
       { type: 'multiple_choice', question: 'Did you ___ live here?', options: ['used to', 'use to', 'using to', 'used'], answer: 'use to' },
       { type: 'fill_blank', question: 'He ___ (used to) be very shy.', answer: 'used to' },
@@ -1103,9 +1108,9 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'If you heat ice, it ___ (melt).', answer: 'melts', hint: 'Zero Conditional: оба глагола в Present Simple' },
+      { type: 'fill_blank', question: 'If you heat ice, it ___ (melt).', answer: 'melts', accept: ['will melt'], hint: 'Zero Conditional: оба глагола в Present Simple' },
       { type: 'multiple_choice', question: 'Zero Conditional используется для...', options: ['будущих планов', 'общих фактов и истин', 'нереальных ситуаций', 'прошлых событий'], answer: 'общих фактов и истин' },
-      { type: 'fill_blank', question: 'If you don\'t eat, you ___ (get) hungry.', answer: 'get' },
+      { type: 'fill_blank', question: 'If you don\'t eat, you ___ (get) hungry.', answer: 'get', accept: ['will get'] },
       { type: 'multiple_choice', question: 'Правильная форма: "If it snows, the roads ___ dangerous."', options: ['will be', 'are', 'were', 'would be'], answer: 'are' },
       { type: 'multiple_choice', question: '"When" в Zero Conditional означает...', options: ['только иногда', 'то же, что if', 'в будущем', 'в прошлом'], answer: 'то же, что if' },
     ],
@@ -1193,7 +1198,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I wish I ___ (be) taller.', answer: 'was', hint: 'wish + Past Simple' },
+      { type: 'fill_blank', question: 'I wish I ___ (be) taller.', answer: 'was', accept: ['were'], hint: 'wish + Past Simple' },
       { type: 'fill_blank', question: 'She wishes she ___ (can) drive.', answer: 'could', hint: 'wish + could' },
       { type: 'multiple_choice', question: '"I wish I had more money" означает...', options: ['У меня много денег.', 'У меня нет денег, и я хочу иметь больше.', 'Я буду иметь больше денег.', 'Мне дали деньги.'], answer: 'У меня нет денег, и я хочу иметь больше.' },
       { type: 'multiple_choice', question: 'I wish it ___ (not rain) today.', options: ['doesn\'t rain', 'won\'t rain', 'wasn\'t raining', 'isn\'t raining'], answer: 'wasn\'t raining' },
@@ -1223,7 +1228,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'You ___ eat more vegetables. (совет)', answer: 'should' },
+      { type: 'fill_blank', question: 'You ___ eat more vegetables. (совет)', answer: 'should', accept: ['ought to'] },
       { type: 'fill_blank', question: 'You ___ smoke. (плохой совет = shouldn\'t)', answer: 'shouldn\'t' },
       { type: 'multiple_choice', question: 'Should — это...', options: ['сильная обязанность', 'запрет', 'совет/рекомендация', 'разрешение'], answer: 'совет/рекомендация' },
       { type: 'multiple_choice', question: '___ I take an umbrella?', options: ['Must', 'Should', 'Will', 'Am'], answer: 'Should' },
@@ -1289,7 +1294,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'Это правило в школе. Используй:', options: ['must', 'have to', 'should', 'might'], answer: 'have to' },
       { type: 'multiple_choice', question: '"Mustn\'t" vs "don\'t have to": "нельзя" — это...', options: ['don\'t have to', 'mustn\'t', 'shouldn\'t', 'can\'t'], answer: 'mustn\'t' },
       { type: 'multiple_choice', question: '"Не обязательно" — это...', options: ['mustn\'t', 'don\'t have to', 'can\'t', 'shouldn\'t'], answer: 'don\'t have to' },
-      { type: 'fill_blank', question: 'You ___ smoke here. (строгий запрет)', answer: 'mustn\'t' },
+      { type: 'fill_blank', question: 'You ___ smoke here. (строгий запрет)', answer: 'mustn\'t', accept: ['can\'t'] },
     ],
     quiz: [
       { question: 'Ты сам решил позвонить маме. Скажи:', options: ['I have to call Mum.', 'I must call Mum.', 'I should call Mum.', 'I can call Mum.'], answer: 'I must call Mum.' },
@@ -1345,11 +1350,11 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I ___ to call the doctor.', answer: 'need' },
-      { type: 'fill_blank', question: 'You ___ (needn\'t) wait for me.', answer: 'needn\'t' },
+      { type: 'fill_blank', question: 'I ___ to call the doctor.', answer: 'need', accept: ['have', 'want', 'ought'] },
+      { type: 'fill_blank', question: 'You ___ (needn\'t) wait for me.', answer: 'needn\'t', accept: ['don\'t need to', 'don\'t have to'] },
       { type: 'multiple_choice', question: '"Needn\'t" означает...', options: ['запрещено', 'не нужно', 'обязательно', 'можно'], answer: 'не нужно' },
       { type: 'multiple_choice', question: '___ I need to book in advance?', options: ['Should', 'Must', 'Do', 'Am'], answer: 'Do' },
-      { type: 'fill_blank', question: 'She ___ to finish the report today.', answer: 'needs' },
+      { type: 'fill_blank', question: 'She ___ to finish the report today.', answer: 'needs', accept: ['has', 'wants'] },
     ],
     quiz: [
       { question: 'You ___ bring money — I\'ll pay. (не нужно)', options: ['needn\'t', 'mustn\'t', 'can\'t', 'shouldn\'t'], answer: 'needn\'t' },
@@ -1377,7 +1382,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'Совет: "Тебе стоит спать больше":', options: ['You must sleep more.', 'You should sleep more.', 'You have to sleep more.', 'You can sleep more.'], answer: 'You should sleep more.' },
       { type: 'multiple_choice', question: 'Умение в прошлом: "Я умел кататься на велосипеде":', options: ['I can ride a bike.', 'I could ride a bike.', 'I must ride a bike.', 'I should ride a bike.'], answer: 'I could ride a bike.' },
-      { type: 'fill_blank', question: 'You ___ smoke here. (запрет)', answer: 'mustn\'t' },
+      { type: 'fill_blank', question: 'You ___ smoke here. (запрет)', answer: 'mustn\'t', accept: ['can\'t'] },
       { type: 'multiple_choice', question: 'Внешняя обязанность (правило):', options: ['must', 'could', 'should', 'have to'], answer: 'have to' },
       { type: 'multiple_choice', question: 'Нет необходимости: "Тебе не нужно готовить":', options: ['You mustn\'t cook.', 'You don\'t have to cook.', 'You can\'t cook.', 'You shouldn\'t cook.'], answer: 'You don\'t have to cook.' },
     ],
@@ -1537,7 +1542,7 @@ export const LESSONS: Lesson[] = [
       { question: 'She ___ (cook) when I arrived.', options: ['cooked', 'cook', 'was cooking', 'is cooking'], answer: 'was cooking' },
       { question: 'I used to ___ in Moscow.', options: ['lived', 'living', 'live', 'lives'], answer: 'live' },
       { question: 'If it ___ (rain), plants grow.', options: ['rained', 'rains', 'will rain', 'is raining'], answer: 'rains' },
-      { question: 'I wish I ___ (speak) French.', options: ['speak', 'spoke', 'could speak', 'will speak'], answer: 'could speak' },
+      { question: 'I wish I ___ (speak) French.', options: ['speak', 'speaking', 'could speak', 'will speak'], answer: 'could speak' },
       { question: 'You ___ see a doctor. (совет)', options: ['must', 'have to', 'should', 'can'], answer: 'should' },
       { question: 'I have lived here ___ 2018.', options: ['for', 'during', 'since', 'from'], answer: 'since' },
       { question: 'Have you finished ___?', options: ['already', 'just', 'yet', 'never'], answer: 'yet' },
@@ -1564,7 +1569,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'If I ___ (be) rich, I would travel the world.', answer: 'were', hint: 'Second Conditional: If + Past Simple' },
+      { type: 'fill_blank', question: 'If I ___ (be) rich, I would travel the world.', answer: 'were', accept: ['was'], hint: 'Second Conditional: If + Past Simple' },
       { type: 'fill_blank', question: 'She would buy a car if she ___ (have) enough money.', answer: 'had' },
       { type: 'multiple_choice', question: 'What ___ you do if you found a wallet?', options: ['will', 'would', 'do', 'did'], answer: 'would' },
       { type: 'multiple_choice', question: 'Second Conditional описывает...', options: ['реальные будущие события', 'воображаемые/нереальные ситуации', 'общие факты', 'прошлые события'], answer: 'воображаемые/нереальные ситуации' },
@@ -1628,7 +1633,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'We wouldn\'t have been late if we ___ (leave) earlier.', answer: 'had left' },
       { type: 'multiple_choice', question: 'Third Conditional используется для...', options: ['реальных будущих ситуаций', 'нереальных настоящих ситуаций', 'воображаемых прошлых ситуаций', 'общих истин'], answer: 'воображаемых прошлых ситуаций' },
       { type: 'multiple_choice', question: 'If I had known, I ___ (help) you.', options: ['help', 'would help', 'will help', 'would have helped'], answer: 'would have helped' },
-      { type: 'fill_blank', question: 'He ___ (call) if he had had your number.', answer: 'would have called' },
+      { type: 'fill_blank', question: 'He ___ (call) if he had had your number.', answer: 'would have called', accept: ['could have called', 'might have called'] },
     ],
     quiz: [
       { question: 'If you ___ (come) earlier, you would have met her.', options: ['came', 'come', 'had come', 'would come'], answer: 'had come' },
@@ -1656,16 +1661,16 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"If I had slept more, I wouldn\'t be so tired now." — тип смешанного условного:', options: ['Прошлое → настоящее', 'Настоящее → прошлое', 'Оба настоящие', 'Оба прошлые'], answer: 'Прошлое → настоящее' },
       { type: 'fill_blank', question: 'If I ___ (study) law, I would be a lawyer now.', answer: 'had studied' },
-      { type: 'fill_blank', question: 'If she weren\'t so busy, she ___ (help) yesterday.', answer: 'would have helped' },
+      { type: 'fill_blank', question: 'If she weren\'t so busy, she ___ (help) yesterday.', answer: 'would have helped', accept: ['could have helped', 'might have helped'] },
       { type: 'multiple_choice', question: 'Mixed Conditional позволяет...', options: ['использовать только Past Simple', 'смешивать времена из разных условных', 'избегать would', 'только описывать будущее'], answer: 'смешивать времена из разных условных' },
       { type: 'multiple_choice', question: 'Если результат = сейчас, используй в главном предложении:', options: ['would have + pp', 'would + verb', 'will + verb', 'might have + pp'], answer: 'would + verb' },
     ],
     quiz: [
       { question: 'If he had worked harder, he ___ (be) CEO now.', options: ['would be', 'would have been', 'will be', 'had been'], answer: 'would be' },
-      { question: 'If I ___ (not be) so impatient, I would have waited.', options: ['wasn\'t', 'aren\'t', 'weren\'t', 'hadn\'t been'], answer: 'weren\'t' },
+      { question: 'If I ___ (not be) so impatient, I would have waited.', options: ['won\'t be', 'aren\'t', 'weren\'t', 'wouldn\'t be'], answer: 'weren\'t' },
       { question: 'Смешанное условное: прошлая причина → настоящий результат — структура:', options: ['If + PS, would + verb', 'If + PP, would + verb', 'If + PP, would have + pp', 'If + PS, would have + pp'], answer: 'If + PP, would + verb' },
       { question: 'She would know the answer if she ___ (study) harder.', options: ['studied', 'had studied', 'studies', 'would study'], answer: 'had studied' },
-      { question: 'If I ___ (be) taller, I would have become a model.', options: ['was', 'were', 'had been', 'am'], answer: 'were' },
+      { question: 'If I ___ (be) taller, I would have become a model.', options: ['would be', 'were', 'will be', 'am'], answer: 'were' },
     ],
   },
 
@@ -1691,7 +1696,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'If only I ___ (study) harder at school!', answer: 'had studied' },
     ],
     quiz: [
-      { question: 'I wish I ___ (be) taller. (сейчас)', options: ['am', 'was', 'were', 'have been'], answer: 'were' },
+      { question: 'I wish I ___ (be) taller. (сейчас)', options: ['am', 'will be', 'were', 'have been'], answer: 'were' },
       { question: 'I wish I ___ (not eat) that cake. (прошлое)', options: ['didn\'t eat', 'hadn\'t eaten', 'don\'t eat', 'wouldn\'t eat'], answer: 'hadn\'t eaten' },
       { question: 'I wish you ___ (stop) talking! (раздражение)', options: ['stop', 'stopped', 'would stop', 'had stopped'], answer: 'would stop' },
       { question: 'If only = ...', options: ['более слабая форма wish', 'более сильная форма wish', 'форма unless', 'форма although'], answer: 'более сильная форма wish' },
@@ -1716,7 +1721,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'When I arrived, she ___ (leave) already.', answer: 'had already left', hint: 'действие, произошедшее раньше = Past Perfect' },
+      { type: 'fill_blank', question: 'When I arrived, she ___ (already/leave).', answer: 'had already left', hint: 'действие, произошедшее раньше = Past Perfect' },
       { type: 'fill_blank', question: 'He ___ (never/see) snow before.', answer: 'had never seen' },
       { type: 'multiple_choice', question: 'By the time we arrived, the film ___ (start).', options: ['started', 'has started', 'had started', 'was starting'], answer: 'had started' },
       { type: 'multiple_choice', question: 'Past Perfect = had + ...', options: ['V1 (base form)', 'V2 (past simple)', 'V3 (past participle)', '-ing form'], answer: 'V3 (past participle)' },
@@ -1749,7 +1754,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'When I got home, my family ___ (eat) dinner.', options: ['ate', 'was eating', 'had eaten', 'has eaten'], answer: 'had eaten' },
       { type: 'fill_blank', question: 'She was happy because she ___ (pass) her exam.', answer: 'had passed' },
       { type: 'multiple_choice', question: 'I bought the dress that I ___ (see) in the window.', options: ['saw', 'had seen', 'see', 'have seen'], answer: 'had seen' },
-      { type: 'fill_blank', question: 'After he ___ (read) the letter, he called her.', answer: 'had read' },
+      { type: 'fill_blank', question: 'After he ___ (read) the letter, he called her.', answer: 'had read', accept: ['read'] },
       { type: 'multiple_choice', question: 'Какое действие произошло ПЕРВЫМ? "When I arrived, they had already eaten."', options: ['I arrived', 'They ate', 'Одновременно', 'Невозможно определить'], answer: 'They ate' },
     ],
     quiz: [
@@ -1776,11 +1781,11 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'She was tired because she ___ (work) all day.', answer: 'had been working', hint: 'длительность до момента в прошлом' },
+      { type: 'fill_blank', question: 'She was tired because she ___ (work) all day.', answer: 'had been working', accept: ['had worked'], hint: 'длительность до момента в прошлом' },
       { type: 'multiple_choice', question: 'Past Perfect Progressive акцентирует...', options: ['завершённость действия', 'длительность действия до прошлого момента', 'привычку в прошлом', 'воображаемое прошлое'], answer: 'длительность действия до прошлого момента' },
-      { type: 'fill_blank', question: 'He ___ (run) for an hour when he got injured.', answer: 'had been running' },
+      { type: 'fill_blank', question: 'He ___ (run) for an hour when he got injured.', answer: 'had been running', accept: ['had run'] },
       { type: 'multiple_choice', question: 'Форма Past Perfect Progressive:', options: ['had + V3', 'was/were + -ing', 'had been + -ing', 'have been + -ing'], answer: 'had been + -ing' },
-      { type: 'fill_blank', question: 'You ___ (wait) for an hour when she arrived.', answer: 'had been waiting' },
+      { type: 'fill_blank', question: 'You ___ (wait) for an hour when she arrived.', answer: 'had been waiting', accept: ['had waited'] },
     ],
     quiz: [
       { question: 'My hands were dirty because I ___ (garden).', options: ['gardened', 'had gardened', 'had been gardening', 'was gardening'], answer: 'had been gardening' },
@@ -1809,7 +1814,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'В рассказе фоновое действие передаётся через:', options: ['Past Simple', 'Past Progressive', 'Past Perfect', 'Past Perfect Progressive'], answer: 'Past Progressive' },
       { type: 'multiple_choice', question: 'Основные события рассказа в порядке:', options: ['Past Perfect', 'Past Progressive', 'Past Simple', 'Past Perfect Progressive'], answer: 'Past Simple' },
       { type: 'fill_blank', question: 'She ___ (walk) home when it started to rain.', answer: 'was walking', hint: 'фоновое действие' },
-      { type: 'fill_blank', question: 'By the time I arrived, they ___ (leave).', answer: 'had left', hint: 'более раннее действие' },
+      { type: 'fill_blank', question: 'By the time I arrived, they ___ (leave).', answer: 'had left', accept: ['had already left'], hint: 'более раннее действие' },
       { type: 'multiple_choice', question: '"She was tired because she had been cooking all day" — had been cooking =', options: ['действие до этого момента', 'фоновое действие одновременно', 'основное событие', 'воображаемое прошлое'], answer: 'действие до этого момента' },
     ],
     quiz: [
@@ -1838,9 +1843,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"By the time" используется с:', options: ['Past Simple', 'Past Progressive', 'Past Perfect', 'Present Simple'], answer: 'Past Perfect' },
       { type: 'multiple_choice', question: '"While" вводит:', options: ['основное событие (PS)', 'фоновое действие (PP Cont)', 'более раннее действие (PP)', 'текущее состояние'], answer: 'фоновое действие (PP Cont)' },
-      { type: 'fill_blank', question: 'He left ___ years ago.', answer: 'two', hint: 'ago = прошлое' },
+      { type: 'fill_blank', question: 'He left two years ___. (назад)', answer: 'ago', hint: 'точка в прошлом' },
       { type: 'multiple_choice', question: '"I had never been abroad before 2015" — время:', options: ['Past Simple', 'Past Progressive', 'Past Perfect', 'Present Perfect'], answer: 'Past Perfect' },
-      { type: 'fill_blank', question: 'She ___ (sleep) all day when I called.', answer: 'had been sleeping' },
+      { type: 'fill_blank', question: 'She ___ (sleep) all day when I called.', answer: 'had been sleeping', accept: ['had slept'] },
     ],
     quiz: [
       { question: 'I met him ___ 2018.', options: ['since', 'for', 'in', 'during'], answer: 'in' },
@@ -1898,11 +1903,11 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: '"Are you tired?" → He asked ___ I was tired.', answer: 'if', hint: 'Yes/No вопрос → if/whether' },
+      { type: 'fill_blank', question: '"Are you tired?" → He asked ___ I was tired.', answer: 'if', accept: ['whether'], hint: 'Yes/No вопрос → if/whether' },
       { type: 'fill_blank', question: '"Where do you live?" → She asked where I ___.', answer: 'lived', hint: 'Present Simple → Past Simple' },
       { type: 'multiple_choice', question: '"What are you doing?" → He asked what I ___ doing.', options: ['am', 'was', 'were', 'are'], answer: 'was' },
       { type: 'multiple_choice', question: 'В косвенном вопросе используется...', options: ['инверсия (глагол перед подлежащим)', 'прямой порядок слов (подлежащее перед глаголом)', 'вопросительный знак', 'только whether'], answer: 'прямой порядок слов (подлежащее перед глаголом)' },
-      { type: 'fill_blank', question: '"Can you help?" → She asked ___ I could help.', answer: 'if' },
+      { type: 'fill_blank', question: '"Can you help?" → She asked ___ I could help.', answer: 'if', accept: ['whether'] },
     ],
     quiz: [
       { question: '"Do you like coffee?" → He asked ___ I liked coffee.', options: ['that', 'what', 'if', 'how'], answer: 'if' },
@@ -1960,9 +1965,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'She ___ me she was busy.', options: ['said', 'told', 'spoke', 'talked'], answer: 'told' },
       { type: 'multiple_choice', question: 'He ___ that he would come.', options: ['told', 'said', 'asked', 'spoke'], answer: 'said' },
-      { type: 'fill_blank', question: 'She ___ to me that she was leaving.', answer: 'said' },
+      { type: 'fill_blank', question: 'She ___ to me that she was leaving.', answer: 'said', accept: ['explained', 'mentioned', 'admitted'] },
       { type: 'multiple_choice', question: '"Tell" требует...', options: ['that + clause', 'объект (кому говорят)', 'вопросительного слова', 'отрицания'], answer: 'объект (кому говорят)' },
-      { type: 'fill_blank', question: 'Can you ___ me the way to the station?', answer: 'tell' },
+      { type: 'fill_blank', question: 'Can you ___ me the way to the station?', answer: 'tell', accept: ['show'] },
     ],
     quiz: [
       { question: 'She ___ me her name.', options: ['said', 'told', 'spoke', 'talked'], answer: 'told' },
@@ -1992,7 +1997,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Let\'s go out!" → He suggested ___ out.', options: ['go', 'to go', 'going', 'went'], answer: 'going' },
       { type: 'multiple_choice', question: '"I will help." → She promised ___ help.', options: ['help', 'to help', 'helping', 'helped'], answer: 'to help' },
       { type: 'multiple_choice', question: '"Don\'t go there!" → He warned me ___ go.', options: ['to not', 'not to', 'don\'t', 'to'], answer: 'not to' },
-      { type: 'fill_blank', question: '"I didn\'t do it!" → She denied ___ it.', answer: 'doing', hint: 'deny + -ing' },
+      { type: 'fill_blank', question: '"I didn\'t do it!" → She denied ___ it.', answer: 'doing', accept: ['having done'], hint: 'deny + -ing' },
     ],
     quiz: [
       { question: 'She ___ (refuse) to answer. Структура refuse:', options: ['refuse + -ing', 'refuse + to + inf', 'refuse + that', 'refuse + obj'], answer: 'refuse + to + inf' },
@@ -2024,7 +2029,7 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'The pyramid ___ (build) by ancient Egyptians.', answer: 'was built', hint: 'Past Simple Passive: was/were + V3' },
       { type: 'multiple_choice', question: 'Active: "They make cars here." → Passive:', options: ['Cars make here.', 'Cars are made here.', 'Cars were made here.', 'Cars made here.'], answer: 'Cars are made here.' },
       { type: 'multiple_choice', question: '"By" в пассивном залоге указывает на...', options: ['место', 'время', 'деятеля (кто сделал)', 'результат'], answer: 'деятеля (кто сделал)' },
-      { type: 'fill_blank', question: 'The match ___ (cancel) because of the rain.', answer: 'was cancelled' },
+      { type: 'fill_blank', question: 'The match ___ (cancel) because of the rain.', answer: 'was cancelled', accept: ['has been cancelled'] },
     ],
     quiz: [
       { question: 'Passive Voice: be + ...', options: ['infinitive', 'present participle (-ing)', 'past participle (V3)', 'base form'], answer: 'past participle (V3)' },
@@ -2050,10 +2055,10 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'The house ___ (sell) next month.', answer: 'will be sold', hint: 'Future Passive: will be + V3' },
-      { type: 'fill_blank', question: 'The report ___ (finish) already.', answer: 'has been finished', hint: 'Present Perfect Passive: has/have been + V3' },
+      { type: 'fill_blank', question: 'The house ___ (sell) next month.', answer: 'will be sold', accept: ['is going to be sold', 'is being sold'], hint: 'Future Passive: will be + V3' },
+      { type: 'fill_blank', question: 'The report ___ (finish) already.', answer: 'has been finished', accept: ['is finished'], hint: 'Present Perfect Passive: has/have been + V3' },
       { type: 'multiple_choice', question: 'Modal Passive: "Правила должны соблюдаться."', options: ['Rules must follow.', 'Rules must be followed.', 'Rules are must followed.', 'Rules must been followed.'], answer: 'Rules must be followed.' },
-      { type: 'fill_blank', question: 'The work ___ (complete) before the deadline.', answer: 'had been completed', hint: 'Past Perfect Passive' },
+      { type: 'fill_blank', question: 'The work ___ (complete) before the deadline.', answer: 'had been completed', accept: ['was completed'], hint: 'Past Perfect Passive' },
       { type: 'multiple_choice', question: 'Present Perfect Passive = has/have + ___ + V3', options: ['to', 'be', 'been', 'being'], answer: 'been' },
     ],
     quiz: [
@@ -2083,7 +2088,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"My bike ___ last night." (кто — неизвестно)', options: ['Someone stole', 'was stolen', 'has stolen', 'stole'], answer: 'was stolen' },
       { type: 'multiple_choice', question: 'В каком случае лучше использовать пассивный залог?', options: ['В разговорной речи', 'Когда деятель важен', 'Когда деятель неизвестен/неважен', 'Всегда'], answer: 'Когда деятель неизвестен/неважен' },
       { type: 'multiple_choice', question: 'Активный: "They are building a new road." → Пассивный:', options: ['A new road is built.', 'A new road is being built.', 'A new road was built.', 'A new road will be built.'], answer: 'A new road is being built.' },
-      { type: 'fill_blank', question: 'The results ___ (announce) tomorrow.', answer: 'will be announced' },
+      { type: 'fill_blank', question: 'The results ___ (announce) tomorrow.', answer: 'will be announced', accept: ['are going to be announced', 'are being announced'] },
       { type: 'multiple_choice', question: '"Hamlet ___ by Shakespeare." Правильный вариант:', options: ['writes', 'was writing', 'was written', 'has written'], answer: 'was written' },
     ],
     quiz: [
@@ -2111,7 +2116,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: 'I had my photo ___.', options: ['take', 'took', 'taking', 'taken'], answer: 'taken' },
-      { type: 'fill_blank', question: 'She ___ her house painted. (causative have)', answer: 'had' },
+      { type: 'fill_blank', question: 'She ___ her house painted. (causative have)', answer: 'had', accept: ['has', 'got', 'gets'] },
       { type: 'multiple_choice', question: '"I had my hair cut" означает...', options: ['Я сам(а) подстриг(ла) волосы.', 'Мне подстригли волосы.', 'Я хотел(а) подстричь волосы.', 'Волосы были длинными.'], answer: 'Мне подстригли волосы.' },
       { type: 'multiple_choice', question: 'Have/Get causative: have + obj + ...', options: ['infinitive', 'past simple', 'past participle', '-ing form'], answer: 'past participle' },
       { type: 'fill_blank', question: 'He got his teeth ___ (check).', answer: 'checked' },
@@ -2174,7 +2179,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'She looks pale. She ___ be ill.', options: ['can\'t', 'must', 'might', 'should'], answer: 'must' },
       { type: 'multiple_choice', question: 'He just ate a huge meal. He ___ be hungry now.', options: ['must', 'can\'t', 'might', 'should'], answer: 'can\'t' },
-      { type: 'fill_blank', question: 'That ___ be John — he\'s in Tokyo! (невозможно)', answer: 'can\'t' },
+      { type: 'fill_blank', question: 'That ___ be John — he\'s in Tokyo! (невозможно)', answer: 'can\'t', accept: ['couldn\'t'] },
       { type: 'fill_blank', question: 'She ___ be very rich — look at that car! (уверен)', answer: 'must' },
       { type: 'multiple_choice', question: '"Must" для вывода означает...', options: ['это обязательно', 'я почти уверен, что так', 'это возможно', 'это невозможно'], answer: 'я почти уверен, что так' },
     ],
@@ -2202,10 +2207,10 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'She ___ be at home or she might be at work.', answer: 'might', hint: 'возможность = might/could' },
+      { type: 'fill_blank', question: 'She ___ be at home or she might be at work.', answer: 'might', accept: ['may', 'could'], hint: 'возможность = might/could' },
       { type: 'multiple_choice', question: 'Степень уверенности "might": ', options: ['почти 100%', 'около 50%', 'почти 0%', 'точно 100%'], answer: 'около 50%' },
       { type: 'multiple_choice', question: 'It ___ be cold tomorrow — I\'m not sure.', options: ['must', 'can\'t', 'could', 'will'], answer: 'could' },
-      { type: 'fill_blank', question: 'He ___ not come — he\'s very busy.', answer: 'might' },
+      { type: 'fill_blank', question: 'He ___ not come — he\'s very busy.', answer: 'might', accept: ['may'] },
       { type: 'multiple_choice', question: 'May и might — это...', options: ['разные по значению', 'одинаковые по значению (might неформальнее)', 'might = прошлое; may = настоящее', 'могут использоваться только в вопросах'], answer: 'одинаковые по значению (might неформальнее)' },
     ],
     quiz: [
@@ -2232,11 +2237,11 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'She isn\'t here. She ___ have left already.', answer: 'must', hint: 'уверенный вывод о прошлом' },
-      { type: 'fill_blank', question: 'He looks upset. Something ___ have happened.', answer: 'must' },
+      { type: 'fill_blank', question: 'She isn\'t here. She ___ have left already.', answer: 'must', accept: ['may', 'might', 'could'], hint: 'уверенный вывод о прошлом' },
+      { type: 'fill_blank', question: 'He looks upset. Something ___ have happened.', answer: 'must', accept: ['may', 'might', 'could'] },
       { type: 'multiple_choice', question: '"You should have called me." означает...', options: ['Ты должен позвонить.', 'Ты позвонил — хорошо.', 'Надо было позвонить (но не позвонил).', 'Ты мог бы позвонить.'], answer: 'Надо было позвонить (но не позвонил).' },
       { type: 'multiple_choice', question: '"He can\'t have passed" означает...', options: ['Он, возможно, сдал.', 'Он не мог сдать (уверен).', 'Ему нельзя было сдавать.', 'Он должен был сдать.'], answer: 'Он не мог сдать (уверен).' },
-      { type: 'fill_blank', question: 'I ___ have studied harder. (сожаление)', answer: 'should' },
+      { type: 'fill_blank', question: 'I ___ have studied harder. (сожаление)', answer: 'should', accept: ['ought to'] },
     ],
     quiz: [
       { question: 'They left 3 hours ago. They ___ have arrived by now.', options: ['can\'t', 'might', 'must', 'should'], answer: 'must' },
@@ -2264,9 +2269,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"She must be rich" — это...', options: ['обязанность', 'совет', 'логический вывод', 'разрешение'], answer: 'логический вывод' },
       { type: 'multiple_choice', question: '"I should have called" означает...', options: ['Мне нужно позвонить.', 'Надо было позвонить (не позвонил).', 'Я позвоню.', 'Мне разрешили позвонить.'], answer: 'Надо было позвонить (не позвонил).' },
-      { type: 'fill_blank', question: 'He ___ have done it — he was abroad. (невозможно)', answer: 'can\'t' },
+      { type: 'fill_blank', question: 'He ___ have done it — he was abroad. (невозможно)', answer: 'can\'t', accept: ['couldn\'t'] },
       { type: 'multiple_choice', question: '"Might have + PP" означает...', options: ['уверен, что было', 'возможно, было', 'уверен, что не было', 'надо было сделать'], answer: 'возможно, было' },
-      { type: 'fill_blank', question: 'You ___ have told me! (надо было)', answer: 'should' },
+      { type: 'fill_blank', question: 'You ___ have told me! (надо было)', answer: 'should', accept: ['could', 'ought to'] },
     ],
     quiz: [
       { question: 'Для логического вывода (почти уверен) используй:', options: ['should', 'might', 'must', 'need'], answer: 'must' },
@@ -2331,14 +2336,14 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"Would" для прошлых привычек (действий) = ...', options: ['will', 'used to (действия)', 'should', 'might'], answer: 'used to (действия)' },
       { type: 'multiple_choice', question: '"She won\'t answer my calls." Это означает...', options: ['она не может', 'она отказывается (упрямство)', 'она не будет в будущем', 'ей не нужно'], answer: 'она отказывается (упрямство)' },
-      { type: 'fill_blank', question: '___ I help you with that? (вежливое предложение)', answer: 'Shall' },
+      { type: 'fill_blank', question: '___ I help you with that? (вежливое предложение)', answer: 'Shall', accept: ['Can', 'Could', 'May'] },
       { type: 'multiple_choice', question: '"You needn\'t have worried" означает...', options: ['Тебе не нужно беспокоиться.', 'Тебе не нужно было беспокоиться (но ты беспокоился).', 'Тебе нельзя было беспокоиться.', 'Возможно, ты беспокоился.'], answer: 'Тебе не нужно было беспокоиться (но ты беспокоился).' },
-      { type: 'fill_blank', question: 'You ___ have told me — I would have helped!', answer: 'could' },
+      { type: 'fill_blank', question: 'You ___ have told me — I would have helped!', answer: 'could', accept: ['should', 'might'] },
     ],
     quiz: [
       { question: 'He ___ always sing in the morning. (прошлая привычка)', options: ['will', 'would', 'should', 'could'], answer: 'would' },
       { question: '"The car won\'t start." — won\'t здесь означает...', options: ['не будет (будущее)', 'отказывается/не хочет', 'не должно', 'не может'], answer: 'отказывается/не хочет' },
-      { question: '___ we leave now? (предложение, формально)', options: ['Will', 'Would', 'Shall', 'Should'], answer: 'Shall' },
+      { question: '___ we leave now? (предложение, формально)', options: ['Will', 'Would', 'Shall', 'Did'], answer: 'Shall' },
       { question: '"You could have called!" означает...', options: ['Ты должен был позвонить.', 'Ты мог позвонить, но не позвонил.', 'Ты, возможно, позвонил.', 'Тебе разрешили позвонить.'], answer: 'Ты мог позвонить, но не позвонил.' },
       { question: '"Needn\'t have + PP" означает...', options: ['не нужно делать', 'не было необходимости, но сделал', 'запрет', 'сожаление'], answer: 'не было необходимости, но сделал' },
     ],
@@ -2362,12 +2367,12 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'It ___ that he made a mistake. (по всей видимости)', options: ['says', 'seems', 'tells', 'appears always'], answer: 'seems' },
       { type: 'multiple_choice', question: '"Apparently" означает...', options: ['определённо', 'по всей видимости/судя по всему', 'никогда', 'иногда'], answer: 'по всей видимости/судя по всему' },
       { type: 'multiple_choice', question: 'Хеджинг используется для...', options: ['категоричных утверждений', 'смягчения/неуверенности', 'запретов', 'команд'], answer: 'смягчения/неуверенности' },
-      { type: 'fill_blank', question: 'She ___ to be tired. (appear)', answer: 'appears' },
+      { type: 'fill_blank', question: 'She ___ to be tired. (appear)', answer: 'appears', accept: ['appeared'] },
       { type: 'multiple_choice', question: '"This could explain it" — это пример...', options: ['категоричного утверждения', 'хеджинга', 'условия', 'обязанности'], answer: 'хеджинга' },
     ],
     quiz: [
       { question: '"It seems that" используется для...', options: ['абсолютной уверенности', 'осторожного высказывания', 'прямого отказа', 'команды'], answer: 'осторожного высказывания' },
-      { question: 'People ___ to spend more in December.', options: ['seem', 'tend', 'appear', 'would'], answer: 'tend' },
+      { question: 'People ___ to spend more in December.', options: ['should', 'tend', 'can', 'would'], answer: 'tend' },
       { question: '___, he lost the contract. (судя по всему)', options: ['Certainly', 'Apparently', 'Definitely', 'Clearly'], answer: 'Apparently' },
       { question: 'This ___ explain the results. (возможно)', options: ['must', 'will', 'could', 'should always'], answer: 'could' },
       { question: 'She ___ to be telling the truth. (appears)', options: ['appears', 'seems', 'looks like', 'tends'], answer: 'appears' },
@@ -2391,7 +2396,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"Should you need help, call me." = ?', options: ['You should need help — call me.', 'If you need help, call me.', 'You needed help — call me.', 'Whenever you need help.'], answer: 'If you need help, call me.' },
       { type: 'multiple_choice', question: '"Were I taller, I\'d be a model." = ?', options: ['If I were taller, I\'d be a model.', 'I was taller to be a model.', 'I should be taller.', 'I will be taller.'], answer: 'If I were taller, I\'d be a model.' },
-      { type: 'fill_blank', question: '___ you have any questions, please ask.', answer: 'Should' },
+      { type: 'fill_blank', question: '___ you have any questions, please ask.', answer: 'Should', accept: ['If'] },
       { type: 'multiple_choice', question: '"Had + subject + PP" = ...-ое условное с инверсией', options: ['первое', 'второе', 'третье', 'нулевое'], answer: 'третье' },
       { type: 'fill_blank', question: '___ she be interested, let me know. (формально)', answer: 'Should' },
     ],
@@ -2423,10 +2428,10 @@ export const LESSONS: Lesson[] = [
       { type: 'fill_blank', question: 'Not only ___ she pass, but she came first.', answer: 'did' },
       { type: 'multiple_choice', question: '"Hardly had I arrived ___ the meeting started."', options: ['that', 'when', 'than', 'after'], answer: 'when' },
       { type: 'multiple_choice', question: '"No sooner ___ than" вводит...', options: ['будущее действие', 'два действия, одно сразу за другим', 'условие', 'сомнение'], answer: 'два действия, одно сразу за другим' },
-      { type: 'fill_blank', question: 'Seldom ___ we have such weather.', answer: 'do' },
+      { type: 'fill_blank', question: 'Seldom ___ we have such weather.', answer: 'do', accept: ['did'] },
     ],
     quiz: [
-      { question: 'Never ___ I eaten such good food.', options: ['have', 'had', 'did', 'do'], answer: 'have' },
+      { question: 'Never ___ I eaten such good food.', options: ['have', 'has', 'did', 'do'], answer: 'have' },
       { question: 'Не только... но и: "Not only ___ he speak French, but also German."', options: ['does', 'he does', 'he speaks', 'speaks'], answer: 'does' },
       { question: 'Hardly had I woken up ___ the alarm went off again.', options: ['then', 'that', 'when', 'than'], answer: 'when' },
       { question: '"Little did I know" означает...', options: ['Я знал мало.', 'Я совсем не знал / и не подозревал.', 'Мало кто знал.', 'Я узнал кое-что.'], answer: 'Я совсем не знал / и не подозревал.' },
@@ -2450,10 +2455,10 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"It was John who won." — что выделяется?', options: ['действие (win)', 'время', 'деятель (John)', 'место'], answer: 'деятель (John)' },
-      { type: 'fill_blank', question: '___ I want is a cup of tea. (wh-cleft)', answer: 'What' },
+      { type: 'fill_blank', question: '___ I want is a cup of tea. (wh-cleft)', answer: 'What', accept: ['All'] },
       { type: 'multiple_choice', question: '"It was yesterday ___ I lost my keys."', options: ['who', 'that', 'where', 'when'], answer: 'that' },
       { type: 'multiple_choice', question: 'Cleft sentences используются для...', options: ['выражения сожаления', 'выделения определённой информации', 'пассивного залога', 'условных предложений'], answer: 'выделения определённой информации' },
-      { type: 'fill_blank', question: 'It was Tom ___ broke the window.', answer: 'who' },
+      { type: 'fill_blank', question: 'It was Tom ___ broke the window.', answer: 'who', accept: ['that'] },
     ],
     quiz: [
       { question: '"What she needs is rest." — тип:', options: ['It-cleft', 'Wh-cleft (pseudo-cleft)', 'Passive', 'Inversion'], answer: 'Wh-cleft (pseudo-cleft)' },
@@ -2542,7 +2547,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"I know ___ she is right." Вводное слово:', options: ['if', 'what', 'that', 'which'], answer: 'that' },
-      { type: 'fill_blank', question: 'I wonder ___ he is doing now.', answer: 'what' },
+      { type: 'fill_blank', question: 'I wonder ___ he is doing now.', answer: 'what', accept: ['how'] },
       { type: 'multiple_choice', question: '"Whether" используется для...', options: ['места', 'времени', 'альтернативы / да-нет вопроса', 'причины'], answer: 'альтернативы / да-нет вопроса' },
       { type: 'multiple_choice', question: 'Именное придаточное может быть...', options: ['только подлежащим', 'только дополнением', 'подлежащим, дополнением или пояснением', 'только пояснением'], answer: 'подлежащим, дополнением или пояснением' },
       { type: 'fill_blank', question: 'The fact ___ he lied shocked me.', answer: 'that' },
@@ -2573,7 +2578,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"As long as" в условии означает...', options: ['хотя', 'при условии что', 'после того как', 'вместо того чтобы'], answer: 'при условии что' },
       { type: 'multiple_choice', question: '"Even if she apologised, I wouldn\'t forgive her." — это:', options: ['Zero Conditional', 'First Conditional', 'Second Conditional', 'Third Conditional'], answer: 'Second Conditional' },
-      { type: 'fill_blank', question: 'You can borrow my car ___ (at condition) you fill it up.', answer: 'provided' },
+      { type: 'fill_blank', question: 'You can borrow my car ___ (при условии) you fill it up.', answer: 'provided', accept: ['provided that', 'providing', 'as long as', 'on condition', 'if'] },
       { type: 'multiple_choice', question: '"Supposing" = ...', options: ['если даже', 'предположим что', 'кроме того, что', 'до того как'], answer: 'предположим что' },
       { type: 'fill_blank', question: '___ if I tried, I couldn\'t do it.', answer: 'Even' },
     ],
@@ -2603,8 +2608,8 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"Despite" следует за...', options: ['придаточным предложением (S + V)', 'существительным или герундием', 'инфинитивом', 'вспомогательным глаголом'], answer: 'существительным или герундием' },
       { type: 'multiple_choice', question: '"Although" следует за...', options: ['существительным', 'герундием', 'придаточным предложением (S + V)', 'инфинитивом'], answer: 'придаточным предложением (S + V)' },
-      { type: 'fill_blank', question: '___ being rich, she was unhappy.', answer: 'Despite' },
-      { type: 'fill_blank', question: '___ she was rich, she was unhappy.', answer: 'Although' },
+      { type: 'fill_blank', question: '___ being rich, she was unhappy.', answer: 'Despite', accept: ['In spite of'] },
+      { type: 'fill_blank', question: '___ she was rich, she was unhappy.', answer: 'Although', accept: ['Though', 'Even though', 'While'] },
       { type: 'multiple_choice', question: '"Nevertheless" — это...', options: ['предлог', 'союз', 'наречие с запятой', 'причастие'], answer: 'наречие с запятой' },
     ],
     quiz: [
@@ -2695,9 +2700,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: 'I suggest that he ___ harder.', options: ['studies', 'study', 'studied', 'to study'], answer: 'study' },
       { type: 'multiple_choice', question: 'It is essential that she ___ on time.', options: ['is', 'be', 'was', 'being'], answer: 'be' },
-      { type: 'fill_blank', question: 'She insisted that he ___ (apologize).', answer: 'apologise' },
+      { type: 'fill_blank', question: 'She insisted that he ___ (apologize).', answer: 'apologise', accept: ['should apologise'] },
       { type: 'multiple_choice', question: '"I\'d rather you didn\'t come." означает:', options: ['Я хочу, чтобы ты не пришёл.', 'Я бы предпочёл, чтобы ты не приходил.', 'Ты не должен приходить.', 'Тебе лучше не приходить.'], answer: 'Я бы предпочёл, чтобы ты не приходил.' },
-      { type: 'fill_blank', question: 'It\'s time we ___ (leave).', answer: 'left', hint: 'It\'s time + Past Simple' },
+      { type: 'fill_blank', question: 'It\'s time we ___ (leave).', answer: 'left', accept: ['were leaving'], hint: 'It\'s time + Past Simple' },
     ],
     quiz: [
       { question: 'He demanded that she ___ the truth.', options: ['tells', 'tell', 'told', 'to tell'], answer: 'tell' },
@@ -2725,9 +2730,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'multiple_choice', question: '"Moreover" относится к группе маркеров...', options: ['контраста', 'добавления', 'следствия', 'иллюстрации'], answer: 'добавления' },
       { type: 'multiple_choice', question: '"However" выражает...', options: ['добавление', 'следствие', 'контраст', 'иллюстрацию'], answer: 'контраст' },
-      { type: 'fill_blank', question: '___ to the strike, the factory was closed. (из-за)', answer: 'Owing' },
+      { type: 'fill_blank', question: '___ to the strike, the factory was closed. (из-за)', answer: 'Owing', accept: ['Due'] },
       { type: 'multiple_choice', question: '"For instance" = ...', options: ['moreover', 'however', 'for example', 'therefore'], answer: 'for example' },
-      { type: 'fill_blank', question: 'In ___, the plan failed. (в заключение)', answer: 'conclusion' },
+      { type: 'fill_blank', question: 'In ___, the plan failed. (в заключение)', answer: 'conclusion', accept: ['summary'] },
     ],
     quiz: [
       { question: 'The product is cheap. ___, it is high quality.', options: ['Therefore', 'Moreover', 'Consequently', 'Hence'], answer: 'Moreover' },
@@ -2754,9 +2759,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Never ___ I seen such talent."', options: ['has', 'have', 'had', 'did'], answer: 'have' },
-      { type: 'fill_blank', question: 'It was the storm ___ caused the flooding.', answer: 'that' },
+      { type: 'fill_blank', question: 'It was the storm ___ caused the flooding.', answer: 'that', accept: ['which'] },
       { type: 'multiple_choice', question: 'I suggest that she ___ more rest.', options: ['gets', 'get', 'got', 'to get'], answer: 'get' },
-      { type: 'fill_blank', question: 'Despite ___ hard, she failed. (работать)', answer: 'working' },
+      { type: 'fill_blank', question: 'Despite ___ hard, she failed. (работать)', answer: 'working', accept: ['having worked'] },
       { type: 'multiple_choice', question: '"Moreover" выражает...', options: ['контраст', 'добавление', 'следствие', 'уступку'], answer: 'добавление' },
     ],
     quiz: [
@@ -2820,7 +2825,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'It ___ believed that prices will rise.', answer: 'is' },
+      { type: 'fill_blank', question: 'It ___ believed that prices will rise.', answer: 'is', accept: ['was'] },
       { type: 'multiple_choice', question: '"He is said to be wealthy." = ?', options: ['Он говорит, что богат.', 'Говорят, что он богат.', 'Он сказал, что богат.', 'Ему говорят быть богатым.'], answer: 'Говорят, что он богат.' },
       { type: 'fill_blank', question: 'She is thought ___ have won the prize.', answer: 'to' },
       { type: 'multiple_choice', question: '"She got fired." — это пример:', options: ['официального пассива', 'get-пассива (разговорный)', 'double passive', 'пассива с reporting verb'], answer: 'get-пассива (разговорный)' },
@@ -2911,9 +2916,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Had they left earlier, they wouldn\'t have been late." = ?', options: ['If they left earlier, they won\'t be late.', 'If they had left earlier, they wouldn\'t have been late.', 'If they leave earlier, they wouldn\'t be late.', 'If they would leave, they won\'t be late.'], answer: 'If they had left earlier, they wouldn\'t have been late.' },
-      { type: 'fill_blank', question: 'It is ___ that the results are significant.', answer: 'believed', hint: 'пассив с reporting verb' },
+      { type: 'fill_blank', question: 'It is ___ that the results are significant. (считается)', answer: 'believed', accept: ['thought', 'assumed', 'considered'], hint: 'пассив с reporting verb' },
       { type: 'multiple_choice', question: '"Never ___ such talent been seen before."', options: ['has', 'have', 'had', 'did'], answer: 'has' },
-      { type: 'fill_blank', question: 'The committee recommended that she ___ promoted.', answer: 'be', hint: 'субъюнктив после recommend' },
+      { type: 'fill_blank', question: 'The committee recommended that she ___ promoted.', answer: 'be', accept: ['should be'], hint: 'субъюнктив после recommend' },
       { type: 'multiple_choice', question: '"Having completed the project" означает:', options: ['во время завершения', 'до завершения (Perfect Participle)', 'после завершения (Perfect Participle)', 'по причине завершения'], answer: 'после завершения (Perfect Participle)' },
     ],
     quiz: [
@@ -2948,7 +2953,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'fill_blank', question: 'When you arrive at the hotel, you do ___-in.', answer: 'check', hint: 'check-in = заселение' },
       { type: 'multiple_choice', question: 'A room with two separate beds is called a:', options: ['double room', 'twin room', 'single room', 'suite'], answer: 'twin room' },
-      { type: 'fill_blank', question: 'I\'d like to ___ a room for three nights.', answer: 'book', hint: 'book = забронировать' },
+      { type: 'fill_blank', question: 'I\'d like to ___ a room for three nights.', answer: 'book', accept: ['reserve'], hint: 'book = забронировать' },
       { type: 'multiple_choice', question: 'The person at the hotel desk is the:', options: ['manager', 'receptionist', 'porter', 'concierge'], answer: 'receptionist' },
       { type: 'fill_blank', question: 'Is Wi-Fi ___ in the price?', answer: 'included', hint: 'included = включён' },
     ],
@@ -2980,7 +2985,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Turn right" means:', options: ['повернуть налево', 'повернуть направо', 'идти прямо', 'остановиться'], answer: 'повернуть направо' },
       { type: 'fill_blank', question: 'Go ___ on until you see the bank.', answer: 'straight', hint: 'straight on = прямо' },
       { type: 'multiple_choice', question: '"Traffic lights" — это:', options: ['перекрёсток', 'светофор', 'пешеходный переход', 'кольцевая развязка'], answer: 'светофор' },
-      { type: 'fill_blank', question: 'The café is ___ to the museum.', answer: 'next', hint: 'next to = рядом с' },
+      { type: 'fill_blank', question: 'The café is ___ to the museum.', answer: 'next', accept: ['close'], hint: 'next to = рядом с' },
       { type: 'multiple_choice', question: 'A "roundabout" is:', options: ['a straight road', 'a circular junction', 'a bridge', 'a traffic light'], answer: 'a circular junction' },
     ],
     quiz: [
@@ -3008,7 +3013,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Boarding pass" — это:', options: ['паспорт', 'посадочный талон', 'виза', 'билет на поезд'], answer: 'посадочный талон' },
-      { type: 'fill_blank', question: 'The flight is ___. It will leave two hours late.', answer: 'delayed', hint: 'задержан' },
+      { type: 'fill_blank', question: 'The flight is ___. It will leave two hours late.', answer: 'delayed', accept: ['late'], hint: 'задержан' },
       { type: 'multiple_choice', question: '"Hand luggage" is:', options: ['зарегистрированный багаж', 'ручная кладь', 'потерянный багаж', 'сверхгабаритный груз'], answer: 'ручная кладь' },
       { type: 'fill_blank', question: 'Please go to ___ 7 for your flight.', answer: 'gate', hint: 'выход на посадку' },
       { type: 'multiple_choice', question: '"Customs" — это:', options: ['пограничный контроль', 'таможня', 'регистрация', 'зона прилёта'], answer: 'таможня' },
@@ -3038,9 +3043,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Rush hour" — это:', options: ['время отдыха', 'час пик', 'ночной рейс', 'скоростной поезд'], answer: 'час пик' },
-      { type: 'fill_blank', question: 'A ___ ticket takes you there and back.', answer: 'return', hint: 'туда и обратно' },
+      { type: 'fill_blank', question: 'A ___ ticket takes you there and back.', answer: 'return', accept: ['round-trip', 'round trip'], hint: 'туда и обратно' },
       { type: 'multiple_choice', question: '"Platform" — это:', options: ['расписание', 'билет', 'перрон/платформа', 'вагон'], answer: 'перрон/платформа' },
-      { type: 'fill_blank', question: 'You need to ___ at the next station to get on the Circle Line.', answer: 'change', hint: 'пересесть' },
+      { type: 'fill_blank', question: 'You need to ___ at the next station to get on the Circle Line.', answer: 'change', accept: ['transfer', 'change trains'], hint: 'пересесть' },
       { type: 'multiple_choice', question: '"Fare" — это:', options: ['расписание', 'остановка', 'стоимость проезда', 'билет'], answer: 'стоимость проезда' },
     ],
     quiz: [
@@ -3129,7 +3134,7 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"I work ___ a big bank." (в большом банке)', options: ['in', 'at', 'for', 'All correct'], answer: 'All correct' },
-      { type: 'fill_blank', question: 'My job ___ dealing with customer complaints.', answer: 'involves', hint: 'моя работа включает' },
+      { type: 'fill_blank', question: 'My job ___ dealing with customer complaints.', answer: 'involves', accept: ['is', 'includes', 'means'], hint: 'моя работа включает' },
       { type: 'multiple_choice', question: '"I\'m responsible ___" is followed by:', options: ['to + infinitive', 'for + gerund', 'with + noun', 'at + noun'], answer: 'for + gerund' },
       { type: 'fill_blank', question: 'I ___ to the marketing director.', answer: 'report', hint: 'подчиняюсь / отчитываюсь' },
       { type: 'multiple_choice', question: '"I deal with" means:', options: ['я занимаюсь / работаю с', 'я отвечаю за', 'я подчиняюсь', 'я участвую'], answer: 'я занимаюсь / работаю с' },
@@ -3159,9 +3164,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Homework" — это:', options: ['домашнее задание', 'контрольная работа', 'экзамен', 'расписание'], answer: 'домашнее задание' },
-      { type: 'fill_blank', question: 'I have five ___ today: maths, English, history, PE, and art.', answer: 'lessons', hint: 'уроки' },
+      { type: 'fill_blank', question: 'I have five ___ today: maths, English, history, PE, and art.', answer: 'lessons', accept: ['classes', 'subjects'], hint: 'уроки' },
       { type: 'multiple_choice', question: '"Classmate" means:', options: ['учитель', 'директор', 'одноклассник', 'репетитор'], answer: 'одноклассник' },
-      { type: 'fill_blank', question: 'We write a ___ at the end of the school year.', answer: 'exam', hint: 'экзамен' },
+      { type: 'fill_blank', question: 'We write an ___ at the end of the school year.', answer: 'exam', accept: ['examination'], hint: 'экзамен' },
       { type: 'multiple_choice', question: '"Grade" or "mark" refers to:', options: ['предмет', 'оценка', 'урок', 'школьная форма'], answer: 'оценка' },
     ],
     quiz: [
@@ -3188,11 +3193,11 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I ___ work at 8:30 every morning.', answer: 'start', hint: 'начинаю работу' },
+      { type: 'fill_blank', question: 'I ___ work at 8:30 every morning.', answer: 'start', accept: ['begin'], hint: 'начинаю работу' },
       { type: 'multiple_choice', question: '"Work overtime" means:', options: ['работать дистанционно', 'работать сверхурочно', 'взять выходной', 'работать неполный день'], answer: 'работать сверхурочно' },
-      { type: 'fill_blank', question: 'We need to ___ a break. We\'ve been working for three hours.', answer: 'take', hint: 'take a break' },
+      { type: 'fill_blank', question: 'We need to ___ a break. We\'ve been working for three hours.', answer: 'take', accept: ['have'], hint: 'take a break' },
       { type: 'multiple_choice', question: '"Meet a deadline" means:', options: ['пропустить срок', 'уложиться в срок', 'перенести срок', 'установить срок'], answer: 'уложиться в срок' },
-      { type: 'fill_blank', question: 'She ___ a presentation to the new clients yesterday.', answer: 'gave', hint: 'give (past) a presentation' },
+      { type: 'fill_blank', question: 'She ___ a presentation to the new clients yesterday.', answer: 'gave', accept: ['made', 'delivered'], hint: 'give (past) a presentation' },
     ],
     quiz: [
       { question: '"Flexible hours" means:', options: ['строгий график', 'гибкий рабочий график', 'ночная смена', 'сверхурочная работа'], answer: 'гибкий рабочий график' },
@@ -3221,7 +3226,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Apply for a job" means:', options: ['отказаться от работы', 'подать заявку на работу', 'уволиться с работы', 'рекомендовать работу'], answer: 'подать заявку на работу' },
       { type: 'fill_blank', question: 'Please send your CV and ___ letter with your application.', answer: 'cover', hint: 'сопроводительное письмо' },
       { type: 'multiple_choice', question: '"Salary" means:', options: ['должность', 'зарплата', 'льготы', 'опыт'], answer: 'зарплата' },
-      { type: 'fill_blank', question: 'She was ___ for the job after a great interview.', answer: 'hired', hint: 'наняли' },
+      { type: 'fill_blank', question: 'She was ___ for the job after a great interview.', answer: 'hired', accept: ['chosen', 'selected', 'picked'], hint: 'наняли' },
       { type: 'multiple_choice', question: '"Benefits" at a job include:', options: ['зарплата и рабочее время', 'дополнительные льготы (страховка, отпуск)', 'должностные обязанности', 'требования к квалификации'], answer: 'дополнительные льготы (страховка, отпуск)' },
     ],
     quiz: [
@@ -3233,7 +3238,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-5-1', level: 'B1', block: 5, blockName: 'Навыки общения', order: 1,
+    id: 'b1-5-1', level: 'B1', block: 6, blockName: 'Навыки общения', order: 1,
     title: 'Согласие и несогласие', duration: '15 мин',
     theory: {
       explanation: 'Умение выражать согласие и несогласие — ключевой навык в английском общении. Для согласия используют: "I agree with you", "That\'s a good point", "Exactly!", "Absolutely!", "You\'re right", "I couldn\'t agree more" (полностью согласен). Для частичного согласия: "I see your point, but...", "That\'s true to some extent", "I agree up to a point". Для несогласия: "I\'m afraid I disagree", "I don\'t think so", "I see it differently", "With all due respect...", "That\'s not quite right". Важно выражать несогласие вежливо, без агрессии. "I take your point, however..." — я понимаю вашу точку зрения, однако... "We\'ll have to agree to disagree" — нам придётся остаться при своих мнениях. "Fair enough" — ладно, договорились. При дебатах используйте linking words: "on the other hand", "nevertheless", "whereas".',
@@ -3247,10 +3252,10 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"I couldn\'t agree more" means:', options: ['я совсем не согласен', 'я полностью согласен', 'я частично согласен', 'я не понимаю'], answer: 'я полностью согласен' },
-      { type: 'fill_blank', question: 'I ___ your point, but I see it differently.', answer: 'take', hint: 'понимаю/принимаю' },
+      { type: 'fill_blank', question: 'I ___ your point, but I see it differently.', answer: 'take', accept: ['see', 'understand', 'get', 'hear', 'respect'], hint: 'понимаю/принимаю' },
       { type: 'multiple_choice', question: 'Which is the most polite way to disagree?', options: ['You\'re wrong!', 'That\'s stupid.', 'With all due respect, I disagree.', 'No, that\'s not right.'], answer: 'With all due respect, I disagree.' },
-      { type: 'fill_blank', question: 'That\'s true to some ___, but there are exceptions.', answer: 'extent', hint: 'степень' },
-      { type: 'build_sentence', question: 'Составь предложение: agree / to / have / We\'ll / disagree', words: ['We\'ll', 'have', 'to', 'agree', 'to', 'disagree'], answer: 'We\'ll have to agree to disagree' },
+      { type: 'fill_blank', question: 'That\'s true to some ___, but there are exceptions.', answer: 'extent', accept: ['degree'], hint: 'степень' },
+      { type: 'build_sentence', question: 'Составь предложение: agree / to / have / We\'ll / to / disagree', words: ['We\'ll', 'have', 'to', 'agree', 'to', 'disagree'], answer: 'We\'ll have to agree to disagree' },
     ],
     quiz: [
       { question: '"I see it differently" is used to express:', options: ['agreement', 'disagreement', 'surprise', 'confusion'], answer: 'disagreement' },
@@ -3261,7 +3266,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-5-2', level: 'B1', block: 5, blockName: 'Навыки общения', order: 2,
+    id: 'b1-5-2', level: 'B1', block: 6, blockName: 'Навыки общения', order: 2,
     title: 'Предложения и просьбы', duration: '15 мин',
     theory: {
       explanation: 'Делать предложения и просьбы вежливо — важная часть коммуникации. Предложения (Suggestions): "Why don\'t we...?", "How about...?", "What if we...?", "Shall we...?", "We could...", "I suggest that we...". Просьбы (Requests): "Could you...?", "Would you mind...?", "Would it be possible to...?", "I was wondering if you could...". Предложение помощи (Offers): "Shall I...?", "Would you like me to...?", "Can I help you with...?", "Let me...". Принятие предложения: "That sounds great!", "Good idea!", "Why not?", "I\'d love that." Отказ от предложения: "I\'d rather not", "Maybe another time", "That\'s kind of you, but...", "I\'m afraid I can\'t". "Would you mind + -ing" — не могли бы вы + инфинитив (вопрос с вежливой просьбой).',
@@ -3276,7 +3281,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'fill_blank', question: '___ don\'t we try a different approach?', answer: 'Why', hint: 'почему' },
       { type: 'multiple_choice', question: '"Would you mind helping me?" expects the answer:', options: ['Yes, I would mind.', 'No, not at all.', 'I mind.', 'Yes, please.'], answer: 'No, not at all.' },
-      { type: 'fill_blank', question: 'Shall ___ call a taxi for you?', answer: 'I', hint: 'местоимение' },
+      { type: 'fill_blank', question: 'Shall ___ call a taxi for you?', answer: 'I', accept: ['we'], hint: 'местоимение' },
       { type: 'multiple_choice', question: '"Maybe another time" is used to:', options: ['accept an offer', 'refuse politely', 'make a suggestion', 'ask a question'], answer: 'refuse politely' },
       { type: 'build_sentence', question: 'Составь предложение: me / Could / with / help / you / this?', words: ['Could', 'you', 'help', 'me', 'with', 'this?'], answer: 'Could you help me with this?' },
     ],
@@ -3289,10 +3294,10 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-5-3', level: 'B1', block: 5, blockName: 'Навыки общения', order: 3,
+    id: 'b1-5-3', level: 'B1', block: 6, blockName: 'Навыки общения', order: 3,
     title: 'Извинения', duration: '15 мин',
     theory: {
-      explanation: 'Умение правильно извиняться — важный социальный навык. Простые извинения: "Sorry!", "I\'m sorry", "Excuse me" (привлечь внимание или пройти). Более формальные: "I apologise for...", "I\'d like to apologise for...", "Please accept my apologies". Объяснение: "I\'m sorry, I didn\'t mean to...", "It wasn\'t intentional", "I made a mistake". Принятие извинений: "That\'s okay", "Don\'t worry about it", "No problem", "It\'s fine", "Apology accepted". Отклонение: "I\'m still upset about it", "It\'s not okay actually". "I owe you an apology" — я должен перед вами извиниться. "I shouldn\'t have..." — мне не следовало (+ глагол в inf): "I shouldn\'t have said that". "Forgive me for..." — простите меня за... На официальных мероприятиях: "I sincerely apologise for any inconvenience caused."',
+      explanation: 'Умение правильно извиняться — важный социальный навык. Простые извинения: "Sorry!", "I\'m sorry", "Excuse me" (привлечь внимание или пройти). Более формальные: "I apologise for...", "I\'d like to apologise for...", "Please accept my apologies". Объяснение: "I\'m sorry, I didn\'t mean to...", "It wasn\'t intentional", "I made a mistake". Принятие извинений: "That\'s okay", "Don\'t worry about it", "No problem", "It\'s fine", "Apology accepted". Отклонение: "I\'m still upset about it", "It\'s not okay actually". "I owe you an apology" — я должен перед вами извиниться. "I shouldn\'t have..." — мне не следовало (+ V3): "I shouldn\'t have said that". "Forgive me for..." — простите меня за... На официальных мероприятиях: "I sincerely apologise for any inconvenience caused."',
       examples: [
         { english: 'I\'m really sorry for being late — there was a traffic jam.', russian: 'Мне очень жаль, что опоздал — была пробка.' },
         { english: 'Please accept my sincere apologies for the inconvenience.', russian: 'Пожалуйста, примите мои искренние извинения за неудобства.' },
@@ -3306,7 +3311,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Excuse me" is used to:', options: ['apologise deeply', 'attract attention or pass by someone', 'refuse a request', 'accept an apology'], answer: 'attract attention or pass by someone' },
       { type: 'fill_blank', question: 'I shouldn\'t ___ said that — I apologise.', answer: 'have', hint: 'вспомогательный глагол' },
       { type: 'multiple_choice', question: '"Apology accepted" means:', options: ['я не принимаю извинения', 'извинения приняты', 'мне жаль', 'это нормально'], answer: 'извинения приняты' },
-      { type: 'build_sentence', question: 'Составь: you / apologise / late / for / being / I', words: ['I', 'apologise', 'for', 'being', 'late'], answer: 'I apologise for being late' },
+      { type: 'build_sentence', question: 'Составь: apologise / late / for / being / I', words: ['I', 'apologise', 'for', 'being', 'late'], answer: 'I apologise for being late' },
     ],
     quiz: [
       { question: '"I sincerely apologise" is used in:', options: ['informal chat', 'formal/official situations', 'friendly conversations', 'greetings'], answer: 'formal/official situations' },
@@ -3317,7 +3322,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-5-4', level: 'B1', block: 5, blockName: 'Навыки общения', order: 4,
+    id: 'b1-5-4', level: 'B1', block: 6, blockName: 'Навыки общения', order: 4,
     title: 'Выражение чувств', duration: '15 мин',
     theory: {
       explanation: 'Выражение эмоций и чувств — важная часть общения. Основные чувства: happy (счастливый), sad (грустный), angry (злой), excited (взволнованный), nervous (нервный), disappointed (разочарованный), surprised (удивлённый), confused (сбитый с толку), proud (гордый), ashamed (стыдящийся), relieved (облегчённый), overwhelmed (подавленный). Фразы: "I feel...", "I\'m feeling...", "I\'m really...", "I can\'t help feeling...". Причина: "I feel happy because...", "I\'m excited about...", "I\'m nervous about...". Для сочувствия: "I understand how you feel", "That must be difficult", "I\'m sorry to hear that". Усилители: "absolutely thrilled" (в восторге), "utterly devastated" (полностью опустошён), "incredibly proud" (невероятно горд). Более сложные эмоции: "ambivalent" (двойственное чувство), "melancholy" (меланхолия), "apprehensive" (обеспокоенный).',
@@ -3333,7 +3338,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Overwhelmed" means:', options: ['счастливый', 'подавленный, перегруженный', 'злой', 'спокойный'], answer: 'подавленный, перегруженный' },
       { type: 'fill_blank', question: 'I\'m really nervous ___ the interview tomorrow.', answer: 'about', hint: 'предлог' },
       { type: 'multiple_choice', question: '"I can\'t help feeling..." means:', options: ['я не могу помочь', 'я не могу не чувствовать', 'я хочу почувствовать', 'я отказываюсь чувствовать'], answer: 'я не могу не чувствовать' },
-      { type: 'fill_blank', question: 'That must be ___ for you — I\'m sorry to hear it.', answer: 'difficult', hint: 'сложный' },
+      { type: 'fill_blank', question: 'That must be ___ for you — I\'m sorry to hear it.', answer: 'difficult', accept: ['hard', 'tough'], hint: 'сложный' },
       { type: 'multiple_choice', question: '"Relieved" means:', options: ['разочарованный', 'облегчённый', 'гордый', 'смущённый'], answer: 'облегчённый' },
     ],
     quiz: [
@@ -3345,7 +3350,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-5-5', level: 'B1', block: 5, blockName: 'Навыки общения', order: 5,
+    id: 'b1-5-5', level: 'B1', block: 6, blockName: 'Навыки общения', order: 5,
     title: 'Обсуждение планов', duration: '15 мин',
     theory: {
       explanation: 'Обсуждение планов на будущее в английском требует знания нескольких грамматических конструкций. "Going to" — для планов, уже решённых: "I\'m going to visit my parents this weekend." Present Continuous — для договорённостей: "I\'m meeting John at 7." "Will" — для спонтанных решений и предложений: "I\'ll help you with that." "Plan to" / "intend to" — намереваться: "I plan to study abroad next year." "Hope to" — надеяться: "I hope to get a promotion." "Thinking of / about + -ing" — думаю о: "I\'m thinking of changing my job." "Looking forward to + -ing" — с нетерпением жду: "I\'m looking forward to seeing you." Фразы: "What are your plans for...?", "Have you decided yet?", "Are you doing anything this...?"',
@@ -3360,9 +3365,9 @@ export const LESSONS: Lesson[] = [
     exercises: [
       { type: 'fill_blank', question: 'I\'m ___ forward to meeting you next week.', answer: 'looking', hint: 'смотреть' },
       { type: 'multiple_choice', question: 'Which is correct for a definite arrangement?', options: ['I will meet John.', 'I am meeting John at 6.', 'I meet John.', 'I was meeting John.'], answer: 'I am meeting John at 6.' },
-      { type: 'fill_blank', question: 'I\'m thinking ___ changing careers.', answer: 'of', hint: 'предлог' },
+      { type: 'fill_blank', question: 'I\'m thinking ___ changing careers.', answer: 'of', accept: ['about'], hint: 'предлог' },
       { type: 'multiple_choice', question: '"I intend to..." means:', options: ['я надеюсь', 'я намереваюсь', 'я планировал', 'я решил вчера'], answer: 'я намереваюсь' },
-      { type: 'build_sentence', question: 'Составь: to / I / next / going / am / Paris / visit', words: ['I', 'am', 'going', 'to', 'visit', 'Paris', 'next'], answer: 'I am going to visit Paris next' },
+      { type: 'build_sentence', question: 'Составь: to / I / next / going / week / am / Paris / visit', words: ['I', 'am', 'going', 'to', 'visit', 'Paris', 'next', 'week'], answer: 'I am going to visit Paris next week' },
     ],
     quiz: [
       { question: '"Going to" is used for:', options: ['spontaneous decisions', 'pre-planned intentions', 'predictions without evidence', 'habits'], answer: 'pre-planned intentions' },
@@ -3373,7 +3378,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-6-1', level: 'B1', block: 6, blockName: 'Медиа и технологии', order: 1,
+    id: 'b1-6-1', level: 'B1', block: 7, blockName: 'Медиа и технологии', order: 1,
     title: 'Словарь социальных сетей', duration: '15 мин',
     theory: {
       explanation: 'Социальные сети стали частью повседневной жизни, и важно знать соответствующую лексику. Profile (профиль), post (публикация/пост), share (делиться), like (лайкать), comment (комментировать), follow (подписываться), unfollow (отписываться), tag (отмечать). Feed — лента новостей. Story — история (исчезает через 24 часа). DM (direct message) — личное сообщение. Hashtag (#) — хэштег для поиска. Trending — популярный в данный момент. Viral — ставший вирусным. Influencer — блогер с большой аудиторией. Follower — подписчик. Engagement — вовлечённость аудитории. Algorithm — алгоритм, определяющий, что вы видите. Content creator — создатель контента. Subscribe — подписаться. Notification — уведомление. Privacy settings — настройки конфиденциальности.',
@@ -3387,9 +3392,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Go viral" means:', options: ['заболеть', 'стать очень популярным в интернете', 'удалить аккаунт', 'потерять подписчиков'], answer: 'стать очень популярным в интернете' },
-      { type: 'fill_blank', question: 'She is a popular ___ who creates beauty content.', answer: 'influencer', hint: 'блогер с аудиторией' },
+      { type: 'fill_blank', question: 'She is a popular ___ who creates beauty content.', answer: 'influencer', accept: ['blogger', 'vlogger'], hint: 'блогер с аудиторией' },
       { type: 'multiple_choice', question: '"DM" stands for:', options: ['Daily Message', 'Direct Message', 'Digital Media', 'Data Mode'], answer: 'Direct Message' },
-      { type: 'fill_blank', question: 'Use a ___ (#) to make your posts easier to find.', answer: 'hashtag', hint: 'символ #' },
+      { type: 'fill_blank', question: 'Use a ___ (#) to make your posts easier to find.', answer: 'hashtag', accept: ['tag'], hint: 'символ #' },
       { type: 'multiple_choice', question: '"Unfollow" means:', options: ['подписаться', 'отписаться', 'заблокировать', 'лайкнуть'], answer: 'отписаться' },
     ],
     quiz: [
@@ -3401,7 +3406,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-6-2', level: 'B1', block: 6, blockName: 'Медиа и технологии', order: 2,
+    id: 'b1-6-2', level: 'B1', block: 7, blockName: 'Медиа и технологии', order: 2,
     title: 'Технологии в жизни', duration: '15 мин',
     theory: {
       explanation: 'Технологии изменили нашу жизнь. Основные понятия: device (устройство), smartphone (смартфон), laptop (ноутбук), tablet (планшет), wearable (носимое устройство). Cloud storage — облачное хранилище. Artificial intelligence (AI) — искусственный интеллект. Automation — автоматизация. App (application) — приложение. Update — обновление. Upgrade — улучшение/повышение версии. Cybersecurity — кибербезопасность. Digital divide — цифровое неравенство. Screen time — экранное время. Connectivity — связность/подключение. Streaming — потоковое вещание. Download/upload — скачать/загрузить. Bandwidth — пропускная способность. Smart home — умный дом. IoT (Internet of Things) — интернет вещей.',
@@ -3414,10 +3419,10 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'I save my files in ___ storage so I can access them anywhere.', answer: 'cloud', hint: 'облако' },
+      { type: 'fill_blank', question: 'I save my files in ___ storage so I can access them anywhere.', answer: 'cloud', accept: ['online'], hint: 'облако' },
       { type: 'multiple_choice', question: '"IoT" stands for:', options: ['Internet of Technology', 'Internet of Things', 'Integration of Tools', 'Interface of Technology'], answer: 'Internet of Things' },
       { type: 'multiple_choice', question: '"Screen time" refers to:', options: ['яркость экрана', 'время, проведённое за экраном', 'размер экрана', 'разрешение экрана'], answer: 'время, проведённое за экраном' },
-      { type: 'fill_blank', question: 'AI and ___ are changing the job market rapidly.', answer: 'automation', hint: 'автоматизация' },
+      { type: 'fill_blank', question: 'AI and ___ are changing the job market rapidly.', answer: 'automation', accept: ['robotics', 'robots'], hint: 'автоматизация' },
       { type: 'multiple_choice', question: '"Upload" means:', options: ['скачать на устройство', 'загрузить в интернет/облако', 'обновить программу', 'удалить файл'], answer: 'загрузить в интернет/облако' },
     ],
     quiz: [
@@ -3429,7 +3434,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-6-3', level: 'B1', block: 6, blockName: 'Медиа и технологии', order: 3,
+    id: 'b1-6-3', level: 'B1', block: 7, blockName: 'Медиа и технологии', order: 3,
     title: 'Обсуждение новостей', duration: '15 мин',
     theory: {
       explanation: 'Обсуждение новостей требует специального словаря. Breaking news — срочные новости. Headline — заголовок. Article — статья. Source — источник. Journalist / reporter — журналист/репортёр. Editor — редактор. Broadcast — трансляция. "According to..." — согласно... "It is reported that..." — сообщается, что... "Allegedly" — предположительно. "Confirmed" — подтверждено. Fake news — фейковые новости. Bias — предвзятость. Objective/neutral — объективный/нейтральный. Opinion piece — авторская колонка. Eyewitness — очевидец. Spokesperson — пресс-секретарь. Press conference — пресс-конференция. Investigate — расследовать. Publish — публиковать. Censorship — цензура. Media literacy — медиаграмотность.',
@@ -3457,7 +3462,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-6-4', level: 'B1', block: 6, blockName: 'Медиа и технологии', order: 4,
+    id: 'b1-6-4', level: 'B1', block: 7, blockName: 'Медиа и технологии', order: 4,
     title: 'Описание графиков и трендов', duration: '15 мин',
     theory: {
       explanation: 'Описание графиков и трендов необходимо в академической и деловой среде. Для роста: "increase", "rise", "grow", "go up", "climb", "surge" (резко вырасти). Для падения: "decrease", "fall", "drop", "decline", "go down", "plummet" (резко упасть). Стабильность: "remain stable", "stay constant", "level off", "plateau". Пики и спады: "reach a peak", "hit a low", "peak at...", "bottom out". Наречия: "sharply" (резко), "gradually" (постепенно), "steadily" (стабильно), "slightly" (незначительно). "There was a sharp increase in..." — наблюдался резкий рост в... "The figures show a downward trend" — цифры показывают нисходящий тренд. "Compared to last year..." — по сравнению с прошлым годом...',
@@ -3471,9 +3476,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Plummet" means:', options: ['постепенно расти', 'резко падать', 'оставаться стабильным', 'немного вырасти'], answer: 'резко падать' },
-      { type: 'fill_blank', question: 'Sales ___ a peak in December and then fell in January.', answer: 'reached', hint: 'достигли' },
+      { type: 'fill_blank', question: 'Sales ___ a peak in December and then fell in January.', answer: 'reached', accept: ['hit'], hint: 'достигли' },
       { type: 'multiple_choice', question: '"Gradually" means:', options: ['резко', 'постепенно', 'немного', 'стабильно'], answer: 'постепенно' },
-      { type: 'fill_blank', question: 'The prices ___ stable for the entire quarter.', answer: 'remained', hint: 'оставались' },
+      { type: 'fill_blank', question: 'The prices ___ stable for the entire quarter.', answer: 'remained', accept: ['stayed', 'were'], hint: 'оставались' },
       { type: 'multiple_choice', question: '"Upward trend" means:', options: ['нисходящий тренд', 'восходящий тренд', 'стабильный тренд', 'сезонный тренд'], answer: 'восходящий тренд' },
     ],
     quiz: [
@@ -3485,7 +3490,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'b1-6-5', level: 'B1', block: 6, blockName: 'Медиа и технологии', order: 5,
+    id: 'b1-6-5', level: 'B1', block: 7, blockName: 'Медиа и технологии', order: 5,
     title: 'Безопасность в интернете', duration: '15 мин',
     theory: {
       explanation: 'Онлайн-безопасность важна для каждого пользователя. Password — пароль. Strong password — надёжный пароль (буквы, цифры, символы). Two-factor authentication (2FA) — двухфакторная аутентификация. Phishing — фишинг (мошенничество через поддельные письма). Scam — мошенничество. Malware — вредоносное ПО. Virus — вирус. Spam — спам. Hacker — хакер. Data breach — утечка данных. VPN (Virtual Private Network) — виртуальная частная сеть. Firewall — межсетевой экран. Encrypt — шифровать. Personal data — личные данные. Identity theft — кража личности. Cyberbullying — кибербуллинг. Report — сообщать о нарушении. Block — заблокировать. Safe browsing — безопасный просмотр.',
@@ -3499,9 +3504,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Phishing" is:', options: ['рыбалка', 'мошенничество через поддельные письма', 'вид вируса', 'тип пароля'], answer: 'мошенничество через поддельные письма' },
-      { type: 'fill_blank', question: 'Use a ___ password with letters, numbers and symbols.', answer: 'strong', hint: 'надёжный' },
+      { type: 'fill_blank', question: 'Use a ___ password with letters, numbers and symbols.', answer: 'strong', accept: ['secure', 'unique'], hint: 'надёжный' },
       { type: 'multiple_choice', question: '"Data breach" means:', options: ['защита данных', 'утечка данных', 'шифрование данных', 'удаление данных'], answer: 'утечка данных' },
-      { type: 'fill_blank', question: 'Enable ___ authentication to protect your account.', answer: 'two-factor', hint: '2FA' },
+      { type: 'fill_blank', question: 'Enable ___ authentication to protect your account.', answer: 'two-factor', accept: ['two factor', '2-factor', 'multi-factor', 'two-step'], hint: '2FA' },
       { type: 'multiple_choice', question: '"Identity theft" is when someone:', options: ['забывает свой пароль', 'крадёт вашу личную информацию для мошенничества', 'взламывает сайт', 'отправляет спам'], answer: 'крадёт вашу личную информацию для мошенничества' },
     ],
     quiz: [
@@ -3527,9 +3532,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Hypothesis" means:', options: ['доказанный факт', 'рабочая гипотеза', 'метод исследования', 'вывод'], answer: 'рабочая гипотеза' },
-      { type: 'fill_blank', question: 'The research ___ a clear link between diet and health.', answer: 'demonstrates', hint: 'демонстрирует' },
+      { type: 'fill_blank', question: 'The research ___ a clear link between diet and health.', answer: 'demonstrates', accept: ['demonstrated', 'shows', 'showed', 'indicates', 'reveals', 'establishes', 'suggests'], hint: 'демонстрирует' },
       { type: 'multiple_choice', question: '"Framework" in academic writing means:', options: ['строительная конструкция', 'теоретическая или концептуальная основа', 'список литературы', 'методология'], answer: 'теоретическая или концептуальная основа' },
-      { type: 'fill_blank', question: 'The study ___ data from multiple sources.', answer: 'comprises', hint: 'включает/состоит из' },
+      { type: 'fill_blank', question: 'The study ___ data from multiple sources.', answer: 'comprises', accept: ['uses', 'includes', 'contains', 'analyses', 'combines'], hint: 'включает/состоит из' },
       { type: 'multiple_choice', question: '"Emerge" means:', options: ['исчезать', 'возникать/появляться', 'оставаться', 'снижаться'], answer: 'возникать/появляться' },
     ],
     quiz: [
@@ -3557,7 +3562,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: 'A "thesis statement" is:', options: ['заключение эссе', 'главный аргумент/тезис эссе во введении', 'список источников', 'тема абзаца'], answer: 'главный аргумент/тезис эссе во введении' },
       { type: 'fill_blank', question: 'Each paragraph should start with a ___ sentence.', answer: 'topic', hint: 'тема/тематическое' },
       { type: 'multiple_choice', question: 'Academic writing avoids:', options: ['passive voice', 'contractions (can\'t, don\'t)', 'formal vocabulary', 'third person'], answer: 'contractions (can\'t, don\'t)' },
-      { type: 'fill_blank', question: 'In ___, the study shows that the hypothesis was correct.', answer: 'conclusion', hint: 'заключение' },
+      { type: 'fill_blank', question: 'In ___, the study shows that the hypothesis was correct.', answer: 'conclusion', accept: ['summary'], hint: 'заключение' },
       { type: 'multiple_choice', question: '"Discursive essay" discusses:', options: ['один аргумент', 'несколько точек зрения на тему', 'только факты', 'личный опыт'], answer: 'несколько точек зрения на тему' },
     ],
     quiz: [
@@ -3583,9 +3588,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Nevertheless" expresses:', options: ['добавление', 'контраст несмотря на', 'причину', 'вывод'], answer: 'контраст несмотря на' },
-      { type: 'fill_blank', question: 'The experiment failed; ___, the team learned valuable lessons.', answer: 'however', hint: 'однако' },
+      { type: 'fill_blank', question: 'The experiment failed; ___, the team learned valuable lessons.', answer: 'however', accept: ['nevertheless', 'nonetheless', 'still'], hint: 'однако' },
       { type: 'multiple_choice', question: '"Hence" means:', options: ['тем не менее', 'следовательно', 'например', 'в дополнение'], answer: 'следовательно' },
-      { type: 'fill_blank', question: '___ that funding is provided, the project can proceed.', answer: 'Provided', hint: 'при условии' },
+      { type: 'fill_blank', question: '___ that funding is provided, the project can proceed.', answer: 'Provided', accept: ['Providing', 'Assuming', 'Given'], hint: 'при условии' },
       { type: 'multiple_choice', question: '"Whereas" is used to show:', options: ['addition', 'contrast between two facts', 'conclusion', 'illustration'], answer: 'contrast between two facts' },
     ],
     quiz: [
@@ -3610,16 +3615,16 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'This ___ indicate a problem with the methodology.', answer: 'may', hint: 'модальный глагол' },
+      { type: 'fill_blank', question: 'This ___ indicate a problem with the methodology.', answer: 'may', accept: ['might', 'could'], hint: 'модальный глагол' },
       { type: 'multiple_choice', question: '"Hedging" in academic writing is used to:', options: ['делать сильные утверждения', 'смягчать утверждения и признавать неопределённость', 'приводить примеры', 'делать выводы'], answer: 'смягчать утверждения и признавать неопределённость' },
-      { type: 'fill_blank', question: 'The results ___ to suggest that the hypothesis is correct.', answer: 'seem', hint: 'казаться' },
+      { type: 'fill_blank', question: 'The results ___ to suggest that the hypothesis is correct.', answer: 'seem', accept: ['appear', 'tend'], hint: 'казаться' },
       { type: 'multiple_choice', question: 'Which sentence uses hedging correctly?', options: ['This causes cancer.', 'This definitely proves the theory.', 'This may be associated with health risks.', 'This is wrong.'], answer: 'This may be associated with health risks.' },
-      { type: 'fill_blank', question: 'It is ___ that further studies are needed.', answer: 'likely', hint: 'вероятно' },
+      { type: 'fill_blank', question: 'It is ___ that further studies are needed. (вероятно)', answer: 'likely', accept: ['probable'], hint: 'вероятно' },
     ],
     quiz: [
       { question: '"Tend to" is a hedging verb that means:', options: ['обязательно делать', 'иметь тенденцию/обычно делать', 'никогда не делать', 'редко делать'], answer: 'иметь тенденцию/обычно делать' },
       { question: '"Apparently" means:', options: ['определённо', 'по-видимому/судя по всему', 'никогда', 'обычно'], answer: 'по-видимому/судя по всему' },
-      { question: 'Which modal verb expresses STRONGEST possibility?', options: ['might', 'could', 'may', 'should'], answer: 'should' },
+      { question: 'Which word shows that you are NOT completely sure?', options: ['certainly', 'definitely', 'possibly', 'always'], answer: 'possibly' },
       { question: '"To some extent" means:', options: ['полностью', 'частично/в определённой степени', 'совсем нет', 'главным образом'], answer: 'частично/в определённой степени' },
       { question: 'Hedging makes academic writing:', options: ['менее точным', 'более научным и честным', 'менее формальным', 'более убедительным'], answer: 'более научным и честным' },
     ],
@@ -3641,7 +3646,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Qualitative research" focuses on:', options: ['числа и статистика', 'качественные данные, мнения, опыт', 'только эксперименты', 'только анкеты'], answer: 'качественные данные, мнения, опыт' },
       { type: 'fill_blank', question: 'A ___ of 150 students completed the questionnaire.', answer: 'sample', hint: 'выборка' },
       { type: 'multiple_choice', question: '"Findings" in research means:', options: ['методология', 'результаты/выводы исследования', 'участники', 'ограничения'], answer: 'результаты/выводы исследования' },
-      { type: 'fill_blank', question: 'One ___ of this study is that it was conducted in only one country.', answer: 'limitation', hint: 'ограничение' },
+      { type: 'fill_blank', question: 'One ___ of this study is that it was conducted in only one country.', answer: 'limitation', accept: ['weakness', 'drawback'], hint: 'ограничение' },
       { type: 'multiple_choice', question: '"Correlation" means:', options: ['причинно-следственная связь', 'связь между двумя переменными', 'отсутствие связи', 'ошибка в данных'], answer: 'связь между двумя переменными' },
     ],
     quiz: [
@@ -3694,9 +3699,9 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'Let\'s move on to the next ___ on the agenda.', answer: 'item', hint: 'пункт' },
+      { type: 'fill_blank', question: 'Let\'s move on to the next ___ on the agenda.', answer: 'item', accept: ['point', 'topic'], hint: 'пункт' },
       { type: 'multiple_choice', question: '"Reach a consensus" means:', options: ['спорить', 'прийти к общему согласию', 'голосовать', 'прерывать'], answer: 'прийти к общему согласию' },
-      { type: 'fill_blank', question: 'The ___ of today\'s meeting is to review Q3 results.', answer: 'purpose', hint: 'цель' },
+      { type: 'fill_blank', question: 'The ___ of today\'s meeting is to review Q3 results.', answer: 'purpose', accept: ['aim', 'goal', 'objective'], hint: 'цель' },
       { type: 'multiple_choice', question: '"I\'d like to point out that..." is used to:', options: ['задать вопрос', 'обратить внимание на что-то', 'завершить встречу', 'согласиться'], answer: 'обратить внимание на что-то' },
       { type: 'build_sentence', question: 'Составь: agenda / the / next / on / move / Let\'s / item / to', words: ['Let\'s', 'move', 'on', 'to', 'the', 'next', 'item', 'on', 'the', 'agenda'], answer: 'Let\'s move on to the next item on the agenda' },
     ],
@@ -3723,9 +3728,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Meet halfway" means:', options: ['встретиться посередине/пойти на компромисс', 'отказаться от переговоров', 'предложить полную цену', 'перенести встречу'], answer: 'встретиться посередине/пойти на компромисс' },
-      { type: 'fill_blank', question: '"I\'m afraid that\'s not ___." — вежливый отказ.', answer: 'acceptable', hint: 'приемлемо' },
+      { type: 'fill_blank', question: '"I\'m afraid that\'s not ___." — вежливый отказ.', answer: 'acceptable', accept: ['possible', 'feasible'], hint: 'приемлемо' },
       { type: 'multiple_choice', question: '"Deadlock" in negotiations means:', options: ['успешное соглашение', 'тупик/невозможность договориться', 'начало переговоров', 'уступка'], answer: 'тупик/невозможность договориться' },
-      { type: 'fill_blank', question: 'We\'re ___ to offer a 10% discount if you order in bulk.', answer: 'prepared', hint: 'готовы' },
+      { type: 'fill_blank', question: 'We\'re ___ to offer a 10% discount if you order in bulk.', answer: 'prepared', accept: ['willing', 'ready', 'able', 'happy'], hint: 'готовы' },
       { type: 'multiple_choice', question: '"Counter-offer" is:', options: ['первоначальное предложение', 'встречное предложение', 'окончательная цена', 'отказ'], answer: 'встречное предложение' },
     ],
     quiz: [
@@ -3750,7 +3755,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     exercises: [
-      { type: 'fill_blank', question: 'Today I\'m going to ___ about our new product launch.', answer: 'talk', hint: 'говорить' },
+      { type: 'fill_blank', question: 'Today I\'m going to ___ about our new product launch.', answer: 'talk', accept: ['speak'], hint: 'говорить' },
       { type: 'multiple_choice', question: '"Moving on to..." is used to:', options: ['начать презентацию', 'перейти к следующей теме', 'задать вопрос', 'завершить презентацию'], answer: 'перейти к следующей теме' },
       { type: 'fill_blank', question: 'As you can ___ from this graph, sales have increased.', answer: 'see', hint: 'видеть' },
       { type: 'multiple_choice', question: '"I\'d like to emphasise" means:', options: ['я хотел бы подчеркнуть/выделить', 'я хотел бы закончить', 'я хотел бы спросить', 'я хотел бы перейти'], answer: 'я хотел бы подчеркнуть/выделить' },
@@ -3781,7 +3786,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Think outside the box" means:', options: ['думать внутри ящика', 'мыслить нестандартно и творчески', 'думать только о деньгах', 'работать сверхурочно'], answer: 'мыслить нестандартно и творчески' },
       { type: 'fill_blank', question: 'Let\'s touch ___ tomorrow to discuss the project update.', answer: 'base', hint: 'идиома' },
       { type: 'multiple_choice', question: '"Cut corners" means:', options: ['делать работу качественно', 'делать кое-как, экономя на качестве', 'работать быстрее', 'помогать коллегам'], answer: 'делать кое-как, экономя на качестве' },
-      { type: 'fill_blank', question: 'Can you give me a ___ figure for the budget?', answer: 'ballpark', hint: 'приблизительная' },
+      { type: 'fill_blank', question: 'Can you give me a ___ figure for the budget?', answer: 'ballpark', accept: ['rough'], hint: 'приблизительная' },
       { type: 'multiple_choice', question: '"Get the ball rolling" means:', options: ['начать процесс', 'остановить проект', 'проверить результаты', 'завершить встречу'], answer: 'начать процесс' },
     ],
     quiz: [
@@ -3837,7 +3842,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Tricolon" is the use of:', options: ['двух контрастных идей', 'трёх параллельных элементов', 'риторического вопроса', 'повторения в начале'], answer: 'трёх параллельных элементов' },
       { type: 'fill_blank', question: 'A ___ question does not require an answer.', answer: 'rhetorical', hint: 'риторический' },
       { type: 'multiple_choice', question: '"Pathos" refers to:', options: ['логика', 'эмоциональное воздействие', 'доверие к спикеру', 'повторение'], answer: 'эмоциональное воздействие' },
-      { type: 'fill_blank', question: '"I have a dream... I have a dream..." is an example of ___.', answer: 'anaphora', hint: 'риторический приём' },
+      { type: 'fill_blank', question: '"I have a dream... I have a dream..." is an example of ___.', answer: 'anaphora', accept: ['repetition'], hint: 'риторический приём' },
       { type: 'multiple_choice', question: '"Hyperbole" means:', options: ['преуменьшение', 'преувеличение для эффекта', 'сравнение двух вещей', 'правило трёх'], answer: 'преувеличение для эффекта' },
     ],
     quiz: [
@@ -3865,7 +3870,7 @@ export const LESSONS: Lesson[] = [
       { type: 'multiple_choice', question: '"Scarcity" in persuasion creates:', options: ['доверие', 'срочность/желание действовать быстро', 'логический аргумент', 'эмоциональную связь'], answer: 'срочность/желание действовать быстро' },
       { type: 'fill_blank', question: '"___ to action" means a call to do something now.', answer: 'Call', hint: 'призыв' },
       { type: 'multiple_choice', question: '"Inclusive language" uses:', options: ['I and me', 'we and our', 'you and your', 'they and their'], answer: 'we and our' },
-      { type: 'fill_blank', question: '"While some ___, the evidence shows..." — concession + rebuttal.', answer: 'argue', hint: 'утверждают' },
+      { type: 'fill_blank', question: '"While some ___, the evidence shows..." — concession + rebuttal.', answer: 'argue', accept: ['claim', 'say', 'believe'], hint: 'утверждают' },
       { type: 'multiple_choice', question: '"Appeal to authority" uses:', options: ['личный опыт', 'мнения экспертов и исследования', 'эмоции аудитории', 'повторение фраз'], answer: 'мнения экспертов и исследования' },
     ],
     quiz: [
@@ -3919,9 +3924,9 @@ export const LESSONS: Lesson[] = [
     },
     exercises: [
       { type: 'multiple_choice', question: '"Albeit" means:', options: ['поэтому', 'хотя и', 'кроме того', 'следовательно'], answer: 'хотя и' },
-      { type: 'fill_blank', question: 'The results were positive, ___ the limited sample size.', answer: 'notwithstanding', hint: 'невзирая на' },
+      { type: 'fill_blank', question: 'The results were positive, ___ the limited sample size.', answer: 'notwithstanding', accept: ['despite', 'in spite of'], hint: 'невзирая на' },
       { type: 'multiple_choice', question: '"Conversely" introduces:', options: ['additional information', 'contrasting information', 'a conclusion', 'a reason'], answer: 'contrasting information' },
-      { type: 'fill_blank', question: 'The new law was passed, ___ reducing the risk of fraud.', answer: 'thereby', hint: 'тем самым' },
+      { type: 'fill_blank', question: 'The new law was passed, ___ reducing the risk of fraud.', answer: 'thereby', accept: ['thus'], hint: 'тем самым' },
       { type: 'multiple_choice', question: '"By the same token" means:', options: ['по другой причине', 'аналогично/по той же логике', 'несмотря на это', 'в результате'], answer: 'аналогично/по той же логике' },
     ],
     quiz: [

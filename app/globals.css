@@ -248,6 +248,10 @@
 
 .anim-up  { animation: fadeUp .4s cubic-bezier(0.22,1,0.36,1) both; }
 .anim-in  { animation: fadeIn .3s ease both; }
+.drawer-in { animation: drawerIn .25s cubic-bezier(.22,1,.36,1) both; }
+@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: none; } }
+.sound-bar { animation: soundBar .8s ease-in-out infinite; }
+@keyframes soundBar { 50% { transform: scaleY(.4); } }
 .delay-1  { animation-delay: .08s; }
 .delay-2  { animation-delay: .16s; }
 .delay-3  { animation-delay: .24s; }
@@ -310,7 +314,8 @@ nav.mobile-nav {
 }
 
 /* Единые focus-visible кольца на контенте (доступность) */
-main :is(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+/* Кольцо видно и в меню, и в окнах, и в содержимом. */
+:is(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 10px;
@@ -322,24 +327,18 @@ main :is(a, button, input, textarea, select, [role="button"], [tabindex]):focus-
    Целимся в прямых потомков корневого контейнера страницы.
    ═══════════════════════════════════════════════════════════ */
 .page-stagger > * > * {
-  animation: pageRise .5s cubic-bezier(.22, 1, .36, 1) both;
+  animation: pageRise .3s cubic-bezier(.22, 1, .36, 1) both;
 }
 @keyframes pageRise {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: none; }
 }
-.page-stagger > * > *:nth-child(1) { animation-delay: .03s; }
-.page-stagger > * > *:nth-child(2) { animation-delay: .09s; }
-.page-stagger > * > *:nth-child(3) { animation-delay: .15s; }
-.page-stagger > * > *:nth-child(4) { animation-delay: .21s; }
-.page-stagger > * > *:nth-child(5) { animation-delay: .27s; }
-.page-stagger > * > *:nth-child(6) { animation-delay: .33s; }
-.page-stagger > * > *:nth-child(7) { animation-delay: .39s; }
-.page-stagger > * > *:nth-child(8) { animation-delay: .45s; }
-.page-stagger > * > *:nth-child(n+9) { animation-delay: .5s; }
+.page-stagger > * > *:nth-child(2) { animation-delay: .04s; }
+.page-stagger > * > *:nth-child(3) { animation-delay: .08s; }
+.page-stagger > * > *:nth-child(n+4) { animation-delay: .12s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-stagger > * > * { animation: none !important; }
+  .page-stagger > * > *, .anim-up, .anim-in, .drawer-in, .sound-bar { animation: none !important; }
 }
 
 /* В тесных строках сжимается текст и поле ввода, а не иконка. */

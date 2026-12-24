@@ -1,7 +1,11 @@
+'use client'
+
+import { useState } from 'react'
 import { PenCheck } from '@/components/ui/Pen'
+import { shuffleOptions } from '@/lib/answers'
 
 /** Вариант ответа. Верный выделен маркером и галочкой, ошибочный зачёркнут. */
-export function AnswerOption({ option, answer, picked, onPick }: {
+function AnswerOption({ option, answer, picked, onPick }: {
   option: string
   answer: string
   /** Что выбрал пользователь; undefined, пока ответа нет */
@@ -21,6 +25,22 @@ export function AnswerOption({ option, answer, picked, onPick }: {
       {right && <PenCheck className="w-6 text-[#D9360F]" />}
       <span className="sr-only">{right ? 'верный ответ' : wrong ? 'ошибка' : ''}</span>
     </button>
+  )
+}
+
+/** Варианты в случайном порядке. Для нового вопроса или новой попытки нужен новый key. */
+export function AnswerOptions({ options, answer, picked, onPick, className = 'space-y-3' }: {
+  options: string[]
+  answer: string
+  picked: string | undefined
+  onPick: (option: string) => void
+  className?: string
+}) {
+  const [order] = useState(() => shuffleOptions(options))
+  return (
+    <div className={className}>
+      {order.map((option) => <AnswerOption key={option} option={option} answer={answer} picked={picked} onPick={onPick} />)}
+    </div>
   )
 }
 

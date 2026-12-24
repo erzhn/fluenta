@@ -1,17 +1,18 @@
 'use client'
 
+import { WithLevel } from '@/components/WithLevel'
+import type { Level } from '@/lib/levels'
 import { useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { Eye, EyeOff, Play, RefreshCw, Sparkles, Square } from 'lucide-react'
 import { TextQuestions, TextResult } from '@/components/TextQuestions'
 import { Chip, LevelTabs } from '@/components/ui/Chip'
 import { PageHero } from '@/components/ui/PageHero'
 import { speak, stopSpeaking } from '@/lib/speech'
-import { getListeningTexts, type ListeningText } from '@/lib/listening-data'
+import { nextText, type ListeningText } from '@/lib/listening-data'
 import { apiErrorMessage, postJSON } from '@/lib/api-client'
 import { toast } from '@/components/ui/Toast'
 import { SkeletonCard } from '@/components/ui/Skeleton'
-import { awardXP, XP_REWARDS } from '@/lib/xp'
+import { awardOnce, XP_REWARDS } from '@/lib/xp'
 
 const SPEEDS = [{ rate: 0.8, label: 'Медленно' }, { rate: 1, label: 'Обычно' }, { rate: 1.2, label: 'Быстро' }]
 /** Высота столбиков дорожки, px. */
@@ -19,8 +20,12 @@ const BARS = Array.from({ length: 28 }, (_, i) => Math.round(12 + 34 * Math.abs(
 const SECONDARY = 'min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl bg-card hover:bg-secondary font-medium transition-colors disabled:opacity-60'
 
 export default function ListeningPage() {
-  const [activeLevel, setActiveLevel] = useState('A1')
-  const [entry, setEntry] = useState<ListeningText>(() => getListeningTexts('A1', 1)[0])
+  return <WithLevel>{(level) => <Listening startLevel={level} />}</WithLevel>
+}
+
+function Listening({ startLevel }: { startLevel: Level }) {
+  const [activeLevel, setActiveLevel] = useState(startLevel)
+  const [entry, setEntry] = useState<ListeningText>(() => nextText(startLevel))
   const topRef = useRef<HTMLDivElement>(null)
   const [speed, setSpeed] = useState(1.0)
   const [playing, setPlaying] = useState(false)
@@ -30,19 +35,19 @@ export default function ListeningPage() {
 
   const scrollToRecord = () => topRef.current?.scrollIntoView({ block: 'start' })
 
-  function selectLevel(level: string) {
+  function selectLevel(level: Level) {
     stopSpeaking()
     setActiveLevel(level)
-    setEntry(getListeningTexts(level, 1)[0])
+    setEntry(nextText(level))
     setPlaying(false)
     setShowText(false)
     setAnswers({})
   }
 
-  function nextText() {
+  function openNext() {
     stopSpeaking()
     scrollToRecord()
-    setEntry(getListeningTexts(activeLevel, 1)[0])
+    setEntry(nextText(activeLevel, entry.id))
     setPlaying(false)
     setShowText(false)
     setAnswers({})
@@ -70,7 +75,7 @@ export default function ListeningPage() {
         stopSpeaking()
         setEntry({
           id: `ai-${Date.now()}`,
-          level: activeLevel as 'A1' | 'A2' | 'B1' | 'B2' | 'C1',
+          level: activeLevel,
           title: data.title,
           text: data.text,
           questions: data.questions,
@@ -91,7 +96,10 @@ export default function ListeningPage() {
   function answerQuestion(index: number, option: string) {
     const next = { ...answers, [index]: option }
     setAnswers(next)
-    if (entry.questions.every((_, i) => next[i] !== undefined)) awardXP(XP_REWARDS.FLASHCARD_SESSION).catch(() => {})
+    const right = entry.questions.filter((q, i) => next[i] === q.answer).length
+    if (Object.keys(next).length === entry.questions.length && right * 2 >= entry.questions.length) {
+      void awardOnce(`text:${entry.id}`, XP_REWARDS.FLASHCARD_SESSION)
+    }
   }
   const correctCount = entry.questions.filter((q, i) => answers[i] === q.answer).length
 
@@ -112,9 +120,8 @@ export default function ListeningPage() {
             </button>
             <div aria-hidden className="flex items-center justify-center gap-1.5 h-12 my-4">
               {BARS.map((height, i) => (
-                <motion.span key={i} className={`w-1 rounded-full ${playing ? 'bg-primary-solid' : 'bg-on-blue/40'}`} style={{ height }}
-                  animate={{ scaleY: playing ? [1, 0.4, 1] : 1 }}
-                  transition={playing ? { duration: 0.7 + (i % 5) * 0.12, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} />
+                <span key={i} className={`w-1 rounded-full ${playing ? 'sound-bar bg-primary-solid' : 'bg-on-blue/40'}`}
+                  style={{ height, animationDelay: `${(i % 5) * -0.12}s` }} />
               ))}
             </div>
             <div role="group" aria-label="Скорость" className="flex flex-wrap justify-center gap-2">
@@ -138,7 +145,7 @@ export default function ListeningPage() {
       )}
 
       <div className="grid sm:grid-cols-2 gap-3">
-        <button onClick={nextText} className={SECONDARY}><RefreshCw className="w-5 h-5" />Новая запись</button>
+        <button onClick={openNext} className={SECONDARY}><RefreshCw className="w-5 h-5" />Новая запись</button>
         <button onClick={generateAI} disabled={generatingAI} className={SECONDARY}>
           <Sparkles className="w-5 h-5 text-primary" />{generatingAI ? 'Создаём...' : 'Создать запись с AI'}
         </button>
