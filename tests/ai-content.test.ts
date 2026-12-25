@@ -29,6 +29,13 @@ it('задание должно соответствовать типу', () => 
   expect(() => cleanExercise({ exercise: 'He goes.', correctAnswer: 'He goes.' }, false)).toThrow()
 })
 
+it('подсказка с готовым ответом не показывается', () => {
+  const exercise = { exercise: 'She ___ (have) finished it.', correctAnswer: 'has' }
+  expect(cleanExercise({ ...exercise, hint: 'Для «she» используется «has».' }, true).hint).toBe('')
+  expect(cleanExercise({ ...exercise, hint: 'Подумай о третьем лице (hash).' }, true).hint).toBe('Подумай о третьем лице (hash).')
+  expect(cleanExercise(exercise, true).hint).toBe('')
+})
+
 it('в списках остаются только заполненные записи без повторов', () => {
   const good = { idiom: 'break the bank', meaning: 'стоить слишком дорого' }
   expect(cleanItems([good, { idiom: 'Break the bank', meaning: 'x' }, { idiom: 'y' }, null], ['idiom', 'meaning'])).toEqual([good])
