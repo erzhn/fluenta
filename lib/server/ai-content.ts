@@ -86,13 +86,21 @@ export function cleanSentences(value: unknown): Record<string, unknown>[] {
 
 const BLANK = /_{2,}/
 
+/** Есть ли в тексте эти слова целиком: «has» не находится внутри «hash». */
+function mentions(text: string, phrase: string): boolean {
+  const escaped = phrase.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
+  return escaped !== '' && new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text)
+}
+
 /** Тип задания и его текст должны совпадать: пропуск нужен только там, где его заполняют. */
 export function cleanExercise(body: Record<string, unknown>, needsBlank: boolean): Record<string, unknown> {
   const exercise = str(body.exercise)
   const correctAnswer = str(body.correctAnswer)
   if (BLANK.test(exercise) !== needsBlank) throw new Error('AI exercise does not match its type')
   if (same(exercise, correctAnswer)) throw new Error('AI exercise already shows the answer')
-  return { ...body, exercise, correctAnswer }
+  // Модель иногда пишет в подсказке сам ответ. Без такой подсказки задание остаётся заданием.
+  const hint = str(body.hint)
+  return { ...body, exercise, correctAnswer, hint: mentions(hint, correctAnswer) ? '' : hint }
 }
 
 export function hasBlank(text: unknown): boolean {
