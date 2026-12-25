@@ -1,9 +1,9 @@
-import { cleanExercise } from '@/lib/server/ai-content'
+import { BLANK_RULES, cleanExercise } from '@/lib/server/ai-content'
 import { aiRoute, askJSON, HttpError, level, text } from '@/lib/server/ai'
 
 const TYPES: Record<string, { task: string; blank: boolean }> = {
   'fill-in': {
-    task: 'Write one sentence with exactly one blank ___ and the base form of the missing word in brackets after it. "correctAnswer" is only the missing words, not the whole sentence.',
+    task: `${BLANK_RULES} "correctAnswer" is only the missing words, not the whole sentence.`,
     blank: true,
   },
   'transform': {

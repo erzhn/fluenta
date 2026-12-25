@@ -1,4 +1,4 @@
-import { cleanItems, hasBlank } from '@/lib/server/ai-content'
+import { BLANK_RULES, checkBlank, cleanItems } from '@/lib/server/ai-content'
 import { aiRoute, askJSON, HttpError, level as parseLevel, text } from '@/lib/server/ai'
 
 const REQUIRED: Record<string, string[]> = {
@@ -19,8 +19,8 @@ Return ONLY valid JSON: {"examples":[{"english":"...","russian":"..."},{"english
 Make examples varied: different subjects, tenses, contexts. Level-appropriate vocabulary.`,
 
     exercise: `Create one fill-in-the-blank grammar exercise for "${topic}" at ${level} level.
-Return ONLY valid JSON: {"sentence":"<one sentence with exactly one blank ___ and the base form in brackets>","answer":"<only the missing words>","explanation":"<Объяснение на русском, почему именно этот ответ>"}
-The blank must genuinely require knowledge of ${topic}, and the context must allow one clear answer. Before you reply, put the answer into the sentence and check that it is grammatical and matches the rule.`,
+Return ONLY valid JSON: {"sentence":"<the sentence>","answer":"<only the missing words>","explanation":"<Объяснение на русском, почему именно этот ответ>"}
+${BLANK_RULES} The blank must genuinely require knowledge of ${topic}, and the context must allow one clear answer. Before you reply, put the answer into the sentence and check that it is grammatical and matches the rule.`,
 
     explain: `Explain the English grammar rule "${topic}" for a Russian speaker at ${level} level.
 Return ONLY valid JSON: {"explanation":"Краткое объяснение на русском языке (2-3 предложения).","tip":"Один практический совет как запомнить или применить правило.","common_mistake":"Самая частая ошибка русскоязычных с этим правилом."}`,
@@ -28,7 +28,7 @@ Return ONLY valid JSON: {"explanation":"Краткое объяснение на
 
   return askJSON([{ role: 'user', content: prompts[type] }], REQUIRED[type], { maxTokens: 600, temperature: 0.7, careful: type === 'exercise' },
     (result) => {
-      if (type === 'exercise' && !hasBlank(result.sentence)) throw new Error('AI exercise has no blank')
+      if (type === 'exercise') checkBlank(result.sentence, result.answer)
       return type === 'examples' ? { examples: cleanItems(result.examples, ['english', 'russian']) } : result
     })
 })

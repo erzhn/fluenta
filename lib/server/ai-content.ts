@@ -86,6 +86,16 @@ export function cleanSentences(value: unknown): Record<string, unknown>[] {
 
 const BLANK = /_{2,}/
 
+/** Требования к заданию с пропуском: общие для всех запросов к модели. */
+export const BLANK_RULES = 'Write one sentence with exactly one blank ___. If the missing word is a form of a verb, adjective or noun, put its base form in brackets right after the blank and choose a sentence where the answer differs from the base form. If it is an article, preposition or modal verb, write no brackets. Never show the answer in the sentence.'
+
+/** Если ответ совпал со словом в скобках, модель забыла поставить нужную форму или показала ответ. */
+export function checkBlank(sentence: unknown, answer: unknown): void {
+  if (!hasBlank(sentence)) throw new Error('AI exercise has no blank')
+  const brackets = [...str(sentence).matchAll(/\(([^)]*)\)/g)].map((match) => match[1].trim())
+  if (brackets.some((word) => same(word, str(answer)))) throw new Error('AI exercise shows its answer in brackets')
+}
+
 /** Есть ли в тексте эти слова целиком: «has» не находится внутри «hash». */
 function mentions(text: string, phrase: string): boolean {
   const escaped = phrase.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
@@ -96,7 +106,8 @@ function mentions(text: string, phrase: string): boolean {
 export function cleanExercise(body: Record<string, unknown>, needsBlank: boolean): Record<string, unknown> {
   const exercise = str(body.exercise)
   const correctAnswer = str(body.correctAnswer)
-  if (BLANK.test(exercise) !== needsBlank) throw new Error('AI exercise does not match its type')
+  if (needsBlank) checkBlank(exercise, correctAnswer)
+  else if (hasBlank(exercise)) throw new Error('AI exercise does not match its type')
   if (same(exercise, correctAnswer)) throw new Error('AI exercise already shows the answer')
   // Модель иногда пишет в подсказке сам ответ. Без такой подсказки задание остаётся заданием.
   const hint = str(body.hint)
