@@ -29,6 +29,14 @@ it('задание должно соответствовать типу', () => 
   expect(() => cleanExercise({ exercise: 'He goes.', correctAnswer: 'He goes.' }, false)).toThrow()
 })
 
+it('задание с ответом в скобках не показывается', () => {
+  // «bake» вместо «baked»: верный ответ сайт счёл бы ошибкой
+  expect(() => cleanExercise({ exercise: 'I ___ a cake yesterday. (bake)', correctAnswer: 'bake' }, true)).toThrow()
+  expect(() => cleanExercise({ exercise: 'She wants ___(a) new bicycle.', correctAnswer: 'A' }, true)).toThrow()
+  expect(() => cleanExercise({ exercise: 'I ___ a cake yesterday. (bake)', correctAnswer: 'baked' }, true)).not.toThrow()
+  expect(() => cleanExercise({ exercise: 'She wants ___ new bicycle.', correctAnswer: 'a' }, true)).not.toThrow()
+})
+
 it('подсказка с готовым ответом не показывается', () => {
   const exercise = { exercise: 'She ___ (have) finished it.', correctAnswer: 'has' }
   expect(cleanExercise({ ...exercise, hint: 'Для «she» используется «has».' }, true).hint).toBe('')
