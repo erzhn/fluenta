@@ -54,7 +54,7 @@ export function GrammarExercise({ topic, exercise, onAnswer, onNext }: GrammarEx
 
   // Exercise text comes from the AI, so render it as React text (auto-escaped)
   // instead of injecting HTML.
-  const exerciseParts = exercise.exercise.split(/___+/)
+  const exerciseParts = exercise.exercise.split(/_{2,}/)
   const exerciseDisplay = exerciseParts.flatMap((part, i) =>
     i === exerciseParts.length - 1
       ? [part]
