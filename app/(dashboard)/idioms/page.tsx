@@ -7,6 +7,7 @@ import { SaveWordButton } from '@/components/vocabulary/SaveWordButton'
 import { PageHero } from '@/components/ui/PageHero'
 import { useAIGenerate } from '@/hooks/useAIGenerate'
 import { useSavedWords } from '@/hooks/useSavedWords'
+import { count } from '@/lib/plural'
 import { speak } from '@/lib/speech'
 
 export default function IdiomsPage() {
@@ -37,7 +38,7 @@ export default function IdiomsPage() {
     <div className="max-w-5xl mx-auto pb-8">
       <PageHero
         title="Идиомы"
-        subtitle={<>{IDIOMS.length} идиом · {IDIOMS.filter(i => savedWords.has(i.idiom)).length} в словаре</>}
+        subtitle={<>{count(IDIOMS.length, ['идиома', 'идиомы', 'идиом'])} · {IDIOMS.filter(i => savedWords.has(i.idiom)).length} в словаре</>}
       />
 
       <input type="text" value={search} onChange={e => setSearch(e.target.value)}

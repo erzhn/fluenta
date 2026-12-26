@@ -314,7 +314,7 @@ function ReadAloudTab({ startLevel }: { startLevel: Level }) {
         {diff.length > 0 ? (
           <p className="text-base sm:text-lg font-medium leading-relaxed">
             {diff.map((d, i) => (
-              <span key={i} className={`mr-1 ${d.ok ? 'text-success' : 'text-destructive'}`}>{d.word}</span>
+              <span key={i} className={d.ok ? 'text-success' : 'text-destructive'}>{d.word} </span>
             ))}
           </p>
         ) : (

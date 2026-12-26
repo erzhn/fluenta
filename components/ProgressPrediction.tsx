@@ -7,17 +7,19 @@ import { parseLocalDate } from '@/lib/streak'
 interface Props {
   /** Сколько уроков осталось пройти на текущем уровне */
   lessonsLeft: number
+  /** Сколько минут займут эти уроки */
+  minutesLeft: number
   currentLevel: Level
   /** Среднее за последние 7 дней, включая дни без занятий */
   dailyAvgMinutes: number
 }
 
-/** Сколько уроков в день человек проходит при таком темпе (урок занимает около 20 минут). */
-const MINUTES_PER_LESSON = 20
+/** Темп, который советуем тем, кто занимается меньше. */
+const ADVISED_MINUTES = 20
 
-export function ProgressPrediction({ lessonsLeft, currentLevel, dailyAvgMinutes }: Props) {
+export function ProgressPrediction({ lessonsLeft, minutesLeft, currentLevel, dailyAvgMinutes }: Props) {
   const nextLevel = LEVELS[LEVELS.indexOf(currentLevel) + 1]
-  const daysAt = (minutes: number) => Math.ceil((lessonsLeft * MINUTES_PER_LESSON) / minutes)
+  const daysAt = (minutes: number) => Math.ceil(minutesLeft / minutes)
 
   if (!nextLevel) return (
     <div className="bg-card rounded-3xl p-5 text-center">
@@ -57,10 +59,10 @@ export function ProgressPrediction({ lessonsLeft, currentLevel, dailyAvgMinutes 
                 <strong>{parseLocalDate(target).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
       </p>
 
-      {lessonsLeft > 0 && dailyAvgMinutes < MINUTES_PER_LESSON && (
+      {lessonsLeft > 0 && dailyAvgMinutes < ADVISED_MINUTES && (
         <p className="text-muted-foreground text-sm flex items-start gap-1.5 mt-3">
           <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-warning" strokeWidth={1.75} />
-          При {MINUTES_PER_LESSON} минутах в день хватит {count(daysAt(MINUTES_PER_LESSON), ['дня', 'дней', 'дней'])}.
+          При {ADVISED_MINUTES} минутах в день хватит {count(daysAt(ADVISED_MINUTES), ['дня', 'дней', 'дней'])}.
         </p>
       )}
     </div>
