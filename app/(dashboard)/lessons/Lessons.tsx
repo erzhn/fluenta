@@ -33,23 +33,29 @@ function groupByBlock(lessons: LessonInfo[]) {
   return [...map.entries()].sort((a, b) => a[0] - b[0])
 }
 
-export function Lessons({ course, modules }: { course: LessonInfo[]; modules: ModuleCourse[] }) {
-  const router = useRouter()
+interface Lists { course: LessonInfo[]; modules: ModuleCourse[] }
+
+export function Lessons(lists: Lists) {
   const searchParams = useSearchParams()
+  return <LessonsScreen {...lists} moduleId={searchParams.get('module')} openId={searchParams.get('open')} />
+}
+
+export function LessonsScreen({ course, modules, moduleId, openId }: Lists & { moduleId: string | null; openId: string | null }) {
+  const router = useRouter()
   const { status, profile, profileLoaded, refresh } = useProfile()
   const { completed, loading, failed, retry, complete } = useLessonProgress()
   const [pickedLevel, setPickedLevel] = useState<Level | null>(null)
   const [showDemoModal, setShowDemoModal] = useState(false)
 
-  const isGuest = status === 'guest'
+  // Пока вход проверяется, показываем то же, что гостю. Вошедший этого не видит: см. lib/first-paint.ts.
+  const isGuest = status !== 'user'
   const userLevel = toLevel(profile?.cefr_level)
   const activeLevel = pickedLevel ?? userLevel
-  const activeModule = modules.find((m) => m.id === searchParams.get('module')) ?? null
+  const activeModule = modules.find((m) => m.id === moduleId) ?? null
   const demoLesson = course[0]
   const allLessons = [...course, ...modules.flatMap((m) => m.lessons)]
 
   // Открытый урок хранится в адресе, поэтому работает кнопка «Назад» и ссылки из заметок.
-  const openId = searchParams.get('open')
   const requested = allLessons.find((l) => l.id === openId) ?? null
   const activeLesson = isGuest && requested?.id !== demoLesson.id ? null : requested
 
@@ -66,8 +72,9 @@ export function Lessons({ course, modules }: { course: LessonInfo[]; modules: Mo
     else openUrl({ module: activeModule?.id, open: lesson.id })
   }
 
-  if (loading || (status === 'user' && !profileLoaded)) return <Spinner />
-  if (failed || (status === 'user' && !profile)) {
+  // Список гостя не ждёт: пройденный урок отметится, как только прочитается из браузера.
+  if (isGuest ? loading && openId : loading || !profileLoaded) return <Spinner />
+  if (failed || (!isGuest && !profile)) {
     return <LoadError title="Не удалось загрузить твой прогресс" onRetry={() => { void refresh(); retry() }} />
   }
 
