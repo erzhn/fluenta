@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getLevelFromXP } from '@/lib/gamification'
-import { isLessonUnlocked, isModuleLessonUnlocked, nextLesson, xpForLesson } from '@/lib/lesson-progress'
+import { isLessonUnlocked, isModuleLessonUnlocked, nextLesson, totalMinutes, xpForLesson } from '@/lib/lesson-progress'
 import { LESSONS } from '@/lib/lessons-data'
 import { pickQuestions, QUESTIONS, QUESTIONS_PER_LEVEL, resultLevel } from '@/lib/level-test'
 
@@ -37,6 +37,17 @@ it('награда за урок растёт с уровнем', () => {
 
 it('id уроков не повторяются', () => {
   expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length)
+})
+
+describe('totalMinutes', () => {
+  it('складывает длительность уроков', () => {
+    expect(totalMinutes([{ duration: '10 мин' }, { duration: '25 мин' }])).toBe(35)
+    expect(totalMinutes([])).toBe(0)
+  })
+
+  it('у каждого урока курса длительность понятна', () => {
+    for (const lesson of LESSONS) expect(totalMinutes([lesson]), lesson.id).toBeGreaterThan(0)
+  })
 })
 
 describe('getLevelFromXP', () => {

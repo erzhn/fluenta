@@ -12,6 +12,10 @@ export const xpForLesson = (level: Level) => LESSON_XP[level]
 /** Уровень зашит в начале id: a1-1-1. Уроки модулей гостю недоступны. */
 export const lessonLevel = (id: string): Level => LEVELS.find((level) => id.startsWith(`${level.toLowerCase()}-`)) ?? 'A1'
 
+/** Сколько минут займут уроки. Длительность записана строкой: «10 мин». */
+export const totalMinutes = (lessons: readonly { duration: string }[]) =>
+  lessons.reduce((sum, lesson) => sum + parseInt(lesson.duration, 10), 0)
+
 interface CourseLesson { id: string; level: Level }
 
 /**

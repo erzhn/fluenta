@@ -18,6 +18,7 @@ import { localDate, localDateOffset } from '@/lib/date'
 import { getLevelFromXP } from '@/lib/gamification'
 import { buildBadges, nearestBadges } from '@/lib/achievements'
 import type { LessonInfo } from '@/lib/lessons-data'
+import { totalMinutes } from '@/lib/lesson-progress'
 import { LEVELS, toLevel } from '@/lib/levels'
 import { DAYS, LESSONS_FORMS, plural, WORDS } from '@/lib/plural'
 import { lastDates } from '@/lib/streak'
@@ -79,7 +80,8 @@ export function Overview({ course }: { course: LessonInfo[] }) {
   const weekMinutes = week.reduce((sum, d) => sum + d.minutes, 0)
   const byLevel = LEVELS.map((lv) => {
     const lessons = course.filter((l) => l.level === lv)
-    return { level: lv, total: lessons.length, done: lessons.filter((l) => stats.lessons.has(l.id)).length }
+    const left = lessons.filter((l) => !stats.lessons.has(l.id))
+    return { level: lv, total: lessons.length, done: lessons.length - left.length, minutesLeft: totalMinutes(left) }
   })
   const currentCourse = byLevel.find((c) => c.level === level)!
 
@@ -129,6 +131,7 @@ export function Overview({ course }: { course: LessonInfo[] }) {
 
       <ProgressPrediction
         lessonsLeft={currentCourse.total - currentCourse.done}
+        minutesLeft={currentCourse.minutesLeft}
         currentLevel={level}
         dailyAvgMinutes={Math.round(weekMinutes / week.length)}
       />
