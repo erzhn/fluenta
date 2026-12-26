@@ -341,6 +341,11 @@ nav.mobile-nav {
   .page-stagger > * > *, .anim-up, .anim-in, .drawer-in, .sound-bar { animation: none !important; }
 }
 
+/* Готовый список уроков скрыт, если посетителю нужен другой экран (lib/first-paint.ts). */
+.first-paint-wait { display: none; }
+[data-wait] .first-paint-wait { display: block; }
+[data-wait] .first-paint { display: none; }
+
 /* В тесных строках сжимается текст и поле ввода, а не иконка. */
 .lucide { flex-shrink: 0; }
 input { min-width: 0; }
